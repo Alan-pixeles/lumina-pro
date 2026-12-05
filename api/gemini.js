@@ -1,56 +1,33 @@
-// api/gemini.js — Proxy Lumina Pro para Vercel
+// api/gemini.js — Lumina Pro (simple y robusto)
 const ORIGENES_PERMITIDOS = ["https://lumina-pro-phi.vercel.app"];
-const MODELO_DEFECTO = "gemini-3.5-flash-lite";
 
 export default async function handler(req, res) {
+  // CORS
   const origin = req.headers.origin || "";
-  if (ORIGENES_PERMITIDOS.includes(origin)) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-  }
+  if (ORIGENES_PERMITIDOS.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-
-  if (req.method === "OPTIONS") {
-    return res.status(200).end();
-  }
+  if (req.method === "OPTIONS") return res.status(200).end();
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: "GEMINI_API_KEY no configurada en Vercel" });
-  }
+  if (!apiKey) return res.status(500).json({ error: "GEMINI_API_KEY no configurada en Vercel" });
 
-  // GET para probar: /api/gemini
-  if (req.method === "GET") {
-    try {
-      const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`
-      );
-      const j = await r.json();
+  try {
+    // GET /api/gemini para probar
+    if (req.method === "GET") {
       return res.status(200).json({
         proxy: "Lumina Pro",
-        ok: true,
         url_permitida: ORIGENES_PERMITIDOS[0],
-        sugerido: MODELO_DEFECTO,
-        modelos_disponibles: j.models ? j.models.map(m => m.name) : []
-      });
-    } catch (e) {
-      return res.status(200).json({
-        proxy: "Lumina Pro",
         ok: true,
-        url_permitida: ORIGENES_PERMITIDOS[0],
-        sugerido: MODELO_DEFECTO,
-        nota: "Proxy activo, no se pudo listar modelos: " + e.message
+        mensaje: "Proxy funcionando. Usa POST para consultar."
       });
     }
-  }
 
-  // POST desde index.html: /api/gemini?model=...
-  if (req.method === "POST") {
-    try {
+    // POST /api/gemini?model=...
+    if (req.method === "POST") {
       const url = new URL(req.url, `https://${req.headers.host}`);
-      const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-      
-      const modelo = url.searchParams.get("model") || body.model || MODELO_DEFECTO;
+      const body = req.body || {};
+      const modelo = url.searchParams.get("model") || body.model || "gemini-3.5-flash-lite";
       const prompt = body.prompt || body.text || body.mensaje || "";
       const rol = body.role || body.rol || "general";
 
@@ -73,17 +50,14 @@ export default async function handler(req, res) {
       const geminiData = await geminiRes.json();
 
       if (!geminiRes.ok) {
-        return res.status(502).json({ 
-          error: "Error de Gemini", 
-          status: geminiRes.status, 
-          detalle: JSON.stringify(geminiData).slice(0, 1000) 
+        return res.status(502).json({
+          error: "Respuesta no válida de Gemini",
+          status: geminiRes.status,
+          detalle: geminiData.error?.message || JSON.stringify(geminiData).slice(0, 800)
         });
       }
 
       const texto = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || "Sin respuesta generada.";
-
-      // Devuelvo los 3 campos para que tu index.html actual lo lea bien
-      // y ya no muestre {"proxy":"Lumina Pro"...}
       return res.status(200).json({
         proxy: "Lumina Pro",
         rol: rol,
@@ -92,11 +66,10 @@ export default async function handler(req, res) {
         reply: texto,
         text: texto
       });
-
-    } catch (e) {
-      return res.status(500).json({ error: "Error interno del proxy", mensaje: e.message });
     }
-  }
 
-  return res.status(405).json({ error: "Método no permitido" });
+    return res.status(405).json({ error: "Método no permitido" });
+  } catch (e) {
+    return res.status(500).json({ error: "Error interno del proxy", mensaje: e.message });
+  }
 }
