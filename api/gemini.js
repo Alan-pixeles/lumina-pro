@@ -1,5 +1,5 @@
 const ORIGENES_PERMITIDOS = ["https://lumina-pro-phi.vercel.app"];
-const MODELOS_RESPALDO = ["gemini-1.5-flash", "gemini-pro", "gemini-3.5-flash-lite"];
+const RESPALDOS = ["gemini-1.5-flash", "gemini-pro", "gemini-3.5-flash-lite"];
 
 export default async function handler(req, res) {
   const origin = req.headers.origin || "";
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   if (req.method === "POST") {
     try {
       const url = new URL(req.url, `https://${req.headers.host}`);
-      const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+      const body = (typeof req.body === "string") ? JSON.parse(req.body || "{}") : (req.body || {});
       const prompt = body.prompt || body.text || body.mensaje || "";
       const rol = body.role || body.rol || "general";
       let modelo = url.searchParams.get("model") || body.model || "gemini-1.5-flash";
@@ -26,7 +26,7 @@ export default async function handler(req, res) {
       if (!prompt && !body.fileName) return res.status(400).json({ error: "Se requiere prompt" });
 
       let ultimoError = "";
-      for (const m of [modelo, ...MODELOS_RESPALDO.filter(x => x !== modelo)]) {
+      for (const m of [modelo, ...RESPALDOS.filter(x => x !== modelo)]) {
         try {
           const r = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey}`,
@@ -43,17 +43,15 @@ export default async function handler(req, res) {
           if (r.ok) {
             const texto = data.candidates?.[0]?.content?.parts?.[0]?.text || "Sin respuesta generada.";
             return res.status(200).json({ proxy: "Lumina Pro", rol, modelo_usado: m, respuesta: texto, reply: texto, text: texto });
-          } else {
-            ultimoError = (data.error?.message || JSON.stringify(data)).slice(0, 600);
           }
-        } catch (e) {
-          ultimoError = e.message;
-        }
+          ultimoError = (data.error?.message || JSON.stringify(data)).slice(0, 600);
+        } catch (e) { ultimoError = e.message; }
       }
-      return res.status(502).json({ error: "Respuesta no válida del proxy: 502", detalle: ultimoError, modelos_intentados: MODELOS_RESPALDO });
+      return res.status(502).json({ error: "Respuesta no válida del proxy: 502", detalle: ultimoError, intentados: RESPALDOS });
     } catch (e) {
-      return res.status(500).json({ error: "Error interno", mensaje: e.message });
+      return res.status(500).json({ error: "Error interno del proxy", mensaje: e.message });
     }
   }
+
   return res.status(405).json({ error: "Método no permitido" });
 }
