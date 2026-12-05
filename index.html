@@ -52,7 +52,7 @@
         Bienvenida única: <strong>5 créditos</strong> (<code>lumina_trial_credits_v5</code>). Sin recarga diaria.
       </p>
       <p>
-        Referidos calificados (<code>?ref=TU_ID</code>): <strong>+2 créditos</strong> por cada uno (máx 3 = <strong>+6</strong>).
+        Referidos calificados (<code>?ref=TU_ID</code>): <strong>+2 créditos</strong> (máx 3 = <strong>+6</strong>).
       </p>
       <div id="creditos-display" style="margin-top:.5rem;">
         <span class="badge" id="cred-badge">Créditos: cargando...</span>
@@ -116,7 +116,10 @@
         <li><code>LP30-XXXX</code> → licencia mensual</li>
         <li><code>LUMINA-VIP-GLOBAL</code> → master global</li>
       </ul>
-      <p class="info">Fórmulas internas: semanal <code>((id * 19 + 7391) % 8999) + 1000</code>, mensual <code>((id * 37 + 7391 + 105) % 8999) + 1000</code>.</p>
+      <p class="info">
+        Fórmulas internas: semanal <code>((id * 19 + 7391) % 8999) + 1000</code>, 
+        mensual <code>((id * 37 + 7391 + 105) % 8999) + 1000</code>.
+      </p>
     </section>
 
     <!-- Monetización manual -->
@@ -129,7 +132,7 @@
       <p class="info">Métodos: PayPal, Binance USDT, tarjetas o transferencia local.</p>
     </section>
 
-    <!-- Firebase Sync info básico -->
+    <!-- Firebase Sync -->
     <section class="card" aria-label="Sincronización">
       <h2>Estado sincronizado</h2>
       <p>Datos vinculados con Firebase <code>lumina-pro-1188f</code>.</p>
@@ -142,35 +145,21 @@
   </footer>
 
   <script>
-    // Configuración
     const FIREBASE_URL = "https://lumina-pro-1188f-default-rtdb.firebaseio.com";
-    const CREDITO_CLAVE = "lumina_trial_credits_v5";
 
-    // Leer referidos de la URL
     function leerReferido() {
       const params = new URLSearchParams(window.location.search);
       return params.get("ref") || null;
     }
 
-    // Inicializar créditos básicos (simulado con Firebase si existe, o local para prueba)
     async function cargarEstado() {
       const refId = leerReferido();
-      const credBadge = document.getElementById("cred-badge");
-
-      try {
-        // Intento de lectura rápida en Firebase (público de ejemplo)
-        // Aquí puedes integrar tu lectura real de /users/{uid}/credits
-        let credText = "Créditos: 5";
-        if (refId) {
-          credText += " · Referido: " + refId + " (+2 pendiente verificación)";
-        }
-        credBadge.textContent = credText;
-      } catch (e) {
-        credBadge.textContent = "Créditos: 5 (modo local)";
-      }
+      const badge = document.getElementById("cred-badge");
+      let texto = "Créditos: 5 (bienvenida única)";
+      if (refId) texto += " · Referido detectado: " + refId;
+      badge.textContent = texto;
     }
 
-    // Descripción de rol
     function cambiarRol() {
       const rol = document.getElementById("rol").value;
       const desc = document.getElementById("rol-desc");
@@ -184,16 +173,11 @@
       };
       desc.textContent = mapa[rol] || mapa.general;
 
-      // Mostrar/ocultar botón copiar según rol
       const box = document.getElementById("copiar-codigo-box");
-      if (rol === "codigo") {
-        box.classList.remove("hidden");
-      } else {
-        box.classList.add("hidden");
-      }
+      if (rol === "codigo") box.classList.remove("hidden");
+      else box.classList.add("hidden");
     }
 
-    // Envío al proxy de Vercel
     async function enviarConsulta() {
       const texto = document.getElementById("consulta").value.trim();
       const archivo = document.getElementById("archivo").files[0];
@@ -209,16 +193,7 @@
       document.getElementById("respuesta").textContent = "Consultando a Lumina Pro...";
 
       try {
-        // Llamada al proxy: /api/gemini?model=...
-        // NO se envía ninguna clave en los headers
         const url = `/api/gemini?model=${encodeURIComponent(modelo)}`;
-
-        const bodyData = {
-          prompt: texto,
-          role: rol,
-          fileName: archivo ? archivo.name : null,
-          // Aquí puedes agregar procesamiento del archivo base64 si lo implementas en el proxy
-        };
 
         const res = await fetch(url, {
           method: "POST",
@@ -226,28 +201,36 @@
             "Content-Type": "application/json"
             // SIN "x-goog-api-key" ni "Authorization" con clave expuesta
           },
-          body: JSON.stringify(bodyData)
+          body: JSON.stringify({
+            prompt: texto,
+            role: rol,
+            fileName: archivo ? archivo.name : null
+          })
         });
 
         if (!res.ok) {
           const errText = await res.text();
-          throw new Error("Respuesta no válida del proxy: " + res.status + " " + errText);
+          throw new Error("Respuesta no válida del proxy: " + res.status);
         }
 
         const data = await res.json();
 
-        // Asumimos que el proxy devuelve { reply: "..." } o similar
-        const reply = (data && data.reply) ? data.reply : (data && data.text) ? data.text : JSON.stringify(data);
+        // FIX VISUAL: lee los campos limpios que devuelve api/gemini.js
+        let reply = "";
+        if (data && data.respuesta) reply = data.respuesta;
+        else if (data && data.reply) reply = data.reply;
+        else if (data && data.text) reply = data.text;
+        else reply = JSON.stringify(data, null, 2);
+
         document.getElementById("respuesta").textContent = reply;
 
-        // Si es código, preparar bloque
         if (rol === "codigo") {
           document.getElementById("bloque-codigo").textContent = reply;
           document.getElementById("copiar-codigo-box").classList.remove("hidden");
         }
 
       } catch (err) {
-        document.getElementById("respuesta").textContent = "Error: " + err.message + "\n\nVerifica que el proxy /api/gemini esté funcionando en Vercel.";
+        document.getElementById("respuesta").textContent = "Error: " + err.message + "\n\nVerifica que el proxy /api/gemini esté funcionando.";
         console.error(err);
       }
     }
@@ -258,7 +241,6 @@
       navigator.clipboard.writeText(texto).then(() => alert("Código copiado al portapapeles"));
     }
 
-    // Iniciar
     document.addEventListener("DOMContentLoaded", () => {
       cargarEstado();
       cambiarRol();
