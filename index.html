@@ -85,8 +85,8 @@
 
       <label for="modelo">Modelo Gemini:</label>
       <select id="modelo">
-        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (recomendado)</option>
-        <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+        <option value="gemini-1.5-flash" selected>gemini-1.5-flash (recomendado para tu clave)</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
         <option value="gemini-pro">gemini-pro</option>
       </select>
 
@@ -100,14 +100,13 @@
       <h2>Respuesta</h2>
       <div id="respuesta" style="white-space: pre-wrap;"></div>
 
-      <!-- Copiar código solo en rol código -->
       <div id="copiar-codigo-box" class="hidden" style="margin-top:1rem;">
         <button class="copy-btn" onclick="copiarCodigo()">Copiar código</button>
         <pre id="bloque-codigo" style="margin-top:.3rem;"></pre>
       </div>
     </section>
 
-    <!-- Activación / Licencias -->
+    <!-- Activación -->
     <section class="card" aria-label="Activación">
       <h2>Activación</h2>
       <p>Claves disponibles:</p>
@@ -117,12 +116,11 @@
         <li><code>LUMINA-VIP-GLOBAL</code> → master global</li>
       </ul>
       <p class="info">
-        Fórmulas internas: semanal <code>((id * 19 + 7391) % 8999) + 1000</code>, 
-        mensual <code>((id * 37 + 7391 + 105) % 8999) + 1000</code>.
+        Fórmulas internas: semanal <code>((id * 19 + 7391) % 8999) + 1000</code>, mensual <code>((id * 37 + 7391 + 105) % 8999) + 1000</code>.
       </p>
     </section>
 
-    <!-- Monetización manual -->
+    <!-- Monetización -->
     <section class="card" aria-label="Pago">
       <h2>Adquiere créditos / licencia</h2>
       <p>Pago manual por WhatsApp. Escribe al número y menciona tu ID.</p>
@@ -132,7 +130,7 @@
       <p class="info">Métodos: PayPal, Binance USDT, tarjetas o transferencia local.</p>
     </section>
 
-    <!-- Firebase Sync -->
+    <!-- Firebase -->
     <section class="card" aria-label="Sincronización">
       <h2>Estado sincronizado</h2>
       <p>Datos vinculados con Firebase <code>lumina-pro-1188f</code>.</p>
@@ -172,7 +170,6 @@
         traductor: "Traducción y adaptación lingüística entre idiomas."
       };
       desc.textContent = mapa[rol] || mapa.general;
-
       const box = document.getElementById("copiar-codigo-box");
       if (rol === "codigo") box.classList.remove("hidden");
       else box.classList.add("hidden");
@@ -197,10 +194,7 @@
 
         const res = await fetch(url, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-            // SIN "x-goog-api-key" ni "Authorization" con clave expuesta
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             prompt: texto,
             role: rol,
@@ -214,8 +208,6 @@
         }
 
         const data = await res.json();
-
-        // FIX VISUAL: lee los campos limpios que devuelve api/gemini.js
         let reply = "";
         if (data && data.respuesta) reply = data.respuesta;
         else if (data && data.reply) reply = data.reply;
