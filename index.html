@@ -161,7 +161,7 @@
       box-shadow: 0 0 14px var(--cyan-glow);
     }
 
-    /* ESTILO PROFESIONAL PARA CUANDO TIENE UN PLAN ACTIVO */
+    /* ESTILO PROFESIONAL PARA PLAN ACTIVO */
     .pill-creditos.vip-activo {
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(157, 78, 221, 0.15));
       border: 1px solid rgba(251, 191, 36, 0.45);
@@ -183,7 +183,7 @@
       font-size: 0.88rem;
     }
 
-    /* PUNTO DE ESTADO VERDE ACTIVO EN VIVO */
+    /* PUNTO DE ESTADO VERDE EN VIVO */
     .plan-status-dot {
       width: 7px;
       height: 7px;
@@ -507,7 +507,7 @@
       line-height: 1.5;
     }
 
-    /* MODAL DE CRÉDITOS Y REFERIDOS */
+    /* MODAL DE CRÉDITOS & PLANES */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -525,7 +525,7 @@
       border: 1px solid rgba(0, 255, 204, 0.25);
       box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 255, 204, 0.1);
       border-radius: 20px;
-      max-width: 490px;
+      max-width: 540px;
       width: 100%;
       max-height: 92vh;
       overflow-y: auto;
@@ -614,7 +614,133 @@
     .balance-card span { font-size: 0.88rem; color: #cbd5e1; }
     .balance-val { font-size: 1.25rem; font-weight: 800; color: #00ffcc; display: flex; align-items: center; gap: 6px; }
 
-    /* TARJETA ID DE DISPOSITIVO (SINCRONIZADO CON ADMIN_IA) */
+    /* TARJETAS DE PLANES (PRICING GRID) */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pricing-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .pricing-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .pricing-card.featured {
+      background: linear-gradient(145deg, rgba(30, 27, 75, 0.5), rgba(15, 23, 42, 0.8));
+      border-color: rgba(251, 191, 36, 0.4);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.1);
+    }
+
+    .pricing-badge-popular {
+      position: absolute;
+      top: -10px;
+      right: 12px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1a1000;
+      font-size: 0.65rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .pricing-head h4 {
+      font-size: 0.95rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pricing-price {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .pricing-price span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .pricing-features {
+      list-style: none;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pricing-features li i {
+      color: var(--cyan);
+      font-size: 0.72rem;
+    }
+
+    .btn-buy-plan {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-buy-plan:hover {
+      background: #25d366;
+      border-color: #25d366;
+      color: #000;
+    }
+
+    .pricing-card.featured .btn-buy-plan {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      border-color: #fbbf24;
+      color: #1a1000;
+    }
+
+    .pricing-card.featured .btn-buy-plan:hover {
+      background: #25d366;
+      border-color: #25d366;
+      color: #000;
+    }
+
+    /* TARJETA ID DE DISPOSITIVO */
     .device-id-box {
       background: rgba(99, 102, 241, 0.08);
       border: 1px solid rgba(99, 102, 241, 0.3);
@@ -827,36 +953,6 @@
     }
     .share-input-group button:hover { background: #00e6b8; transform: translateY(-1px); }
 
-    /* FOOTER VIP WHATSAPP */
-    .modal-vip-footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .modal-vip-footer span { font-size: 0.75rem; color: #94a3b8; }
-    .btn-vip-link {
-      background: rgba(37, 211, 102, 0.12);
-      border: 1px solid rgba(37, 211, 102, 0.4);
-      color: #25d366;
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-    .btn-vip-link:hover {
-      background: #25d366;
-      color: #000;
-    }
-
     /* TOAST FLOTANTE */
     .toast-msg {
       position: fixed;
@@ -893,7 +989,7 @@
 
     <!-- TOP PILLS BAR -->
     <div class="top-pills-bar">
-      <!-- Botón de Regalo (se oculta automáticamente si el usuario tiene plan activo o completó sus 3 referidos) -->
+      <!-- Botón de Regalo (se oculta automáticamente si tiene plan activo o completó sus 3 referidos) -->
       <button class="pill-gratis" id="pill-gratis" onclick="abrirModalReferidos()" title="Ver créditos y programa de referidos">
         <i class="fa-solid fa-gift"></i> +5 Gratis
       </button>
@@ -902,8 +998,8 @@
         <i class="fa-regular fa-trash-can"></i>
       </button>
 
-      <!-- Insignia Profesional: Muestra Créditos o el Nombre del Plan Activo -->
-      <div class="pill-creditos" id="pill-creditos" onclick="abrirModalReferidos()" title="Ver estado de tu suscripción">
+      <!-- Insignia Profesional: Muestra Créditos o Nombre del Plan Activo -->
+      <div class="pill-creditos" id="pill-creditos" onclick="abrirModalReferidos()" title="Ver planes y estado de suscripción">
         <span class="plan-status-dot" id="plan-status-dot"></span>
         <i id="top-pill-icon" class="fa-solid fa-bolt"></i>
         <span id="top-creditos-num">5 Créditos</span>
@@ -979,20 +1075,20 @@
 
   </main>
 
-  <!-- MODAL DE CRÉDITOS, ACTIVACIÓN & REFERIDOS -->
+  <!-- MODAL DE CRÉDITOS, ACTIVACIÓN & PLANES -->
   <div id="modal-referidos" class="modal-overlay" style="display: none;" onclick="cerrarModalPorFondo(event)">
     <div class="modal-card">
       <button class="modal-close" onclick="cerrarModalReferidos()">&times;</button>
       
       <div class="modal-header">
-        <div class="modal-icon" id="modal-header-icon">🎁</div>
-        <h3 id="modal-header-title">Tus Créditos & Plan VIP</h3>
-        <p class="modal-subtext" id="modal-header-sub">Activa tu clave de acceso o gestiona tus consultas gratis.</p>
+        <div class="modal-icon" id="modal-header-icon">👑</div>
+        <h3 id="modal-header-title">Planes & Suscripciones</h3>
+        <p class="modal-subtext" id="modal-header-sub">Elige un plan de acceso ilimitado o activa tu clave recibida.</p>
       </div>
 
       <!-- Balance Actual (visible cuando NO hay plan activo) -->
       <div class="balance-card" id="balance-card">
-        <span>Tus créditos disponibles:</span>
+        <span>Tus créditos gratuitos restantes:</span>
         <div class="balance-val"><i class="fa-solid fa-bolt"></i> <span id="modal-creditos-val">5</span></div>
       </div>
 
@@ -1006,10 +1102,46 @@
         <div class="plan-estado" id="plan-estado">ACTIVO</div>
       </div>
 
+      <!-- TARJETAS DE PLANES (2 PLANES OFICIALES) -->
+      <div class="pricing-grid" id="pricing-grid">
+        <!-- PLAN 1: 7 DÍAS -->
+        <div class="pricing-card">
+          <div class="pricing-head">
+            <h4><i class="fa-solid fa-shield-halved text-purple"></i> Pase Semanal</h4>
+            <div class="pricing-price">$1.00 <span>USD / 7 días</span></div>
+          </div>
+          <ul class="pricing-features">
+            <li><i class="fa-solid fa-check"></i> Consultas ilimitadas</li>
+            <li><i class="fa-solid fa-check"></i> Acceso a todos los modelos</li>
+            <li><i class="fa-solid fa-check"></i> Generación de código web</li>
+          </ul>
+          <a id="btn-buy-7d" href="#" target="_blank" class="btn-buy-plan">
+            <i class="fa-brands fa-whatsapp"></i> Elegir Pase 7D
+          </a>
+        </div>
+
+        <!-- PLAN 2: 30 DÍAS -->
+        <div class="pricing-card featured">
+          <span class="pricing-badge-popular">Más Popular</span>
+          <div class="pricing-head">
+            <h4><i class="fa-solid fa-crown" style="color: var(--gold);"></i> Mensual VIP</h4>
+            <div class="pricing-price">$2.50 <span>USD / 30 días</span></div>
+          </div>
+          <ul class="pricing-features">
+            <li><i class="fa-solid fa-check"></i> <strong>Consultas 100% ilimitadas</strong></li>
+            <li><i class="fa-solid fa-check"></i> Máxima velocidad y prioridad</li>
+            <li><i class="fa-solid fa-check"></i> Soporte VIP por WhatsApp</li>
+          </ul>
+          <a id="btn-buy-30d" href="#" target="_blank" class="btn-buy-plan">
+            <i class="fa-brands fa-whatsapp"></i> Elegir Pase 30D
+          </a>
+        </div>
+      </div>
+
       <!-- ID DE DISPOSITIVO (SINCRONIZADO CON ADMIN_IA) -->
       <div class="device-id-box">
         <div class="device-id-info">
-          <span>Tu ID de Dispositivo (Proporciónalo para tu clave):</span>
+          <span>Tu ID de Dispositivo (Proporciónalo al comprar):</span>
           <div class="device-id-val" id="user-device-id">----</div>
         </div>
         <button class="btn-copiar-device" id="btn-copiar-id" onclick="copiarDeviceId()">
@@ -1026,7 +1158,7 @@
             <i class="fa-solid fa-unlock"></i> Activar
           </button>
         </div>
-        <p class="key-hint">Ingresa la clave generada por el administrador para tu ID de dispositivo.</p>
+        <p class="key-hint">Ingresa la clave que recibiste por WhatsApp tras tu pago.</p>
       </div>
 
       <!-- BLOQUE DE REFERIDOS (se oculta automáticamente si hay plan ilimitado activo) -->
@@ -1034,7 +1166,7 @@
         <div class="referral-rules">
           <div class="rule-item">
             <i class="fa-solid fa-gift text-purple"></i>
-            <span><strong>5 Créditos iniciales:</strong> Recibes 5 consultas completas al ingresar por primera vez.</span>
+            <span><strong>5 Créditos iniciales:</strong> Recibes 5 consultas completas de bienvenida.</span>
           </div>
           <div class="rule-item">
             <i class="fa-solid fa-user-plus text-cyan"></i>
@@ -1082,13 +1214,6 @@
         </div>
       </div>
 
-      <!-- Footer VIP WhatsApp con Device ID en el enlace -->
-      <div class="modal-vip-footer">
-        <span id="vip-footer-msg">¿Deseas activar un plan ilimitado?</span>
-        <a id="btn-wa-vip" href="#" target="_blank" class="btn-vip-link">
-          <i class="fa-brands fa-whatsapp"></i> Comprar Clave
-        </a>
-      </div>
     </div>
   </div>
 
@@ -1126,8 +1251,8 @@
       const deviceIdEl = document.getElementById('user-device-id');
       if (deviceIdEl) deviceIdEl.textContent = deviceId;
 
-      // 4. Configurar enlace de WhatsApp con el ID automático
-      configurarEnlaceWhatsApp(deviceId);
+      // 4. Configurar botones de compra de planes con WhatsApp directo y su ID
+      configurarEnlacesCompra(deviceId);
 
       // 5. Generar o recuperar ID de referidos
       let userRefId = localStorage.getItem(REF_ID_STORAGE_KEY);
@@ -1163,34 +1288,37 @@
       }
     });
 
-    function configurarEnlaceWhatsApp(deviceId) {
-      const btnWa = document.getElementById('btn-wa-vip');
-      if (!btnWa) return;
-      const texto = encodeURIComponent(`¡Hola Lumina Pro! Deseo adquirir mi Licencia VIP. Mi ID de Dispositivo es: ${deviceId}`);
-      btnWa.href = `https://wa.me/50366793318?text=${texto}`;
+    function configurarEnlacesCompra(deviceId) {
+      const btn7d = document.getElementById('btn-buy-7d');
+      const btn30d = document.getElementById('btn-buy-30d');
+
+      if (btn7d) {
+        const txt7 = encodeURIComponent(`¡Hola Lumina Pro! Deseo adquirir el Pase Semanal (7 Días) por $1.00 USD. Mi ID de Dispositivo es: ${deviceId}`);
+        btn7d.href = `https://wa.me/50366793318?text=${txt7}`;
+      }
+
+      if (btn30d) {
+        const txt30 = encodeURIComponent(`¡Hola Lumina Pro! Deseo adquirir el Pase Mensual VIP (30 Días) por $2.50 USD. Mi ID de Dispositivo es: ${deviceId}`);
+        btn30d.href = `https://wa.me/50366793318?text=${txt30}`;
+      }
     }
 
-    // ============ VALIDACIÓN MATEMÁTICA DE CLAVES ============
+    // ============ VALIDACIÓN MATEMÁTICA DE CLAVES (2 PLANES ÚNICOS) ============
     function verificarClaveConAdmin(claveIngresada) {
       const clave = claveIngresada.trim().toUpperCase();
       const deviceIdStr = localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '1000';
       const idNum = parseInt(deviceIdStr, 10);
 
-      // 1. Clave Universal Maestra
-      if (clave === 'LUMINA-VIP-GLOBAL') {
-        return { valido: true, tipo: 'VIP_GLOBAL', nombre: 'Plan VIP Global', dias: null, icono: '👑' };
-      }
-
-      // 2. Algoritmo Plan 7 Días (Sincronizado con ADMIN_IA)
+      // 1. Algoritmo Plan 7 Días (Sincronizado con ADMIN_IA)
       const codigo7Esperado = ((idNum * 19 + SALT_SECRETO) % 8999) + 1000;
       if (clave === `LP7-${codigo7Esperado}`) {
-        return { valido: true, tipo: 'LP7', nombre: 'Pase Semanal (7 Días)', dias: 7, icono: '⚡' };
+        return { valido: true, tipo: 'LP7', nombre: 'Pase Semanal (7 Días)', dias: 7, icono: '🛡️' };
       }
 
-      // 3. Algoritmo Plan 30 Días (Sincronizado con ADMIN_IA)
+      // 2. Algoritmo Plan 30 Días (Sincronizado con ADMIN_IA)
       const codigo30Esperado = ((idNum * 37 + SALT_SECRETO + 105) % 8999) + 1000;
       if (clave === `LP30-${codigo30Esperado}`) {
-        return { valido: true, tipo: 'LP30', nombre: 'Pase Mensual VIP (30 Días)', dias: 30, icono: '🚀' };
+        return { valido: true, tipo: 'LP30', nombre: 'Pase Mensual VIP (30 Días)', dias: 30, icono: '👑' };
       }
 
       return { valido: false };
@@ -1235,18 +1363,18 @@
       if (!resultado.valido) {
         input.classList.add('input-error');
         setTimeout(() => input.classList.remove('input-error'), 400);
-        mostrarToast('❌ Clave incorrecta para este dispositivo');
+        mostrarToast('❌ Clave incorrecta para tu ID de dispositivo');
         return;
       }
 
-      // Activar Plan
+      // Activar Plan (7 o 30 días)
       const ahora = Date.now();
       const planActual = obtenerPlanVigente();
-      let expiraEn = resultado.dias ? ahora + resultado.dias * 86400000 : null;
+      let expiraEn = ahora + resultado.dias * 86400000;
       let mensajeExtra = '';
 
-      // Si renueva el mismo plan, sumar los días
-      if (planActual && planActual.tipo === resultado.tipo && resultado.dias && planActual.expiraEn) {
+      // Si renueva el mismo plan, sumar los días restantes
+      if (planActual && planActual.tipo === resultado.tipo && planActual.expiraEn) {
         expiraEn = planActual.expiraEn + resultado.dias * 86400000;
         mensajeExtra = ' (+días acumulados)';
       }
@@ -1271,11 +1399,11 @@
       const plan = obtenerPlanVigente();
       const planCard = document.getElementById('plan-activo-card');
       const balanceCard = document.getElementById('balance-card');
+      const pricingGrid = document.getElementById('pricing-grid');
       const bloqueReferidos = document.getElementById('bloque-referidos');
       const headerIcon = document.getElementById('modal-header-icon');
       const headerTitle = document.getElementById('modal-header-title');
       const headerSub = document.getElementById('modal-header-sub');
-      const vipFooterMsg = document.getElementById('vip-footer-msg');
 
       if (plan) {
         const dias = diasRestantesPlan(plan);
@@ -1285,30 +1413,24 @@
         const detalleEl = document.getElementById('plan-detalle');
         const estadoEl = document.getElementById('plan-estado');
 
-        if (plan.expiraEn) {
-          detalleEl.textContent = `Consultas ilimitadas · Vence en ${dias} día${dias === 1 ? '' : 's'}`;
-          estadoEl.textContent = `⏳ ${dias}D RESTANTES`;
-        } else {
-          detalleEl.textContent = 'Consultas ilimitadas permanentes';
-          estadoEl.textContent = '✓ ACTIVO';
-        }
+        detalleEl.textContent = `Consultas ilimitadas · Vence en ${dias} día${dias === 1 ? '' : 's'}`;
+        estadoEl.textContent = `⏳ ${dias}D RESTANTES`;
 
         if (headerIcon) headerIcon.textContent = plan.icono || '👑';
         if (headerTitle) headerTitle.textContent = 'Tu Suscripción Activa';
-        if (headerSub) headerSub.textContent = 'Disfrutas de acceso ilimitado a todas las herramientas.';
-        if (vipFooterMsg) vipFooterMsg.textContent = '¿Deseas renovar o extender tu plan?';
+        if (headerSub) headerSub.textContent = 'Disfrutas de acceso ilimitado a Lumina Pro.';
 
         planCard.style.display = 'flex';
         if (balanceCard) balanceCard.style.display = 'none';
         if (bloqueReferidos) bloqueReferidos.style.display = 'none';
       } else {
-        if (headerIcon) headerIcon.textContent = '🎁';
-        if (headerTitle) headerTitle.textContent = 'Tus Créditos & Plan VIP';
-        if (headerSub) headerSub.textContent = 'Activa tu clave de acceso o gestiona tus consultas gratis.';
-        if (vipFooterMsg) vipFooterMsg.textContent = '¿Deseas activar un plan ilimitado?';
+        if (headerIcon) headerIcon.textContent = '👑';
+        if (headerTitle) headerTitle.textContent = 'Planes & Suscripciones';
+        if (headerSub) headerSub.textContent = 'Elige un plan de acceso ilimitado o activa tu clave recibida.';
 
         if (planCard) planCard.style.display = 'none';
         if (balanceCard) balanceCard.style.display = 'flex';
+        if (pricingGrid) pricingGrid.style.display = 'grid';
         if (bloqueReferidos) bloqueReferidos.style.display = 'block';
       }
     }
@@ -1323,7 +1445,7 @@
         btn.style.background = '#22c55e';
         btn.style.color = '#000';
 
-        mostrarToast(`✓ ID ${deviceId} copiado. Envíalo al administrador.`);
+        mostrarToast(`✓ ID ${deviceId} copiado. Envíalo para tu clave.`);
 
         setTimeout(() => {
           btn.innerHTML = originalHtml;
@@ -1346,7 +1468,7 @@
       const pillCreditos = document.getElementById('pill-creditos');
       const pillGratis = document.getElementById('pill-gratis');
 
-      // 1. Ocultar "+5 Gratis" si tiene plan activo O si ya llegó a 3 referidos
+      // 1. Ocultar "+5 Gratis" si tiene plan activo O si completó 3 referidos
       if (pillGratis) {
         if (plan || referidosCount >= 3) {
           pillGratis.style.display = 'none';
@@ -1355,7 +1477,7 @@
         }
       }
 
-      // 2. Si tiene un plan activo -> Transformar la píldora en Insignia SaaS Profesional
+      // 2. Insignia de Plan Activo o Créditos
       if (plan) {
         const dias = diasRestantesPlan(plan);
         if (pillCreditos) pillCreditos.classList.add('vip-activo');
@@ -1364,18 +1486,15 @@
         if (plan.tipo === 'LP7') {
           if (topPillIcon) topPillIcon.className = 'fa-solid fa-shield-halved';
           if (topCreditosNum) topCreditosNum.textContent = `PASE 7 DÍAS (${dias}D)`;
-        } else if (plan.tipo === 'LP30') {
+        } else {
+          // LP30
           if (topPillIcon) topPillIcon.className = 'fa-solid fa-crown';
           if (topCreditosNum) topCreditosNum.textContent = `VIP 30 DÍAS (${dias}D)`;
-        } else {
-          // VIP GLOBAL
-          if (topPillIcon) topPillIcon.className = 'fa-solid fa-gem';
-          if (topCreditosNum) topCreditosNum.textContent = 'VIP GLOBAL';
         }
 
         if (modalCreditosVal) modalCreditosVal.textContent = '∞ Ilimitado';
       } else {
-        // Modo Estándar / Gratis
+        // Modo Gratuito Estándar
         if (pillCreditos) pillCreditos.classList.remove('vip-activo');
         if (planStatusDot) planStatusDot.style.display = 'none';
         if (topPillIcon) topPillIcon.className = 'fa-solid fa-bolt';
@@ -1604,7 +1723,7 @@
 
       if (!planVigente && creditos <= 0) {
         abrirModalReferidos();
-        mostrarToast('⚡ Te has quedado sin créditos. ¡Invita amigos o activa tu clave!');
+        mostrarToast('⚡ Te has quedado sin créditos. ¡Elige un plan ilimitado o invita amigos!');
         return;
       }
 
