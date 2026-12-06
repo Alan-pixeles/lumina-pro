@@ -27,6 +27,7 @@
       --purple: #9d4edd;
       --purple-glow: rgba(157, 78, 221, 0.35);
       --gold: #fbbf24;
+      --gold-glow: rgba(251, 191, 36, 0.35);
       --text: #f1f5f9;
       --text-muted: #94a3b8;
       --border: rgba(255, 255, 255, 0.1);
@@ -138,35 +139,64 @@
       border-color: rgba(239, 68, 68, 0.4);
     }
 
+    /* PÍLDORA DE ESTADO / PLAN ACTIVO (DISEÑO SAAS) */
     .pill-creditos {
-      background: rgba(0, 255, 204, 0.1);
+      background: rgba(0, 255, 204, 0.08);
       border: 1px solid var(--border-cyan);
       color: var(--cyan);
       padding: 6px 14px;
       border-radius: 30px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.25s ease;
+      letter-spacing: 0.3px;
     }
 
     .pill-creditos:hover {
-      background: rgba(0, 255, 204, 0.18);
-      box-shadow: 0 0 12px var(--cyan-glow);
+      background: rgba(0, 255, 204, 0.16);
+      box-shadow: 0 0 14px var(--cyan-glow);
     }
 
+    /* ESTILO PROFESIONAL PARA CUANDO TIENE UN PLAN ACTIVO */
     .pill-creditos.vip-activo {
-      background: rgba(251, 191, 36, 0.15);
-      border-color: rgba(251, 191, 36, 0.5);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(157, 78, 221, 0.15));
+      border: 1px solid rgba(251, 191, 36, 0.45);
       color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.18);
     }
 
     .pill-creditos.vip-activo:hover {
-      background: rgba(251, 191, 36, 0.25);
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.4);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(157, 78, 221, 0.25));
+      box-shadow: 0 0 20px var(--gold-glow);
+      transform: translateY(-1px);
+    }
+
+    .pill-creditos.vip-activo i {
+      color: var(--gold);
+      font-size: 0.88rem;
+    }
+
+    /* PUNTO DE ESTADO VERDE ACTIVO EN VIVO */
+    .plan-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulseDot 2s infinite ease-in-out;
+      display: none;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
     }
 
     /* CONTENEDOR PRINCIPAL */
@@ -528,7 +558,7 @@
     .modal-header h3 { margin: 0; font-size: 1.3rem; color: #fff; font-weight: 700; }
     .modal-subtext { margin: 4px 0 0; font-size: 0.82rem; color: #94a3b8; }
 
-    /* TARJETA DE PLAN ACTIVO */
+    /* TARJETA DE PLAN ACTIVO DENTRO DEL MODAL */
     .plan-activo-card {
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(157, 78, 221, 0.12));
       border: 1px solid rgba(251, 191, 36, 0.45);
@@ -863,7 +893,7 @@
 
     <!-- TOP PILLS BAR -->
     <div class="top-pills-bar">
-      <!-- Botón de Regalo (se oculta si es VIP o completó los 3 referidos) -->
+      <!-- Botón de Regalo (se oculta automáticamente si el usuario tiene plan activo o completó sus 3 referidos) -->
       <button class="pill-gratis" id="pill-gratis" onclick="abrirModalReferidos()" title="Ver créditos y programa de referidos">
         <i class="fa-solid fa-gift"></i> +5 Gratis
       </button>
@@ -872,9 +902,11 @@
         <i class="fa-regular fa-trash-can"></i>
       </button>
 
-      <!-- Píldora de Créditos / Plan Activo (siempre visible) -->
-      <div class="pill-creditos" id="pill-creditos" onclick="abrirModalReferidos()" title="Ver estado de tu cuenta">
-        <i class="fa-solid fa-bolt"></i> <span id="top-creditos-num">5</span>
+      <!-- Insignia Profesional: Muestra Créditos o el Nombre del Plan Activo -->
+      <div class="pill-creditos" id="pill-creditos" onclick="abrirModalReferidos()" title="Ver estado de tu suscripción">
+        <span class="plan-status-dot" id="plan-status-dot"></span>
+        <i id="top-pill-icon" class="fa-solid fa-bolt"></i>
+        <span id="top-creditos-num">5 Créditos</span>
       </div>
     </div>
   </header>
@@ -964,7 +996,7 @@
         <div class="balance-val"><i class="fa-solid fa-bolt"></i> <span id="modal-creditos-val">5</span></div>
       </div>
 
-      <!-- TARJETA DE PLAN ACTIVO -->
+      <!-- TARJETA DE PLAN ACTIVO DENTRO DEL MODAL -->
       <div id="plan-activo-card" class="plan-activo-card" style="display: none;">
         <div class="plan-badge-icon" id="plan-icono">👑</div>
         <div class="plan-info">
@@ -1107,7 +1139,7 @@
       // 6. Procesar URL ?ref=
       procesarReferidoURL();
 
-      // 7. Actualizar estado y UI (incluye ocultar/mostrar botón de regalo)
+      // 7. Actualizar estado y UI
       actualizarContadorUI();
 
       // Atajo Ctrl+Enter
@@ -1301,18 +1333,20 @@
       });
     }
 
-    // ============ ACTUALIZAR INTERFAZ & OCULTAR/MOSTRAR BOTÓN DE REGALO ============
+    // ============ ACTUALIZAR INTERFAZ & INSIGNIA PROFESIONAL ============
     function actualizarContadorUI() {
       const plan = obtenerPlanVigente();
       const creditos = parseInt(localStorage.getItem(CREDITOS_STORAGE_KEY) || '5', 10);
       const referidosCount = Math.min(3, parseInt(localStorage.getItem(REFERIDOS_STORAGE_KEY) || '0', 10));
 
       const topCreditosNum = document.getElementById('top-creditos-num');
+      const topPillIcon = document.getElementById('top-pill-icon');
+      const planStatusDot = document.getElementById('plan-status-dot');
       const modalCreditosVal = document.getElementById('modal-creditos-val');
       const pillCreditos = document.getElementById('pill-creditos');
       const pillGratis = document.getElementById('pill-gratis');
 
-      // 1. REGLA CLAVE: Ocultar "+5 Gratis" si tiene plan activo O si ya llegó al tope de 3 referidos
+      // 1. Ocultar "+5 Gratis" si tiene plan activo O si ya llegó a 3 referidos
       if (pillGratis) {
         if (plan || referidosCount >= 3) {
           pillGratis.style.display = 'none';
@@ -1321,22 +1355,32 @@
         }
       }
 
-      // 2. Actualizar estilos del indicador de créditos/plan
+      // 2. Si tiene un plan activo -> Transformar la píldora en Insignia SaaS Profesional
       if (plan) {
-        if (topCreditosNum) {
-          if (plan.tipo === 'VIP_GLOBAL') {
-            topCreditosNum.textContent = '∞ VIP';
-          } else {
-            const dias = diasRestantesPlan(plan);
-            topCreditosNum.textContent = `∞ ${dias}D`;
-          }
-        }
-        if (modalCreditosVal) modalCreditosVal.textContent = '∞';
+        const dias = diasRestantesPlan(plan);
         if (pillCreditos) pillCreditos.classList.add('vip-activo');
+        if (planStatusDot) planStatusDot.style.display = 'inline-block';
+
+        if (plan.tipo === 'LP7') {
+          if (topPillIcon) topPillIcon.className = 'fa-solid fa-shield-halved';
+          if (topCreditosNum) topCreditosNum.textContent = `PASE 7 DÍAS (${dias}D)`;
+        } else if (plan.tipo === 'LP30') {
+          if (topPillIcon) topPillIcon.className = 'fa-solid fa-crown';
+          if (topCreditosNum) topCreditosNum.textContent = `VIP 30 DÍAS (${dias}D)`;
+        } else {
+          // VIP GLOBAL
+          if (topPillIcon) topPillIcon.className = 'fa-solid fa-gem';
+          if (topCreditosNum) topCreditosNum.textContent = 'VIP GLOBAL';
+        }
+
+        if (modalCreditosVal) modalCreditosVal.textContent = '∞ Ilimitado';
       } else {
-        if (topCreditosNum) topCreditosNum.textContent = creditos;
-        if (modalCreditosVal) modalCreditosVal.textContent = creditos;
+        // Modo Estándar / Gratis
         if (pillCreditos) pillCreditos.classList.remove('vip-activo');
+        if (planStatusDot) planStatusDot.style.display = 'none';
+        if (topPillIcon) topPillIcon.className = 'fa-solid fa-bolt';
+        if (topCreditosNum) topCreditosNum.textContent = `${creditos} ${creditos === 1 ? 'Crédito' : 'Créditos'}`;
+        if (modalCreditosVal) modalCreditosVal.textContent = creditos;
       }
     }
 
@@ -1381,7 +1425,8 @@
 
     function cerrarModalReferidos() {
       const modal = document.getElementById('modal-referidos');
-      if (modal) modal.style.display = 'none';
+      if (!modal) return;
+      modal.style.display = 'none';
     }
 
     function cerrarModalPorFondo(event) {
