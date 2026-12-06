@@ -112,7 +112,7 @@
       font-size: 0.95rem;
     }
 
-    /* ====== WIDGET THINKING ESTILO KIMI / IA ====== */
+    /* ====== WIDGET THINKING ====== */
     .thinking-widget {
       display: inline-flex;
       flex-direction: column;
@@ -165,7 +165,6 @@
       color: #38bdf8;
       font-weight: 600;
     }
-    /* ============================================= */
 
     .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
       padding: 1.2rem; margin-bottom: 1.2rem; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -201,9 +200,23 @@
       background: linear-gradient(90deg, #00ff9d, #00e676); color: #030b14; padding: .7rem .9rem; border-radius: 10px;
       font-weight: 800; font-size: .85rem; box-shadow: 0 4px 18px rgba(0,255,157,0.3);
     }
-    /* Respuesta: solo texto explicativo */
-    #respuesta { line-height: 1.7; font-size: 1rem; color: #e8f4ff; white-space: pre-wrap; margin-top: .4rem; }
-    
+
+    /* ====== ESTILO DE LA RESPUESTA RENDERIZADA ====== */
+    #respuesta { line-height: 1.7; font-size: 1rem; color: #e8f4ff; margin-top: .4rem; }
+    #respuesta::before { content: "▸ Respuesta generada"; display: block; font-size: .68rem; text-transform: uppercase;
+      letter-spacing: .8px; color: var(--accent); margin-bottom: .6rem; opacity: .9;
+    }
+    #respuesta p { margin: 0.45rem 0; color: #e8f4ff; line-height: 1.7; }
+    #respuesta h2, #respuesta h3, #respuesta h4 {
+      font-family: 'Inter', sans-serif;
+      margin: 1.1rem 0 0.4rem;
+      color: #fff;
+    }
+    #respuesta strong { color: #ffffff; font-weight: 700; text-shadow: 0 0 10px rgba(255,255,255,0.15); }
+    #respuesta em { color: #cbd5e1; font-style: italic; }
+    #respuesta ul { margin: 0.4rem 0 0.8rem 1.2rem; padding: 0; }
+    #respuesta li { margin-bottom: 0.25rem; color: #d0e8f8; }
+
     /* Cuadro código compacto tipo VS Code / Apple */
     #copiar-codigo-box { position: relative; margin-top: 1rem; }
     .editor-bar { display: flex; align-items: center; justify-content: space-between; padding: .45rem .8rem;
@@ -317,7 +330,7 @@
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:.6rem; margin-bottom:.6rem;">
           <h2 style="margin:0;"><i class="fa-solid fa-sparkles" style="color:var(--green);"></i> Respuesta</h2>
 
-          <!-- WIDGET THINKING ESTILO KIMI / CEREBRO / TIEMPO / MODELO -->
+          <!-- WIDGET THINKING -->
           <div id="thinking-badge" class="thinking-widget hidden">
             <div class="thinking-top-row">
               <span class="thinking-logo-dot"></span>
@@ -461,7 +474,7 @@
       document.getElementById("respuesta-card").classList.add("hidden");
       document.getElementById("thinking-badge").classList.add("hidden");
       document.getElementById("copiar-codigo-box").classList.add("hidden");
-      document.getElementById("respuesta").textContent = "";
+      document.getElementById("respuesta").innerHTML = "";
       document.getElementById("bloque-codigo-inner").textContent = "";
     }
 
@@ -479,6 +492,86 @@
 
     function cambiarRol() {
       document.getElementById("copiar-codigo-box").classList.add("hidden");
+    }
+
+    /* FORMATEADOR DE MARKDOWN A HTML LIMPIO (ELIMINA ### Y **) */
+    function formatearTextoMarkdown(texto) {
+      if (!texto) return "";
+      const lineas = texto.split("\n");
+      const resultado = [];
+      let enLista = false;
+
+      for (let rawLinea of lineas) {
+        let linea = rawLinea.trim();
+
+        if (!linea) {
+          if (enLista) {
+            resultado.push("</ul>");
+            enLista = false;
+          }
+          resultado.push("<div style='height: 0.4rem;'></div>");
+          continue;
+        }
+
+        // Detectar y estilizar viñetas (- o * o •)
+        if (/^[-*•]\s+(.*)/.test(linea)) {
+          if (!enLista) {
+            resultado.push("<ul style='margin:0.35rem 0 0.5rem 1.3rem; padding:0;'>");
+            enLista = true;
+          }
+          let contenido = linea.replace(/^[-*•]\s+/, "");
+          resultado.push(`<li style="margin-bottom:0.25rem;">${aplicarEstilosEnLinea(contenido)}</li>`);
+          continue;
+        } else if (enLista) {
+          resultado.push("</ul>");
+          enLista = false;
+        }
+
+        // Títulos de nivel 3: ### Titulo
+        if (/^###\s+(.*)/.test(linea)) {
+          let t = linea.replace(/^###\s+/, "");
+          resultado.push(`<h4 style="color:#38bdf8; margin:0.9rem 0 0.3rem; font-size:1.02rem; font-weight:700;">${aplicarEstilosEnLinea(t)}</h4>`);
+          continue;
+        }
+
+        // Títulos de nivel 2: ## Titulo
+        if (/^##\s+(.*)/.test(linea)) {
+          let t = linea.replace(/^##\s+/, "");
+          resultado.push(`<h3 style="color:var(--accent); margin:1.1rem 0 0.4rem; font-size:1.15rem; font-weight:700; border-bottom:1px solid rgba(0,240,255,0.15); padding-bottom:0.25rem;">${aplicarEstilosEnLinea(t)}</h3>`);
+          continue;
+        }
+
+        // Títulos de nivel 1: # Titulo
+        if (/^#\s+(.*)/.test(linea)) {
+          let t = linea.replace(/^#\s+/, "");
+          resultado.push(`<h2 style="color:#ffffff; margin:1.2rem 0 0.5rem; font-size:1.25rem; font-weight:800;">${aplicarEstilosEnLinea(t)}</h2>`);
+          continue;
+        }
+
+        // Párrafo de texto regular
+        resultado.push(`<p style="margin:0.4rem 0; line-height:1.65;">${aplicarEstilosEnLinea(linea)}</p>`);
+      }
+
+      if (enLista) resultado.push("</ul>");
+      return resultado.join("");
+    }
+
+    function aplicarEstilosEnLinea(str) {
+      let s = str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      // Negritas: **texto**
+      s = s.replace(/\*\*(.*?)\*\*/g, "<strong style='color:#ffffff; font-weight:700;'>$1</strong>");
+
+      // Cursivas: *texto*
+      s = s.replace(/(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)/g, "<em style='color:#cbd5e1;'>$1</em>");
+
+      // Código corto: `codigo`
+      s = s.replace(/`([^`]+)`/g, "<code style='background:rgba(0,240,255,0.1); color:#00f0ff; padding:2px 6px; border-radius:4px; font-family:monospace; font-size:0.9em; border:1px solid rgba(0,240,255,0.2);'>$1</code>");
+
+      return s;
     }
 
     function separarTextoYCodigo(texto) {
@@ -553,9 +646,8 @@
       }
 
       document.getElementById("respuesta-card").classList.remove("hidden");
-      document.getElementById("respuesta").textContent = "";
+      document.getElementById("respuesta").innerHTML = "";
       
-      // Iniciar widget cerebro y temporizador
       iniciarThinking(modelo);
 
       let promptOptimizado = texto;
@@ -580,12 +672,13 @@
         const hayCodigo = parsed.codigo && parsed.codigo.length > 0;
         const esRolCodigo = rol === "codigo";
 
+        // Formatear texto limpio sin ### ni **
         if (parsed.texto) {
-          document.getElementById("respuesta").textContent = parsed.texto;
+          document.getElementById("respuesta").innerHTML = formatearTextoMarkdown(parsed.texto);
         } else if (!hayCodigo) {
-          document.getElementById("respuesta").textContent = reply;
+          document.getElementById("respuesta").innerHTML = formatearTextoMarkdown(reply);
         } else {
-          document.getElementById("respuesta").textContent = "Aquí tienes el código completo solicitado:";
+          document.getElementById("respuesta").innerHTML = "<p>Aquí tienes el código completo solicitado:</p>";
         }
 
         if (hayCodigo || (esRolCodigo && reply.length > 0)) {
