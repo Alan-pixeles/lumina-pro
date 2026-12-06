@@ -1,10 +1,6 @@
-// ========================================================
-// LUMINA PRO - VERCEL SERVERLESS GEMINI PROXY (CON SMART FALLBACK)
-// api/gemini.js
-// ========================================================
-
+// api/gemini.js - Proxy Lumina Pro con tolerancia a fallos 503 de Google
 export default async function handler(req, res) {
-    // Encabezados CORS
+    // Cabeceras CORS
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
@@ -18,134 +14,147 @@ export default async function handler(req, res) {
     }
 
     if (req.method !== 'POST') {
-        return res.status(405).json({ error: 'Método no permitido. Solo se acepta POST.' });
+        return res.status(405).json({ error: 'Método no permitido. Utiliza POST.' });
     }
 
-    try {
-        const apiKey = process.env.GEMINI_API_KEY;
-        if (!apiKey) {
-            return res.status(500).json({
-                error: 'GEMINI_API_KEY no configurada en las Variables de Entorno de Vercel.'
+    // Comprobación de API Keys en Vercel
+    const envKeys = process.env.GEMINI_API_KEY || '';
+    const apiKeys = envKeys
+        .split(',')
+        .map((k) => k.trim())
+        .filter((k) => k.length > 5);
+
+    if (apiKeys.length === 0) {
+        return res.status(500).json({
+            error: 'Falta configurar la variable GEMINI_API_KEY en Vercel.'
+        });
+    }
+
+    const { model, prompt, contents, systemInstruction, history } = req.body || {};
+
+    // Modelos estables y probados en Google AI Studio
+    // Si el modelo principal está saturado (503), salta a gemini-1.5-flash que tiene 99.9% de disponibilidad
+    const CASCADA_MODELOS = {
+        'gemini-3.5-flash': [
+            'gemini-2.0-flash',
+            'gemini-1.5-flash',
+            'gemini-1.5-flash-8b',
+            'gemini-1.5-pro'
+        ],
+        'gemini-2.5-flash': [
+            'gemini-1.5-flash',
+            'gemini-1.5-flash-8b',
+            'gemini-2.0-flash'
+        ],
+        'gemini-3.5-flash-lite': [
+            'gemini-1.5-flash-8b',
+            'gemini-1.5-flash',
+            'gemini-2.0-flash'
+        ]
+    };
+
+    const modeloSolicitado = model || 'gemini-3.5-flash';
+    const listaModelos = CASCADA_MODELOS[modeloSolicitado] || [
+        'gemini-1.5-flash',
+        'gemini-2.0-flash',
+        'gemini-1.5-flash-8b'
+    ];
+
+    // Formateo del contenido compatible con la API de Google
+    let formattedContents = [];
+
+    if (Array.isArray(contents) && contents.length > 0) {
+        formattedContents = contents.map((c) => ({
+            role: c.role === 'assistant' ? 'model' : (c.role || 'user'),
+            parts: Array.isArray(c.parts) ? c.parts : [{ text: String(c.text || c.content || '') }]
+        }));
+    } else if (Array.isArray(history) && history.length > 0) {
+        formattedContents = history.map((h) => ({
+            role: h.role === 'assistant' ? 'model' : (h.role || 'user'),
+            parts: [{ text: String(h.content || h.text || '') }]
+        }));
+        if (prompt) {
+            formattedContents.push({
+                role: 'user',
+                parts: [{ text: String(prompt) }]
             });
         }
-
-        const {
-            model,
-            systemInstruction,
-            history,
-            prompt,
-            message,
-            parts
-        } = req.body || {};
-
-        // 1. Armar el contenido del mensaje o historial conversacional
-        let contentsPayload = [];
-
-        if (Array.isArray(history) && history.length > 0) {
-            contentsPayload = history;
-        } else {
-            const contenidoTexto = prompt || message || '';
-            const partesUsuario = [];
-
-            if (Array.isArray(parts) && parts.length > 0) {
-                partesUsuario.push(...parts);
-            } else if (contenidoTexto) {
-                partesUsuario.push({ text: contenidoTexto });
+    } else if (prompt) {
+        formattedContents = [
+            {
+                role: 'user',
+                parts: [{ text: String(prompt) }]
             }
+        ];
+    } else {
+        return res.status(400).json({ error: 'No se envió contenido válido para procesar.' });
+    }
 
-            if (partesUsuario.length === 0) {
-                return res.status(400).json({ error: 'No se recibió ningún contenido para procesar.' });
-            }
-
-            contentsPayload = [{ role: 'user', parts: partesUsuario }];
+    const payload = {
+        contents: formattedContents,
+        generationConfig: {
+            temperature: 0.7,
+            topK: 40,
+            topP: 0.95,
+            maxOutputTokens: 8192
         }
+    };
 
-        // Construir cuerpo de petición
-        const geminiRequestBody = {
-            contents: contentsPayload
+    if (systemInstruction && typeof systemInstruction === 'string' && systemInstruction.trim().length > 0) {
+        payload.systemInstruction = {
+            parts: [{ text: systemInstruction.trim() }]
         };
+    }
 
-        if (systemInstruction && typeof systemInstruction === 'string' && systemInstruction.trim().length > 0) {
-            geminiRequestBody.systemInstruction = {
-                parts: [{ text: systemInstruction }]
-            };
-        }
+    let ultimoErrorHttp = null;
+    let ultimoMensaje = '';
 
-        // 2. SISTEMA DE RESPALDO EN CASCADA (SMART FALLBACK)
-        // Mapea los modelos de Lumina Pro a los modelos oficiales activos de Google.
-        // Si uno falla o está saturado ("high demand"), pasa de inmediato al siguiente sin alertar al usuario.
-        const CASCADA_MODELOS = {
-            'gemini-2.5-flash': ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash-8b'],
-            'gemini-3.5-flash': ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'],
-            'gemini-3.5-flash-lite': ['gemini-1.5-flash-8b', 'gemini-1.5-flash', 'gemini-2.0-flash']
-        };
+    // Ciclo de respaldo con salto inmediato ante saturación
+    for (let k = 0; k < apiKeys.length; k++) {
+        const apiKeyActual = apiKeys[k];
 
-        // Si el modelo pedido no está en la lista, usamos la cascada más rápida y estable
-        const modelosAProbar = CASCADA_MODELOS[model] || ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash-8b'];
+        for (let m = 0; m < listaModelos.length; m++) {
+            const modeloActual = listaModelos[m];
 
-        let textoGenerado = '';
-        let modeloExitoso = '';
-        let ultimoError = '';
-
-        // Probar cada modelo en secuencia hasta que uno responda exitosamente
-        for (const candidateModel of modelosAProbar) {
             try {
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${candidateModel}:generateContent?key=${apiKey}`;
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modeloActual)}:generateContent?key=${apiKeyActual}`;
 
-                const geminiRes = await fetch(endpoint, {
+                const response = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(geminiRequestBody)
+                    body: JSON.stringify(payload)
                 });
 
-                const geminiData = await geminiRes.json();
-
-                // Si Google devolvió un error (503 saturado, 404, 429 cuota, etc.), pasamos al siguiente
-                if (!geminiRes.ok || geminiData.error) {
-                    ultimoError = geminiData.error?.message || `HTTP ${geminiRes.status}`;
-                    console.warn(`El modelo ${candidateModel} reportó sobrecarga o error: ${ultimoError}. Saltando al modelo de respaldo...`);
-                    continue; 
+                if (response.ok) {
+                    const data = await response.json();
+                    return res.status(200).json(data);
                 }
 
-                // Si obtuvimos respuesta válida, extraemos el texto y salimos del bucle
-                if (
-                    geminiData.candidates &&
-                    geminiData.candidates[0] &&
-                    geminiData.candidates[0].content &&
-                    Array.isArray(geminiData.candidates[0].content.parts)
-                ) {
-                    textoGenerado = geminiData.candidates[0].content.parts
-                        .map(p => p.text || '')
-                        .join('');
+                const errorData = await response.json().catch(() => ({}));
+                ultimoErrorHttp = response.status;
+                ultimoMensaje = errorData.error?.message || response.statusText || 'Error desconocido';
 
-                    if (textoGenerado && textoGenerado.trim().length > 0) {
-                        modeloExitoso = candidateModel;
-                        break; // ¡Respuesta conseguida con éxito!
-                    }
-                }
-            } catch (fetchErr) {
-                ultimoError = fetchErr.message;
-                console.warn(`Fallo de red en ${candidateModel}: ${ultimoError}. Reintentando con siguiente modelo...`);
+                console.warn(`[Lumina Proxy] ${modeloActual} dio error ${response.status}: ${ultimoMensaje}. Pasando al siguiente modelo...`);
+
+                // Si el servidor de Google dice 503 (ocupado) o 429 (límite por minuto), salta de inmediato al siguiente modelo
+                continue;
+
+            } catch (errRed) {
+                ultimoErrorHttp = 500;
+                ultimoMensaje = errRed.message;
+                console.error(`[Lumina Proxy] Error de red con ${modeloActual}:`, errRed.message);
             }
         }
+    }
 
-        // Si ningún modelo pudo responder (caso extremo de API Key inválida o sin conexión total)
-        if (!textoGenerado) {
-            return res.status(503).json({
-                error: `Los servidores de Google se encuentran ocupados momentáneamente. Por favor, reintenta tu pregunta en unos segundos.`
-            });
-        }
-
-        // Retornar la respuesta generada limpiamente
-        return res.status(200).json({
-            text: textoGenerado,
-            model: modeloExitoso
-        });
-
-    } catch (error) {
-        console.error('Error general en api/gemini.js:', error);
-        return res.status(500).json({
-            error: 'Ocurrió un error inesperado al procesar tu solicitud.'
+    // Si fallaron todas las opciones
+    if (ultimoErrorHttp === 503 || String(ultimoMensaje).toLowerCase().includes('demand') || String(ultimoMensaje).toLowerCase().includes('overloaded')) {
+        return res.status(503).json({
+            error: 'Los servidores de Google se encuentran ocupados momentáneamente. Por favor, cambia el selector a "Flash 2.5" o reintenta en unos segundos.'
         });
     }
+
+    return res.status(ultimoErrorHttp || 500).json({
+        error: `Error al conectar con los servidores de IA (${ultimoMensaje}).`
+    });
 }
