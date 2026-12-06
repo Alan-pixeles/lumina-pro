@@ -30,7 +30,6 @@
                   repeating-linear-gradient(-45deg, rgba(127,0,255,0.05) 0 2px, transparent 2px 40px);
     }
     .container { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 1.2rem; }
-
     header { text-align: center; padding: 2.5rem 1rem 1.5rem; border-bottom: 1px solid var(--border);
       background: linear-gradient(180deg, rgba(0,240,255,0.05) 0%, transparent 100%); margin-bottom: 1.5rem;
     }
@@ -42,7 +41,6 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
     .subtitle { color: var(--muted); font-weight: 300; font-size: .9rem; letter-spacing: .6px; text-transform: uppercase; }
-
     .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
       padding: 1.2rem; margin-bottom: 1.2rem; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       box-shadow: 0 8px 24px rgba(0,0,0,0.3);
@@ -53,10 +51,8 @@
     .hero-icon { width: 56px; height: 56px; flex-shrink: 0; border-radius: 14px; border: 1px solid var(--accent);
       display: grid; place-items: center; background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(127,0,255,0.1));
     }
-
     h2 { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 1.05rem; margin: 0 0 .7rem; letter-spacing: .8px; color: var(--text); }
     p { margin: .2rem 0 .4rem; line-height: 1.6; color: #c8d8e8; }
-
     .models-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; }
     .model-card { background: rgba(0,240,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;
       padding: .9rem .7rem; text-align: center; transition: transform .15s ease;
@@ -65,7 +61,6 @@
     .model-card i { font-size: 1.4rem; margin-bottom: .4rem; color: var(--accent); }
     .model-card h3 { font-family: 'Inter', sans-serif; font-size: .85rem; margin: .2rem 0 .1rem; }
     .model-card span { font-size: .7rem; color: var(--muted); }
-
     .role-row { display: flex; align-items: center; gap: .8rem; padding: .6rem .7rem;
       border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; background: rgba(255,255,255,0.02); margin-bottom: .4rem;
     }
@@ -73,7 +68,6 @@
       background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(127,0,255,0.08));
       color: var(--accent); flex-shrink: 0; border: 1px solid rgba(0,240,255,0.15);
     }
-
     label { display: block; margin: .8rem 0 .25rem; font-size: .78rem; font-weight: 600; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
     select, textarea, input[type="file"] { width: 100%; padding: .7rem .8rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.35); color: var(--text); font-family: inherit; font-size: .9rem; }
     select:focus, textarea:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,240,255,0.12); }
@@ -87,13 +81,11 @@
       background: linear-gradient(90deg, #00ff9d, #00e676); color: #030b14; padding: .7rem .9rem; border-radius: 10px;
       font-weight: 800; font-size: .85rem; box-shadow: 0 4px 18px rgba(0,255,157,0.3);
     }
-
-    /* Respuesta: solo texto limpio */
+    /* Respuesta: solo texto explicativo */
     #respuesta { line-height: 1.7; font-size: 1rem; color: #e8f4ff; white-space: pre-wrap; }
     #respuesta::before { content: "▸ Respuesta generada"; display: block; font-size: .68rem; text-transform: uppercase;
       letter-spacing: .8px; color: var(--accent); margin-bottom: .5rem; opacity: .9;
     }
-
     /* Cuadro código compacto tipo VS Code / Apple */
     #copiar-codigo-box { position: relative; margin-top: 1rem; }
     .editor-bar { display: flex; align-items: center; gap: .35rem; padding: .35rem .7rem;
@@ -103,7 +95,6 @@
     .dot-red { background: #ff5f56; box-shadow: 0 0 5px #ff5f5666; }
     .dot-yellow { background: #ffbd2e; box-shadow: 0 0 5px #ffbd2e66; }
     .dot-green { background: #27c93f; box-shadow: 0 0 5px #27c93f66; }
-
     /* Caja de código */
     #bloque-codigo {
       background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-top: none; border-radius: 0 0 10px 10px;
@@ -112,7 +103,6 @@
     }
     #bloque-codigo pre { margin: 0; padding: .8rem 1rem; background: transparent; border: none; overflow-x: auto; color: #c8f0ff; }
     #bloque-codigo-inner { color: inherit; }
-
     /* Botón copiar (esquina superior derecha del bloque) */
     .copy-btn {
       position: absolute; top: .35rem; right: .6rem; z-index: 5;
@@ -121,7 +111,6 @@
       box-shadow: 0 2px 8px rgba(0,240,255,0.3); transition: transform .15s ease;
     }
     .copy-btn:hover { transform: scale(1.06); }
-
     .badge { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .55rem; border-radius: 999px;
       font-size: .7rem; font-weight: 700; background: linear-gradient(90deg, rgba(0,240,255,0.1), rgba(127,0,255,0.1));
       border: 1px solid rgba(0,240,255,0.25); color: var(--accent);
@@ -144,7 +133,6 @@
       <h1>Lumina Pro</h1>
       <p class="subtitle">Inteligencia artificial multi-rol · Español neutro · Internacional</p>
     </header>
-
     <main>
       <!-- Créditos -->
       <section class="hero-box" aria-label="Créditos">
@@ -159,7 +147,6 @@
           <div style="margin-top:.35rem;"><span class="badge" id="cred-badge">Créditos: cargando...</span></div>
         </div>
       </section>
-
       <!-- Roles -->
       <section class="card" aria-label="Roles">
         <h2><i class="fa-solid fa-user-astronaut" style="color:var(--accent2);"></i> Rol / Especialidad</h2>
@@ -181,7 +168,6 @@
           <div class="role-row"><i class="fa-solid fa-language"></i><div><strong style="font-size:.85rem;">Traductor</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Traducción y adaptación.</p></div></div>
         </div>
       </section>
-
       <!-- Modelos -->
       <section class="card" aria-label="Modelos">
         <h2><i class="fa-solid fa-microchip" style="color:var(--accent);"></i> Modelos disponibles</h2>
@@ -193,7 +179,6 @@
           <div class="model-card"><i class="fa-solid fa-bolt"></i><h3>gemini-pro</h3><span>Profesional</span></div>
         </div>
       </section>
-
       <!-- Consulta -->
       <section class="card" aria-label="Consulta">
         <h2><i class="fa-solid fa-robot" style="color:var(--accent2);"></i> Consulta a Lumina Pro</h2>
@@ -211,12 +196,10 @@
         </select>
         <div style="margin-top:.9rem;"><button onclick="enviarConsulta()">Enviar consulta</button></div>
       </section>
-
       <!-- Respuesta -->
       <section class="card hidden" id="respuesta-card" aria-label="Respuesta">
         <h2><i class="fa-solid fa-sparkles" style="color:var(--green);"></i> Respuesta</h2>
         <div id="respuesta"></div>
-
         <!-- Cuadro código compacto y limpio -->
         <div id="copiar-codigo-box" class="hidden" style="margin-top:1rem;">
           <div style="position:relative;">
@@ -234,7 +217,6 @@
           </div>
         </div>
       </section>
-
       <!-- Activación -->
       <section class="card" aria-label="Activación">
         <h2><i class="fa-solid fa-key" style="color:#ffa500;"></i> Activación</h2>
@@ -251,7 +233,6 @@
         </div>
         <p style="margin-top:.5rem;font-size:.82rem;color:var(--muted);">Fórmulas: semanal <code>((id*19+7391)%8999)+1000</code> · mensual <code>((id*37+7391+105)%8999)+1000</code></p>
       </section>
-
       <!-- Monetización -->
       <section class="card" aria-label="Pago">
         <h2><i class="fa-solid fa-cart-shopping" style="color:#00ff9d;"></i> Adquiere créditos / licencia</h2>
@@ -261,7 +242,6 @@
         </a>
         <p style="font-size:.82rem;color:var(--muted);">PayPal · Binance USDT · Tarjetas · Transferencia local</p>
       </section>
-
       <!-- Sincronización -->
       <section class="card" aria-label="Estado sincronizado">
         <h2><i class="fa-solid fa-database" style="color:#38bdf8;"></i> Estado sincronizado</h2>
@@ -274,20 +254,16 @@
         </div>
       </section>
     </main>
-
     <footer>
       <p>© Lumina Pro · No afiliado a MINED · Sin recarga diaria · 5 créditos únicos · PWA</p>
     </footer>
   </div>
-
   <script>
     const FIREBASE_URL = "https://lumina-pro-1188f-default-rtdb.firebaseio.com";
-
     function leerReferido() {
       const p = new URLSearchParams(window.location.search);
       return p.get("ref") || null;
     }
-
     async function cargarEstado() {
       const refId = leerReferido();
       const badge = document.getElementById("cred-badge");
@@ -295,22 +271,44 @@
       if (refId) texto += " · Referido: " + refId;
       badge.textContent = texto;
     }
-
     function cambiarRol() {
       const rol = document.getElementById("rol").value;
       document.getElementById("copiar-codigo-box").classList.add("hidden");
     }
 
-    /* Extrae solo código limpio del texto (quitar explicaciones) */
-    function extraerCodigo(texto) {
-      // Bloque con triple backtick
-      const triple = texto.match(/```(?:[a-zA-Z0-9]*\n)?([\s\S]*?)```/);
-      if (triple) return triple[1].trim();
-      // Si parece código por líneas con < o indentación fuerte
-      const lines = texto.split("\n");
-      const codeLines = lines.filter(l => l.trim().length > 0 && (l.includes("<") || l.includes("function") || l.includes("def ") || l.includes("import ") || l.includes("{") || l.match(/^\s{2,}/)));
-      if (codeLines.length > 2) return codeLines.join("\n").trim();
-      return texto.trim();
+    /* Separa el texto explicativo del código para NO duplicarlo */
+    function separarTextoYCodigo(texto) {
+      if (!texto) return { texto: "", codigo: "" };
+      
+      const regexBloques = /```(?:[a-zA-Z0-9_\-#+]*\s*\n)?([\s\S]*?)```/g;
+      const codigos = [];
+      
+      let textoLimpio = texto.replace(regexBloques, (match, codigoInterno) => {
+        if (codigoInterno && codigoInterno.trim()) {
+          codigos.push(codigoInterno.trim());
+        }
+        return ""; // Se elimina el código del texto plano superior
+      }).trim();
+
+      // Normalizar saltos de línea repetidos
+      textoLimpio = textoLimpio.replace(/\n{3,}/g, "\n\n");
+
+      // Si no vinieron triples backticks pero viene HTML completo o estructura de código
+      if (codigos.length === 0) {
+        const matchHtml = texto.match(/(<!DOCTYPE[\s\S]*|<\/?[a-z][\s\S]*>)/i);
+        if (matchHtml && matchHtml.index !== undefined && matchHtml.index > 0) {
+          const antes = texto.substring(0, matchHtml.index).trim();
+          const codigo = texto.substring(matchHtml.index).trim();
+          if (codigo.length > 30) {
+            return { texto: antes, codigo: codigo };
+          }
+        }
+      }
+
+      return {
+        texto: textoLimpio,
+        codigo: codigos.join("\n\n").trim()
+      };
     }
 
     async function enviarConsulta() {
@@ -318,15 +316,12 @@
       const archivo = document.getElementById("archivo").files[0];
       const modelo = document.getElementById("modelo").value;
       const rol = document.getElementById("rol").value;
-
       if (!texto && !archivo) {
         alert("Escribe un mensaje o adjunta un archivo.");
         return;
       }
-
       document.getElementById("respuesta-card").classList.remove("hidden");
       document.getElementById("respuesta").textContent = "Consultando a Lumina Pro...";
-
       try {
         const url = `/api/gemini?model=${encodeURIComponent(modelo)}`;
         const res = await fetch(url, {
@@ -338,7 +333,6 @@
           const errText = await res.text();
           throw new Error("Respuesta no válida del proxy: " + res.status);
         }
-
         const data = await res.json();
         let reply = "";
         if (data && data.respuesta) reply = data.respuesta;
@@ -346,27 +340,36 @@
         else if (data && data.text) reply = data.text;
         else reply = JSON.stringify(data, null, 2);
 
-        // Respuesta limpia: texto sin duplicados
-        document.getElementById("respuesta").textContent = reply;
+        // Separar explicación vs código
+        const parsed = separarTextoYCodigo(reply);
+        const hayCodigo = parsed.codigo && parsed.codigo.length > 0;
+        const esRolCodigo = rol === "codigo";
 
-        // Detectar código (rol código o texto con bloques/etiquetas)
-        const esCodigo = rol === "codigo" || /(```|<[a-z][\s\S]*?>|function |def |class |import |#include)/i.test(reply);
-        if (esCodigo) {
-          const limpio = extraerCodigo(reply);
+        // Mostrar únicamente la explicación arriba
+        if (parsed.texto) {
+          document.getElementById("respuesta").textContent = parsed.texto;
+        } else if (!hayCodigo) {
+          document.getElementById("respuesta").textContent = reply;
+        } else {
+          document.getElementById("respuesta").textContent = "Aquí tienes el código solicitado:";
+        }
+
+        // Mostrar el código SOLO dentro del cuadro editor oscuro
+        if (hayCodigo || (esRolCodigo && reply.length > 0)) {
+          const codigoFinal = hayCodigo ? parsed.codigo : reply.trim();
           const inner = document.getElementById("bloque-codigo-inner");
-          inner.textContent = limpio;
+          inner.textContent = codigoFinal;
           try {
             inner.className = "language-auto";
             hljs.highlightElement(inner);
           } catch (e) {
             inner.className = "language-plaintext";
-            inner.textContent = limpio;
+            inner.textContent = codigoFinal;
           }
           document.getElementById("copiar-codigo-box").classList.remove("hidden");
         } else {
           document.getElementById("copiar-codigo-box").classList.add("hidden");
         }
-
       } catch (err) {
         document.getElementById("respuesta").textContent = "Error: " + err.message + "\nVerifica que /api/gemini esté funcionando.";
         console.error(err);
