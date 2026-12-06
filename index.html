@@ -207,15 +207,10 @@
       letter-spacing: .8px; color: var(--accent); margin-bottom: .6rem; opacity: .9;
     }
     #respuesta p { margin: 0.45rem 0; color: #e8f4ff; line-height: 1.7; }
-    #respuesta h2, #respuesta h3, #respuesta h4 {
-      font-family: 'Inter', sans-serif;
-      margin: 1.1rem 0 0.4rem;
-      color: #fff;
-    }
-    #respuesta strong { color: #ffffff; font-weight: 700; text-shadow: 0 0 10px rgba(255,255,255,0.15); }
+    #respuesta strong { color: #ffffff; font-weight: 700; text-shadow: 0 0 8px rgba(255,255,255,0.2); }
     #respuesta em { color: #cbd5e1; font-style: italic; }
     #respuesta ul { margin: 0.4rem 0 0.8rem 1.2rem; padding: 0; }
-    #respuesta li { margin-bottom: 0.25rem; color: #d0e8f8; }
+    #respuesta li { margin-bottom: 0.3rem; color: #d0e8f8; line-height: 1.6; }
 
     /* Cuadro código compacto tipo VS Code / Apple */
     #copiar-codigo-box { position: relative; margin-top: 1rem; }
@@ -494,9 +489,38 @@
       document.getElementById("copiar-codigo-box").classList.add("hidden");
     }
 
-    /* FORMATEADOR DE MARKDOWN A HTML LIMPIO (ELIMINA ### Y **) */
+    /* LIMPIADOR DE SÍMBOLOS MATEMÁTICOS LATEX ($ \times \mathbf {}) */
+    function limpiarLatex(texto) {
+      if (!texto) return "";
+      let s = texto;
+      // Reemplazar negritas de LaTeX por negritas comunes de markdown
+      s = s.replace(/\\mathbf\{([^}]+)\}/g, "**$1**");
+      s = s.replace(/\\textbf\{([^}]+)\}/g, "**$1**");
+      s = s.replace(/\\text\{([^}]+)\}/g, "$1");
+      s = s.replace(/\\mathrm\{([^}]+)\}/g, "$1");
+      // Reemplazar signos matemáticos de LaTeX por signos claros y legibles
+      s = s.replace(/\\times/g, "×");
+      s = s.replace(/\\cdot/g, "·");
+      s = s.replace(/\\div/g, "÷");
+      s = s.replace(/\\pm/g, "±");
+      s = s.replace(/\\le/g, "≤");
+      s = s.replace(/\\ge/g, "≥");
+      s = s.replace(/\\neq/g, "≠");
+      s = s.replace(/\\approx/g, "≈");
+      // Eliminar delimitadores de LaTeX $ y $$
+      s = s.replace(/\$\$([^$]+)\$\$/g, "$1");
+      s = s.replace(/\$([^$]+)\$/g, "$1");
+      // Limpiar barras sueltas
+      s = s.replace(/\\([{}])/g, "$1");
+      return s;
+    }
+
+    /* FORMATEADOR DE MARKDOWN A HTML LIMPIO */
     function formatearTextoMarkdown(texto) {
       if (!texto) return "";
+      // Primero limpiamos cualquier LaTeX residual
+      texto = limpiarLatex(texto);
+
       const lineas = texto.split("\n");
       const resultado = [];
       let enLista = false;
@@ -513,7 +537,7 @@
           continue;
         }
 
-        // Detectar y estilizar viñetas (- o * o •)
+        // Viñetas: - o * o •
         if (/^[-*•]\s+(.*)/.test(linea)) {
           if (!enLista) {
             resultado.push("<ul style='margin:0.35rem 0 0.5rem 1.3rem; padding:0;'>");
@@ -527,28 +551,28 @@
           enLista = false;
         }
 
-        // Títulos de nivel 3: ### Titulo
+        // Títulos ###
         if (/^###\s+(.*)/.test(linea)) {
           let t = linea.replace(/^###\s+/, "");
           resultado.push(`<h4 style="color:#38bdf8; margin:0.9rem 0 0.3rem; font-size:1.02rem; font-weight:700;">${aplicarEstilosEnLinea(t)}</h4>`);
           continue;
         }
 
-        // Títulos de nivel 2: ## Titulo
+        // Títulos ##
         if (/^##\s+(.*)/.test(linea)) {
           let t = linea.replace(/^##\s+/, "");
           resultado.push(`<h3 style="color:var(--accent); margin:1.1rem 0 0.4rem; font-size:1.15rem; font-weight:700; border-bottom:1px solid rgba(0,240,255,0.15); padding-bottom:0.25rem;">${aplicarEstilosEnLinea(t)}</h3>`);
           continue;
         }
 
-        // Títulos de nivel 1: # Titulo
+        // Títulos #
         if (/^#\s+(.*)/.test(linea)) {
           let t = linea.replace(/^#\s+/, "");
           resultado.push(`<h2 style="color:#ffffff; margin:1.2rem 0 0.5rem; font-size:1.25rem; font-weight:800;">${aplicarEstilosEnLinea(t)}</h2>`);
           continue;
         }
 
-        // Párrafo de texto regular
+        // Párrafo común
         resultado.push(`<p style="margin:0.4rem 0; line-height:1.65;">${aplicarEstilosEnLinea(linea)}</p>`);
       }
 
@@ -568,7 +592,7 @@
       // Cursivas: *texto*
       s = s.replace(/(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)/g, "<em style='color:#cbd5e1;'>$1</em>");
 
-      // Código corto: `codigo`
+      // Código en línea: `codigo`
       s = s.replace(/`([^`]+)`/g, "<code style='background:rgba(0,240,255,0.1); color:#00f0ff; padding:2px 6px; border-radius:4px; font-family:monospace; font-size:0.9em; border:1px solid rgba(0,240,255,0.2);'>$1</code>");
 
       return s;
@@ -650,9 +674,11 @@
       
       iniciarThinking(modelo);
 
-      let promptOptimizado = texto;
+      // Instrucción clara para evitar LaTeX en texto común
+      let promptOptimizado = `${texto}\n\n[REGLA DE FORMATO: En operaciones matemáticas, tablas y explicaciones, NO uses código LaTeX ni barras invertidas como $, \\times, \\mathbf, etc. Escribe siempre las operaciones en texto normal y legible para personas, por ejemplo: '20 x 1 = 20' o '20 × 1 = 20'.]`;
+
       if (rol === "codigo" || /c[oó]digo|html|css|javascript|script|p[aá]gina|web|crear|árbol|navidad/i.test(texto)) {
-        promptOptimizado = `${texto}\n\n[REGLA DE SALIDA: Si entregas código web, entrega un único archivo HTML 100% COMPLETO y FUNCIONAL de principio a fin, encerrado dentro de un solo bloque html. Debe empezar exactamente en <!DOCTYPE html> y terminar exactamente en </html>. Incluye <head>, <style>, <body> y <script>. No omitas el inicio ni el final. No devuelvas fragmentos sueltos.]`;
+        promptOptimizado += `\n\n[REGLA DE CÓDIGO: Si entregas código web, entrega un único archivo HTML 100% COMPLETO y FUNCIONAL dentro de un solo bloque html. Debe empezar en <!DOCTYPE html> y terminar en </html>. Incluye <head>, <style>, <body> y <script>.]`;
       }
 
       try {
@@ -672,7 +698,7 @@
         const hayCodigo = parsed.codigo && parsed.codigo.length > 0;
         const esRolCodigo = rol === "codigo";
 
-        // Formatear texto limpio sin ### ni **
+        // Formatear texto limpio sin LaTeX, sin ### y sin **
         if (parsed.texto) {
           document.getElementById("respuesta").innerHTML = formatearTextoMarkdown(parsed.texto);
         } else if (!hayCodigo) {
