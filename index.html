@@ -4,18 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Lumina Pro · Suite de Inteligencia Artificial</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome 6 CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
     <style>
-        /* Corrección precisa para viewports móviles sin barras fantasmas */
         .app-height {
             height: 100vh;
             height: 100dvh;
         }
 
-        /* Scrollbars minimalistas */
         ::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -24,431 +23,517 @@
             background: rgba(11, 15, 25, 0.6);
         }
         ::-webkit-scrollbar-thumb {
-            background: rgba(45, 55, 72, 0.8);
+            background: rgba(45, 55, 72, 0.88);
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
             background: rgba(74, 85, 104, 1);
         }
 
-        /* Animación suave de aparición */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in {
-            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: fadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        /* Pulso suave para el cerebro */
         @keyframes brainGlow {
             0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.5)); }
-            50% { transform: scale(1.08); filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.9)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.92)); }
         }
         .animate-brain {
             animation: brainGlow 1.8s infinite ease-in-out;
         }
+
+        .plan-card {
+            position: relative;
+            border-radius: 30px;
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.22), transparent 34%),
+                linear-gradient(180deg, rgba(10, 20, 42, 0.98), rgba(8, 15, 31, 0.98));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 24px 60px rgba(2, 6, 23, 0.72);
+        }
+
+        .plan-card-vip {
+            border-color: rgba(96, 165, 250, 0.42);
+            background:
+                radial-gradient(circle at top left, rgba(59, 130, 246, 0.24), transparent 28%),
+                radial-gradient(circle at 82% 14%, rgba(249, 115, 22, 0.16), transparent 18%),
+                linear-gradient(180deg, rgba(11, 24, 50, 0.99), rgba(8, 14, 31, 0.99));
+        }
+
+        .popular-ribbon {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #f59e0b, #fb923c);
+            color: #111827;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            line-height: 1;
+            padding: 10px 18px;
+            border-radius: 999px;
+            box-shadow: 0 10px 28px rgba(249, 115, 22, 0.38);
+        }
+
+        .plan-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            border: 1px solid rgba(96, 165, 250, 0.34);
+            background: linear-gradient(180deg, rgba(15, 34, 68, 0.96), rgba(10, 24, 49, 0.96));
+            color: #60a5fa;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        .plan-icon-vip {
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.34);
+        }
+
+        .plan-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: 0.02em;
+        }
+
+        .plan-pill-blue {
+            background: rgba(37, 99, 235, 0.24);
+            color: #67e8f9;
+        }
+
+        .plan-pill-cyan {
+            background: rgba(8, 145, 178, 0.24);
+            color: #7dd3fc;
+        }
+
+        .price-amount {
+            font-size: clamp(3.35rem, 11vw, 4.7rem);
+            line-height: 0.92;
+            font-weight: 900;
+            letter-spacing: -0.08em;
+            color: #fff;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .price-suffix {
+            font-size: 1.95rem;
+            line-height: 1;
+            font-weight: 500;
+            letter-spacing: -0.04em;
+            color: #dbe4f0;
+            margin-left: 0.18rem;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            color: #dbe6f7;
+            font-size: clamp(1.42rem, 4.8vw, 1.95rem);
+            line-height: 1.08;
+            font-weight: 500;
+        }
+
+        .check-item i {
+            margin-top: 0.2rem;
+            color: #60a5fa;
+            font-size: 0.82em;
+            flex: none;
+        }
+
+        .btn-whatsapp-semanal {
+            background: linear-gradient(180deg, #2563eb, #1d4ed8);
+            box-shadow: 0 16px 34px rgba(37, 99, 235, 0.42);
+        }
+
+        .btn-whatsapp-vip {
+            background: linear-gradient(90deg, #2563eb, #7c3aed);
+            box-shadow: 0 18px 38px rgba(99, 102, 241, 0.42);
+        }
+
+        .header-plan-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            max-width: min(46vw, 250px);
+            padding: 7px 10px;
+            border-radius: 16px;
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            background: linear-gradient(180deg, rgba(12, 27, 54, 0.98), rgba(9, 18, 37, 0.98));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+        }
+
+        .header-plan-pill.vip {
+            border-color: rgba(251, 191, 36, 0.3);
+            background:
+                radial-gradient(circle at 88% 20%, rgba(249, 115, 22, 0.18), transparent 28%),
+                linear-gradient(180deg, rgba(13, 27, 53, 0.99), rgba(9, 18, 37, 0.99));
+        }
+
+        .header-plan-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            font-size: 14px;
+            color: #60a5fa;
+            background: rgba(37, 99, 235, 0.18);
+            border: 1px solid rgba(96, 165, 250, 0.24);
+        }
+
+        .header-plan-pill.vip .header-plan-icon {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(251, 191, 36, 0.28);
+        }
+
+        .message-math {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .message-math .katex-display {
+            margin: 0.7rem 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.15rem 0;
+        }
+
+        .message-math .katex {
+            font-size: 1.03em;
+        }
+
+        .message-math p {
+            margin: 0;
+        }
     </style>
 </head>
 <body class="bg-[#090d16] text-slate-100 app-height flex flex-col overflow-hidden font-sans antialiased select-none sm:select-auto">
-
-    <!-- ========================================== -->
-    <!-- HEADER SUPERIOR                            -->
-    <!-- ========================================== -->
-    <header class="h-14 sm:h-16 border-b border-white/10 bg-[#0d1322]/95 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between z-30 shrink-0">
-        <!-- Marca y Logo -->
-        <div class="flex items-center gap-2 sm:gap-3">
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/20">
-                <i class="fa-solid fa-atom text-white text-base sm:text-lg"></i>
+    <header class="h-14 sm:h-[4.35rem] border-b border-white/10 bg-[#0d1322]/95 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between z-30 shrink-0 gap-2">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/20 shrink-0">
+                <i class="fa-solid fa-atom text-white text-lg sm:text-xl"></i>
             </div>
-            <div>
-                <div class="flex items-center gap-1.5">
-                    <span class="font-bold tracking-tight text-sm sm:text-base text-white">Lumina Pro</span>
-                    <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">AI</span>
+            <div class="min-w-0">
+                <div class="font-bold tracking-tight text-[1.7rem] sm:text-[2rem] leading-none text-white truncate">Lumina</div>
+                <div class="font-bold tracking-tight text-[1.7rem] sm:text-[2rem] leading-none text-white -mt-1 truncate">Pro</div>
+            </div>
+        </div>
+
+        <div class="hidden lg:flex items-center gap-2">
+            <div class="relative dropdown-container">
+                <button onclick="toggleDropdown('dropdown-modelos')" class="h-12 flex items-center gap-2 px-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 text-[1.7rem] text-slate-200 transition-all">
+                    <i class="fa-solid fa-microchip text-blue-400 text-xl"></i>
+                    <span id="selected-model-name" class="font-medium truncate max-w-[250px]">Lumina Lite 3.5</span>
+                    <i class="fa-solid fa-chevron-down text-lg text-slate-400"></i>
+                </button>
+                <div id="dropdown-modelos" class="dropdown-menu hidden absolute left-0 top-full mt-2 w-[24rem] bg-[#0f172a] border border-white/15 rounded-2xl shadow-2xl p-2 z-50 animate-fade-in">
+                    <button onclick="cambiarModelo('gemini-2.5-flash')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/10 transition-colors">
+                        <div class="text-xl font-semibold text-white">Lumina Flash 2.5</div>
+                        <div class="text-sm text-slate-400">Ultra veloz · 1M tokens</div>
+                    </button>
+                    <button onclick="cambiarModelo('gemini-3.5-flash')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/10 transition-colors">
+                        <div class="text-xl font-semibold text-white">Lumina Pro 3.5</div>
+                        <div class="text-sm text-slate-400">Razonamiento profundo · 2M tokens</div>
+                    </button>
+                    <button onclick="cambiarModelo('gemini-3.5-flash-lite')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/10 transition-colors">
+                        <div class="text-xl font-semibold text-white">Lumina Lite 3.5</div>
+                        <div class="text-sm text-slate-400">Ágil y ligero · 500K tokens</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative dropdown-container">
+                <button onclick="toggleDropdown('dropdown-roles')" class="h-12 flex items-center gap-2 px-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 text-[1.7rem] text-slate-200 transition-all">
+                    <i id="selected-role-icon" class="fa-solid fa-graduation-cap text-sky-300 text-xl"></i>
+                    <span id="selected-role-name" class="font-medium truncate max-w-[250px]">Tutor Académico</span>
+                    <i class="fa-solid fa-chevron-down text-lg text-slate-400"></i>
+                </button>
+                <div id="dropdown-roles" class="dropdown-menu hidden absolute left-0 top-full mt-2 w-[24rem] max-h-[70vh] overflow-y-auto bg-[#0f172a] border border-white/15 rounded-2xl shadow-2xl p-2 z-50 animate-fade-in">
+                    <button onclick="cambiarRol('general')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/10 flex items-center gap-3"><i class="fa-solid fa-wand-magic-sparkles text-blue-400 w-6 text-xl"></i><span class="text-xl text-white">Asistente General</span></button>
+                    <button onclick="cambiarRol('software')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/10 flex items-center gap-3"><i class="fa-solid fa-code text-emerald-400 w-6 text-xl"></i><span class="text-xl text-white">Ingeniero de Software</span></button>
+                    <button onclick="cambiarRol('negocios')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/10 flex items-center gap-3"><i class="fa-solid fa-briefcase text-amber-400 w-6 text-xl"></i><span class="text-xl text-white">Estratega de Negocios</span></button>
+                    <button onclick="cambiarRol('profesor')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/10 flex items-center gap-3"><i class="fa-solid fa-graduation-cap text-purple-400 w-6 text-xl"></i><span class="text-xl text-white">Tutor Académico</span></button>
+                    <button onclick="cambiarRol('traductor')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/10 flex items-center gap-3"><i class="fa-solid fa-language text-sky-400 w-6 text-xl"></i><span class="text-xl text-white">Traductor Lingüístico</span></button>
+                    <button onclick="cambiarRol('redactor')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/10 flex items-center gap-3"><i class="fa-solid fa-pen-nib text-rose-400 w-6 text-xl"></i><span class="text-xl text-white">Redactor Creativo</span></button>
+                    <button onclick="cambiarRol('seguridad')" class="w-full text-left px-4 py-3 rounded-xl hover:bg-white/10 flex items-center gap-3"><i class="fa-solid fa-shield-halved text-teal-400 w-6 text-xl"></i><span class="text-xl text-white">Ciberseguridad</span></button>
                 </div>
             </div>
         </div>
 
-        <!-- Selectores Centrales (Modelo & Rol) -->
-        <div class="flex items-center gap-1.5 sm:gap-2">
-            <!-- Selector de Modelo -->
-            <div class="relative dropdown-container">
-                <button onclick="toggleDropdown('dropdown-modelos')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 hover:text-white transition-all">
-                    <i class="fa-solid fa-microchip text-blue-400 text-xs"></i>
-                    <span id="selected-model-name" class="font-medium max-w-[90px] sm:max-w-none truncate">Lumina Flash 2.5</span>
-                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
-                </button>
-                <div id="dropdown-modelos" class="dropdown-menu hidden fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 top-16 sm:top-full mt-1.5 sm:w-64 bg-[#0f172a] border border-white/15 rounded-xl shadow-2xl p-2 z-50 animate-fade-in backdrop-blur-xl">
-                    <div class="px-2 py-1 text-[11px] font-semibold uppercase text-slate-400 border-b border-white/10 mb-1">Motores Disponibles</div>
-                    <button onclick="cambiarModelo('gemini-2.5-flash')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-xs flex flex-col gap-0.5 transition-colors">
-                        <span class="font-semibold text-white">Lumina Flash 2.5</span>
-                        <span class="text-[10px] text-slate-400">Ultra veloz · 1M tokens</span>
-                    </button>
-                    <button onclick="cambiarModelo('gemini-3.5-flash')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-xs flex flex-col gap-0.5 transition-colors">
-                        <span class="font-semibold text-white">Lumina Pro 3.5</span>
-                        <span class="text-[10px] text-slate-400">Razonamiento profundo · 2M tokens</span>
-                    </button>
-                    <button onclick="cambiarModelo('gemini-3.5-flash-lite')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-xs flex flex-col gap-0.5 transition-colors">
-                        <span class="font-semibold text-white">Lumina Lite 3.5</span>
-                        <span class="text-[10px] text-slate-400">Ágil y ligero · 500K tokens</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Selector de Rol / Especialidad -->
-            <div class="relative dropdown-container">
-                <button onclick="toggleDropdown('dropdown-roles')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 hover:text-white transition-all">
-                    <i id="selected-role-icon" class="fa-solid fa-wand-magic-sparkles text-blue-400 text-xs"></i>
-                    <span id="selected-role-name" class="font-medium max-w-[80px] sm:max-w-none truncate">Asistente General</span>
-                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
-                </button>
-                <div id="dropdown-roles" class="dropdown-menu hidden fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 top-16 sm:top-full mt-1.5 sm:w-64 max-h-[70vh] overflow-y-auto bg-[#0f172a] border border-white/15 rounded-xl shadow-2xl p-2 z-50 animate-fade-in backdrop-blur-xl">
-                    <div class="px-2 py-1 text-[11px] font-semibold uppercase text-slate-400 border-b border-white/10 mb-1">Especialidad</div>
-                    <button onclick="cambiarRol('general')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-xs flex items-center gap-2.5 transition-colors">
-                        <i class="fa-solid fa-wand-magic-sparkles text-blue-400 w-4"></i>
-                        <div><div class="font-semibold text-white">Asistente General</div><div class="text-[10px] text-slate-400">Respuestas precisas</div></div>
-                    </button>
-                    <button onclick="cambiarRol('software')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-xs flex items-center gap-2.5 transition-colors">
-                        <i class="fa-solid fa-code text-emerald-400 w-4"></i>
-                        <div><div class="font-semibold text-white">Ingeniero de Software</div><div class="text-[10px] text-slate-400">Apps standalone y scripts</div></div>
-                    </button>
-                    <button onclick="cambiarRol('negocios')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-xs flex items-center gap-2.5 transition-colors">
-                        <i class="fa-solid fa-briefcase text-amber-400 w-4"></i>
-                        <div><div class="font-semibold text-white">Estratega de Negocios</div><div class="text-[10px] text-slate-400">Finanzas y estrategia</div></div>
-                    </button>
-                    <button onclick="cambiarRol('profesor')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-xs flex items-center gap-2.5 transition-colors">
-                        <i class="fa-solid fa-graduation-cap text-purple-400 w-4"></i>
-                        <div><div class="font-semibold text-white">Tutor Académico</div><div class="text-[10px] text-slate-400">Pedagogía estructurada</div></div>
-                    </button>
-                    <button onclick="cambiarRol('traductor')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-xs flex items-center gap-2.5 transition-colors">
-                        <i class="fa-solid fa-language text-sky-400 w-4"></i>
-                        <div><div class="font-semibold text-white">Traductor Lingüístico</div><div class="text-[10px] text-slate-400">Traducción profesional</div></div>
-                    </button>
-                    <button onclick="cambiarRol('redactor')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-xs flex items-center gap-2.5 transition-colors">
-                        <i class="fa-solid fa-pen-nib text-rose-400 w-4"></i>
-                        <div><div class="font-semibold text-white">Redactor Creativo</div><div class="text-[10px] text-slate-400">Storytelling y copys</div></div>
-                    </button>
-                    <button onclick="cambiarRol('seguridad')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-xs flex items-center gap-2.5 transition-colors">
-                        <i class="fa-solid fa-shield-halved text-teal-400 w-4"></i>
-                        <div><div class="font-semibold text-white">Ciberseguridad</div><div class="text-[10px] text-slate-400">Auditoría y pentesting</div></div>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Derecha (Pase / Créditos / Regalo) -->
-        <div class="flex items-center gap-2">
-            <!-- Botón Recomendar Amigo -->
-            <button id="pill-gratis" onclick="abrirModalReferidos()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-medium transition-all">
+        <div class="flex items-center gap-2 shrink-0">
+            <button id="pill-gratis" onclick="abrirModalReferidos()" class="hidden xl:inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/16 text-emerald-300 border border-emerald-500/28 text-lg font-semibold transition-all">
                 <i class="fa-solid fa-gift"></i>
                 <span>+2 Créditos</span>
             </button>
-
-            <!-- Badge de Estado de Suscripción o Contador -->
-            <div id="badge-plan-status" class="flex items-center">
-                <!-- Inyectado por JavaScript -->
-            </div>
-
-            <!-- ID Dispositivo en Desktop -->
-            <span id="device-id-badge" class="hidden md:inline-flex items-center px-2 py-1 rounded bg-white/5 border border-white/10 text-[11px] font-mono text-slate-400">
-                ID: ----
-            </span>
+            <div id="badge-plan-status" class="flex items-center"></div>
+            <span id="device-id-badge" class="hidden 2xl:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-slate-400">ID: ----</span>
         </div>
     </header>
 
-    <!-- ========================================== -->
-    <!-- CONTENIDO CENTRAL                          -->
-    <!-- ========================================== -->
-    <main class="flex-1 flex overflow-hidden relative">
+    <div class="lg:hidden px-3 pt-2 flex gap-2 shrink-0">
+        <div class="relative dropdown-container flex-1 min-w-0">
+            <button onclick="toggleDropdown('dropdown-modelos-mobile')" class="w-full h-11 flex items-center justify-between gap-2 px-3 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-slate-200">
+                <span class="flex items-center gap-2 min-w-0"><i class="fa-solid fa-microchip text-blue-400"></i><span id="selected-model-name-mobile" class="truncate">Lumina Lite 3.5</span></span>
+                <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+            </button>
+            <div id="dropdown-modelos-mobile" class="dropdown-menu hidden absolute left-0 right-0 top-full mt-2 bg-[#0f172a] border border-white/15 rounded-2xl shadow-2xl p-2 z-40 animate-fade-in">
+                <button onclick="cambiarModelo('gemini-2.5-flash')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm text-white">Lumina Flash 2.5</button>
+                <button onclick="cambiarModelo('gemini-3.5-flash')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm text-white">Lumina Pro 3.5</button>
+                <button onclick="cambiarModelo('gemini-3.5-flash-lite')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm text-white">Lumina Lite 3.5</button>
+            </div>
+        </div>
+        <div class="relative dropdown-container flex-1 min-w-0">
+            <button onclick="toggleDropdown('dropdown-roles-mobile')" class="w-full h-11 flex items-center justify-between gap-2 px-3 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-slate-200">
+                <span class="flex items-center gap-2 min-w-0"><i id="selected-role-icon-mobile" class="fa-solid fa-graduation-cap text-sky-300"></i><span id="selected-role-name-mobile" class="truncate">Tutor Académico</span></span>
+                <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+            </button>
+            <div id="dropdown-roles-mobile" class="dropdown-menu hidden absolute left-0 right-0 top-full mt-2 bg-[#0f172a] border border-white/15 rounded-2xl shadow-2xl p-2 z-40 animate-fade-in max-h-[60vh] overflow-y-auto">
+                <button onclick="cambiarRol('general')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm text-white">Asistente General</button>
+                <button onclick="cambiarRol('software')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm text-white">Ingeniero de Software</button>
+                <button onclick="cambiarRol('negocios')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm text-white">Estratega de Negocios</button>
+                <button onclick="cambiarRol('profesor')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm text-white">Tutor Académico</button>
+                <button onclick="cambiarRol('traductor')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm text-white">Traductor Lingüístico</button>
+                <button onclick="cambiarRol('redactor')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm text-white">Redactor Creativo</button>
+                <button onclick="cambiarRol('seguridad')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/10 text-sm text-white">Ciberseguridad</button>
+            </div>
+        </div>
+    </div>
 
-        <!-- PANEL DE CHAT -->
+    <main class="flex-1 flex overflow-hidden relative mt-1 lg:mt-0">
         <section class="flex-1 flex flex-col h-full bg-[#090d16] relative overflow-hidden">
-            
-            <!-- Contenedor con Scroll de Mensajes -->
             <div id="chat-messages" class="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4 scroll-smooth">
-                
-                <!-- Bienvenida Inicial -->
-                <div id="chat-welcome" class="max-w-xl mx-auto my-auto text-center py-10 px-4 space-y-4">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center shadow-xl shadow-blue-500/20">
-                        <i class="fa-solid fa-sparkles text-2xl text-white"></i>
+                <div id="chat-welcome" class="max-w-2xl mx-auto my-auto text-center py-10 px-4 space-y-4">
+                    <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center shadow-xl shadow-blue-500/20">
+                        <i class="fa-solid fa-sparkles text-3xl text-white"></i>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                        ¿En qué te puede ayudar Lumina Pro hoy?
-                    </h2>
-                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-md mx-auto">
-                        Suite conversacional con memoria contextual multi-turno, visualizador en vivo de código y análisis inteligente de archivos.
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-4 text-left max-w-lg mx-auto">
-                        <button onclick="usarSugerencia('Crea un script en Python para procesar un DataFrame con Pandas y calcular totales.')" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 transition-all flex items-center gap-2">
-                            <i class="fa-solid fa-file-code text-blue-400"></i>
-                            <span>Script Python con Pandas</span>
-                        </button>
-                        <button onclick="usarSugerencia('Genera una interfaz interactiva en HTML y Tailwind con un conversor de divisas funcional.')" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 transition-all flex items-center gap-2">
-                            <i class="fa-solid fa-code text-emerald-400"></i>
-                            <span>App web interactiva completa</span>
-                        </button>
-                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-tight">¿En qué te puede ayudar Lumina Pro hoy?</h2>
+                    <p class="text-sm sm:text-lg text-slate-400 leading-relaxed max-w-2xl mx-auto">Memoria multi-turno, fórmulas matemáticas renderizadas, análisis de archivos y sandbox interactivo.</p>
                 </div>
-
             </div>
 
-            <!-- BARRA DE ENTRADA FIJA INFERIOR -->
-            <div class="shrink-0 p-2.5 sm:p-4 bg-[#0d1322]/95 border-t border-white/10 backdrop-blur-xl z-20">
-                <div class="max-w-4xl mx-auto">
-                    
-                    <!-- Pill de Adjunto Seleccionado -->
+            <div class="shrink-0 p-2.5 sm:p-4 bg-[#0d1322]/96 border-t border-white/10 backdrop-blur-xl z-20">
+                <div class="max-w-5xl mx-auto">
                     <div id="attachment-preview-pill" class="hidden mb-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs text-blue-300 animate-fade-in">
                         <i id="attachment-preview-icon" class="fa-solid fa-paperclip"></i>
-                        <span id="attachment-preview-name" class="font-medium max-w-[200px] truncate">archivo.png</span>
-                        <button onclick="quitarAdjunto()" class="hover:text-white ml-1 text-slate-400 transition-colors">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
+                        <span id="attachment-preview-name" class="font-medium max-w-[220px] truncate">archivo.png</span>
+                        <button onclick="quitarAdjunto()" class="hover:text-white ml-1 text-slate-400 transition-colors"><i class="fa-solid fa-xmark"></i></button>
                     </div>
 
-                    <!-- Input Bar -->
-                    <div class="flex items-end gap-2 bg-[#12192c] border border-white/15 focus-within:border-blue-500/60 rounded-2xl p-1.5 shadow-xl transition-all">
-                        
-                        <!-- Adjuntar Archivo -->
-                        <button onclick="document.getElementById('file-input').click()" title="Adjuntar archivo o imagen" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center shrink-0 transition-all">
-                            <i class="fa-solid fa-paperclip text-sm sm:text-base"></i>
+                    <div class="flex items-end gap-2 bg-[#12192c] border border-white/15 focus-within:border-blue-500/60 rounded-[1.7rem] p-2 shadow-xl transition-all">
+                        <button onclick="document.getElementById('file-input').click()" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center shrink-0 transition-all">
+                            <i class="fa-solid fa-paperclip text-xl sm:text-2xl"></i>
                         </button>
                         <input type="file" id="file-input" onchange="manejarSeleccionArchivo(event)" class="hidden" accept="image/*,.txt,.js,.py,.html,.css,.json,.pdf,.csv">
 
-                        <!-- Textarea de entrada -->
-                        <textarea 
-                            id="prompt-input" 
-                            rows="1" 
-                            placeholder="Escribe tu mensaje a Lumina Pro..." 
-                            oninput="autoResizeTextarea(this)" 
-                            onkeydown="manejarEnter(event)" 
-                            class="flex-1 bg-transparent text-slate-100 text-sm focus:outline-none resize-none py-2 px-2 max-h-36 placeholder:text-slate-500"
-                        ></textarea>
+                        <textarea id="prompt-input" rows="1" placeholder="Escribe tu mensaje a Lumina Pro..." oninput="autoResizeTextarea(this)" onkeydown="manejarEnter(event)" class="flex-1 bg-transparent text-slate-100 text-lg sm:text-[1.9rem] leading-tight focus:outline-none resize-none py-3 px-2 max-h-44 placeholder:text-slate-500"></textarea>
 
-                        <!-- Botón Enviar -->
-                        <button onclick="enviarMensaje()" id="btn-enviar" title="Enviar mensaje" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-600/30 transition-all active:scale-95">
-                            <i class="fa-solid fa-arrow-up text-sm sm:text-base"></i>
+                        <button onclick="enviarMensaje()" id="btn-enviar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-600/30 transition-all active:scale-95">
+                            <i class="fa-solid fa-arrow-up text-xl sm:text-2xl"></i>
                         </button>
                     </div>
 
-                    <!-- Footer de Estado de la Barra -->
-                    <div class="mt-1.5 flex items-center justify-between px-2 text-[10px] text-slate-500">
-                        <span>Lumina Pro v3.5 · Memoria Multi-turno</span>
-                        <button onclick="abrirModalReferidos()" class="sm:hidden text-emerald-400 hover:underline">
-                            +2 Créditos gratis
-                        </button>
+                    <div class="mt-2 flex items-center justify-between px-2 text-xs sm:text-sm text-slate-500">
+                        <span>Lumina Pro v3.5 · Memoria multi-turno</span>
+                        <button onclick="abrirModalReferidos()" class="xl:hidden text-emerald-400 hover:underline">+2 Créditos gratis</button>
                     </div>
-
                 </div>
             </div>
-
         </section>
 
-        <!-- PANEL DE SANDBOX / VISTA PREVIA DE CÓDIGO (Derecha) -->
-        <aside id="sandbox-panel" class="hidden fixed inset-0 sm:relative sm:w-1/2 lg:w-5/12 bg-[#0c111e] border-l border-white/10 z-40 flex flex-col animate-fade-in">
-            <!-- Header Sandbox -->
+        <aside id="sandbox-panel" class="hidden fixed inset-0 sm:relative sm:w-[48%] lg:w-[44%] bg-[#0c111e] border-l border-white/10 z-40 flex flex-col animate-fade-in">
             <div class="h-12 border-b border-white/10 px-4 flex items-center justify-between bg-[#111827]">
                 <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span class="text-xs font-semibold text-white tracking-wide uppercase">Lumina Sandbox</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="cerrarVistaCodigoMovil()" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-xs text-slate-200 transition-colors flex items-center gap-1.5">
-                        <i class="fa-solid fa-arrow-left"></i>
-                        <span>Volver al Chat</span>
-                    </button>
-                </div>
+                <button onclick="cerrarVistaCodigoMovil()" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-xs text-slate-200 transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Volver al Chat</span>
+                </button>
             </div>
-
-            <!-- Iframe para visualización interactiva -->
             <div class="flex-1 bg-white relative">
                 <iframe id="sandbox-iframe" class="w-full h-full border-none" sandbox="allow-scripts allow-modals allow-same-origin"></iframe>
             </div>
-
-            <!-- Editor de código compilado -->
             <div class="h-44 border-t border-white/10 bg-[#0a0e17] flex flex-col">
                 <div class="px-3 py-1.5 bg-slate-900 border-b border-white/5 text-[11px] text-slate-400 font-mono flex justify-between items-center">
                     <span>CÓDIGO COMPILADO</span>
-                    <button onclick="copiarCodigoSandbox()" class="hover:text-white transition-colors">
-                        <i class="fa-regular fa-copy"></i> Copiar
-                    </button>
+                    <button onclick="copiarCodigoSandbox()" class="hover:text-white transition-colors"><i class="fa-regular fa-copy"></i> Copiar</button>
                 </div>
                 <textarea id="sandbox-code-editor" readonly class="flex-1 bg-transparent p-2 text-xs font-mono text-emerald-400 resize-none focus:outline-none overflow-y-auto"></textarea>
             </div>
         </aside>
-
     </main>
 
-    <!-- ========================================== -->
-    <!-- MODAL DE SUSCRIPCIÓN Y LICENCIAS           -->
-    <!-- ========================================== -->
-    <div id="modal-planes" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in">
-        <div class="bg-[#0f172a] border border-white/15 rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl relative space-y-5 my-auto">
-            
-            <button onclick="cerrarModalPlanes()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
+    <div id="modal-planes" class="hidden fixed inset-0 bg-[#050913]/92 backdrop-blur-md z-50 overflow-y-auto animate-fade-in">
+        <div class="min-h-full px-3 py-5 sm:px-6 sm:py-8">
+            <div class="mx-auto max-w-[760px] relative">
+                <button onclick="cerrarModalPlanes()" class="absolute right-1 top-1 z-10 w-11 h-11 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-3xl"></i>
+                </button>
 
-            <div class="text-center space-y-1">
-                <div class="inline-flex p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400 mb-1">
-                    <i class="fa-solid fa-crown text-2xl"></i>
-                </div>
-                <h3 class="text-lg sm:text-xl font-bold text-white">Pases de Acceso Lumina Pro</h3>
-                <p class="text-xs text-slate-400">Acceso sin restricciones a modelos de alta potencia y memoria ilimitada.</p>
-            </div>
+                <p class="pt-12 sm:pt-10 text-center text-[2rem] sm:text-[2.7rem] leading-tight text-slate-200 font-medium px-8">
+                    Desbloquea todos los modelos avanzados de Gemini sin límites de créditos.
+                </p>
 
-            <!-- Planes Comerciales -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <!-- Semanal -->
-                <div class="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-blue-500/40 transition-all flex flex-col justify-between space-y-3">
-                    <div>
-                        <div class="flex items-center gap-1.5 text-blue-400 text-xs font-bold uppercase">
-                            <i class="fa-solid fa-shield-halved"></i>
-                            <span>Pase Semanal</span>
+                <div class="mt-8 space-y-8">
+                    <section class="plan-card px-6 py-7 sm:px-10 sm:py-9">
+                        <div class="flex items-start justify-between gap-4">
+                            <span class="plan-icon"><i class="fa-regular fa-shield"></i></span>
+                            <span class="plan-pill plan-pill-blue">7 DÍAS</span>
                         </div>
-                        <div class="mt-2 text-2xl font-black text-white">$1.00 <span class="text-xs font-normal text-slate-400">USD</span></div>
-                        <p class="text-[11px] text-slate-400 mt-1">7 días de acceso completo continuo.</p>
-                    </div>
-                    <button onclick="comprarPorWhatsApp('semanal')" class="w-full py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2">
-                        <i class="fa-brands fa-whatsapp text-sm"></i>
-                        <span>Comprar por WhatsApp</span>
-                    </button>
-                </div>
-
-                <!-- Mensual VIP -->
-                <div class="p-4 rounded-xl bg-gradient-to-b from-blue-900/30 to-indigo-950/20 border border-blue-500/30 hover:border-blue-400 transition-all flex flex-col justify-between space-y-3 relative overflow-hidden">
-                    <span class="absolute top-2 right-2 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-blue-500 text-white">Popular</span>
-                    <div>
-                        <div class="flex items-center gap-1.5 text-cyan-400 text-xs font-bold uppercase">
-                            <i class="fa-solid fa-crown"></i>
-                            <span>VIP 30 Días</span>
+                        <h3 class="mt-8 text-[3.2rem] sm:text-[4.15rem] leading-none font-bold tracking-tight text-white">Pase Semanal</h3>
+                        <p class="mt-5 text-[2rem] sm:text-[2.45rem] leading-[1.04] text-slate-300">Ideal para tareas, finanzas, documentos y proyectos.</p>
+                        <div class="mt-10 flex items-end flex-wrap">
+                            <span class="price-amount">$1.00</span>
+                            <span class="price-suffix mb-2">/ 7 días</span>
                         </div>
-                        <div class="mt-2 text-2xl font-black text-white">$2.50 <span class="text-xs font-normal text-slate-400">USD</span></div>
-                        <p class="text-[11px] text-slate-400 mt-1">30 días de suscripción VIP prioritaria.</p>
+                        <div class="mt-10 space-y-6">
+                            <div class="check-item"><i class="fa-solid fa-check"></i><span>Consultas y análisis ilimitados</span></div>
+                            <div class="check-item"><i class="fa-solid fa-check"></i><span>Subida de PDF, Excel, Word e imágenes</span></div>
+                            <div class="check-item"><i class="fa-solid fa-check"></i><span>Todos los modelos y perfiles incluidos</span></div>
+                        </div>
+                        <button onclick="comprarPorWhatsApp('semanal')" class="btn-whatsapp-semanal mt-11 w-full h-[5.2rem] rounded-[1.7rem] text-white text-[2.35rem] sm:text-[2.8rem] font-bold flex items-center justify-center gap-4 active:scale-[0.99] transition-transform">
+                            <i class="fa-brands fa-whatsapp text-[2.7rem]"></i>
+                            <span>Adquirir por $1.00</span>
+                        </button>
+                    </section>
+
+                    <section class="plan-card plan-card-vip px-6 py-7 sm:px-10 sm:py-9 mt-4">
+                        <span class="popular-ribbon">MÁS POPULAR</span>
+                        <div class="flex items-start justify-between gap-4 pt-2">
+                            <span class="plan-icon plan-icon-vip"><i class="fa-solid fa-crown"></i></span>
+                            <span class="plan-pill plan-pill-cyan">30 DÍAS VIP</span>
+                        </div>
+                        <h3 class="mt-8 text-[3.2rem] sm:text-[4.15rem] leading-none font-bold tracking-tight text-white">Pase Mensual VIP</h3>
+                        <p class="mt-5 text-[2rem] sm:text-[2.45rem] leading-[1.04] text-slate-300">Potencia continua para negocios, estudiantes y devs.</p>
+                        <div class="mt-10 flex items-end flex-wrap">
+                            <span class="price-amount">$2.50</span>
+                            <span class="price-suffix mb-2">/ 30 días</span>
+                        </div>
+                        <div class="mt-10 space-y-6">
+                            <div class="check-item"><i class="fa-solid fa-check"></i><span>30 Días de acceso total sin límites</span></div>
+                            <div class="check-item"><i class="fa-solid fa-check"></i><span>Máxima velocidad de procesamiento</span></div>
+                            <div class="check-item"><i class="fa-solid fa-check"></i><span>Soporte prioritario WhatsApp</span></div>
+                        </div>
+                        <button onclick="comprarPorWhatsApp('mensual')" class="btn-whatsapp-vip mt-11 w-full h-[5.2rem] rounded-[1.7rem] text-white text-[2.35rem] sm:text-[2.8rem] font-bold flex items-center justify-center gap-4 active:scale-[0.99] transition-transform">
+                            <i class="fa-brands fa-whatsapp text-[2.7rem]"></i>
+                            <span>Adquirir por $2.50</span>
+                        </button>
+                    </section>
+                </div>
+
+                <div class="mt-8 mb-4 rounded-[1.6rem] border border-white/10 bg-black/35 p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-base sm:text-lg font-semibold text-slate-200">¿Ya tienes tu clave de activación?</span>
+                        <span class="text-sm sm:text-base text-slate-400 font-mono">Dispositivo: <strong id="modal-device-id" class="text-cyan-300">----</strong></span>
                     </div>
-                    <button onclick="comprarPorWhatsApp('mensual')" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25">
-                        <i class="fa-brands fa-whatsapp text-sm"></i>
-                        <span>Comprar VIP 30D</span>
-                    </button>
+                    <div class="mt-3 flex gap-2">
+                        <input id="input-licencia" type="text" placeholder="LP7-1234 o LP30-5678" class="flex-1 min-w-0 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-lg sm:text-xl font-mono uppercase text-white outline-none focus:border-blue-500">
+                        <button onclick="canjearLicencia()" class="rounded-2xl bg-slate-700 hover:bg-slate-600 px-5 sm:px-7 text-lg sm:text-xl font-bold text-white transition-colors">Activar</button>
+                    </div>
                 </div>
             </div>
-
-            <!-- Canje de Clave -->
-            <div class="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-300">Activar clave de licencia:</span>
-                    <span class="text-[11px] text-slate-400 font-mono">Dispositivo: <strong id="modal-device-id" class="text-blue-400">----</strong></span>
-                </div>
-                <div class="flex gap-2">
-                    <input type="text" id="input-licencia" placeholder="Ej: LP7-1234 o LP30-5678" class="flex-1 bg-white/5 border border-white/15 focus:border-blue-500 text-xs px-3 py-2 rounded-lg text-white font-mono uppercase focus:outline-none">
-                    <button onclick="canjearLicencia()" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition-colors">
-                        Activar
-                    </button>
-                </div>
-            </div>
-
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL DE REFERIDOS                         -->
-    <!-- ========================================== -->
     <div id="modal-referidos" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in">
         <div class="bg-[#0f172a] border border-white/15 rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl relative space-y-4 my-auto">
-            
-            <button onclick="cerrarModalReferidos()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-
+            <button onclick="cerrarModalReferidos()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
             <div class="text-center space-y-1">
-                <div class="inline-flex p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mb-1">
-                    <i class="fa-solid fa-gift text-2xl"></i>
-                </div>
-                <h3 class="text-lg font-bold text-white">Créditos de Regalo</h3>
-                <p class="text-xs text-slate-400">Canjea el ID de un amigo para ganar +2 créditos gratis (máximo 3 amigos = +6 créditos).</p>
+                <div class="inline-flex p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mb-1"><i class="fa-solid fa-gift text-2xl"></i></div>
+                <h3 class="text-2xl font-bold text-white">Créditos de Regalo</h3>
+                <p class="text-sm text-slate-400">Canjea el ID de un amigo para ganar +2 créditos. Máximo 3 amigos.</p>
             </div>
-
             <div class="p-3 bg-white/5 rounded-xl border border-white/10 text-center space-y-1">
-                <div class="text-[11px] text-slate-400 uppercase tracking-wider">Tu ID de Dispositivo</div>
-                <div id="mi-id-referido-txt" class="text-2xl font-mono font-bold text-emerald-400 tracking-wider">----</div>
+                <div class="text-xs text-slate-400 uppercase tracking-wider">Tu ID de Dispositivo</div>
+                <div id="mi-id-referido-txt" class="text-3xl font-mono font-bold text-emerald-400 tracking-wider">----</div>
             </div>
-
             <div class="space-y-2 pt-1">
-                <label class="text-xs font-medium text-slate-300">Ingresa el ID de tu amigo:</label>
+                <label class="text-sm font-medium text-slate-300">Ingresa el ID de tu amigo:</label>
                 <div class="flex gap-2">
-                    <input type="text" id="input-referido" maxlength="4" placeholder="Ej: 4821" class="flex-1 bg-white/5 border border-white/15 focus:border-emerald-500 text-xs px-3 py-2 rounded-lg text-white font-mono uppercase focus:outline-none text-center">
-                    <button onclick="canjearReferido()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors">
-                        Canjear
-                    </button>
+                    <input type="text" id="input-referido" maxlength="4" placeholder="4821" class="flex-1 bg-white/5 border border-white/15 focus:border-emerald-500 text-xl px-3 py-3 rounded-xl text-white font-mono uppercase focus:outline-none text-center">
+                    <button onclick="canjearReferido()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-lg font-semibold transition-colors">Canjear</button>
                 </div>
             </div>
-
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- NOTIFICACIONES TOAST                       -->
-    <!-- ========================================== -->
-    <div id="toast-msg" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 translate-y-24 opacity-0">
-        <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-800/95 border border-white/15 text-xs text-white shadow-2xl backdrop-blur-md">
+    <div id="toast-msg" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none transition-all duration-300 translate-y-24 opacity-0">
+        <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-800/96 border border-white/15 text-sm text-white shadow-2xl backdrop-blur-md">
             <i id="toast-icon" class="fa-solid fa-circle-info text-blue-400"></i>
             <span id="toast-text">Notificación</span>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MOTOR JAVASCRIPT                           -->
-    <!-- ========================================== -->
     <script>
-        // Algoritmo Criptográfico Sincronizado con ADMIN_IA.html
         const SALT_SECRETO = 7391;
         const NUMERO_WHATSAPP = '50366793318';
 
         const MODELOS = {
-            'gemini-2.5-flash': { nombre: 'Lumina Flash 2.5' },
-            'gemini-3.5-flash': { nombre: 'Lumina Pro 3.5' },
-            'gemini-3.5-flash-lite': { nombre: 'Lumina Lite 3.5' }
+            'gemini-2.5-flash': { nombre: 'Lumina Flash 2.5', nombreCorto: 'Flash 2.5' },
+            'gemini-3.5-flash': { nombre: 'Lumina Pro 3.5', nombreCorto: 'Pro 3.5' },
+            'gemini-3.5-flash-lite': { nombre: 'Lumina Lite 3.5', nombreCorto: 'Lite 3.5' }
         };
 
         const ROLES = {
             general: {
                 nombre: 'Asistente General',
                 icono: 'fa-wand-magic-sparkles',
-                sistema: 'Eres Lumina Pro, una suite de inteligencia artificial conversacional avanzada y autónoma. Mantén un tono profesional, claro, empático y directo. Responde con fluidez en español neutro latinoamericano y conserva coherentemente el hilo de la conversación.'
+                sistema: 'Eres Lumina Pro, una suite de inteligencia artificial conversacional avanzada y autónoma. Mantén un tono profesional, claro, empático y directo. Responde en español neutro latinoamericano y conserva el hilo de la conversación. Cuando escribas matemáticas, usa LaTeX real: $...$ para fórmulas en línea y $$...$$ para fórmulas en bloque. No muestres barras invertidas crudas ni escapes LaTeX como texto plano.'
             },
             software: {
                 nombre: 'Ingeniero de Software',
                 icono: 'fa-code',
-                sistema: 'Eres el Ingeniero de Software Principal de Lumina Pro. Proporciona código limpio, moderno, tipado y siguiendo estrictas buenas prácticas de arquitectura. Si te piden una aplicación web o componente visual interactivo, genera SIEMPRE un archivo HTML standalone autocontenido que incluya <!DOCTYPE html>, Tailwind CSS y JavaScript funcional sin dependencias rotas.'
+                sistema: 'Eres el Ingeniero de Software Principal de Lumina Pro. Da código limpio, moderno y funcional. Si piden una app web interactiva, genera siempre HTML standalone con <!DOCTYPE html>, Tailwind y JavaScript. Para matemáticas usa LaTeX válido.'
             },
             negocios: {
                 nombre: 'Estratega de Negocios',
                 icono: 'fa-briefcase',
-                sistema: 'Eres un Consultor Senior en Negocios y Finanzas de Lumina Pro. Asesora en monetización, estrategia operativa, modelos de negocio, escalabilidad y finanzas con métricas cuantitativas claras.'
+                sistema: 'Eres un Consultor Senior en Negocios y Finanzas de Lumina Pro. Responde con cifras, pasos y conclusiones claras. Usa LaTeX válido cuando haya fórmulas.'
             },
             profesor: {
                 nombre: 'Tutor Académico',
                 icono: 'fa-graduation-cap',
-                sistema: 'Eres un Mentor Pedagógico de Lumina Pro. Explica conceptos complejos de manera estructurada, con analogías intuitivas y ejercicios prácticos paso a paso adaptados al nivel del usuario.'
+                sistema: 'Eres un Tutor Académico de Lumina Pro. Explica paso a paso, con método visible y respuesta final clara. Para toda operación matemática usa LaTeX válido: inline con $...$ y bloques con $$...$$. Nunca escribas \\times, \\div, \\rightarrow, \\frac o símbolos LaTeX como texto crudo fuera de LaTeX.'
             },
             traductor: {
-                nombre: 'Especialista en Idiomas',
+                nombre: 'Traductor Lingüístico',
                 icono: 'fa-language',
-                sistema: 'Eres un Traductor y Lingüista Profesional de Lumina Pro. Ofrece traducciones contextualmente fieles, preservando modismos, giros culturales, tono emocional y sintaxis nativa.'
+                sistema: 'Eres un Traductor y Lingüista Profesional de Lumina Pro. Conserva tono, intención y naturalidad. Usa LaTeX válido si aparece matemática.'
             },
             redactor: {
                 nombre: 'Redactor Creativo',
                 icono: 'fa-pen-nib',
-                sistema: 'Eres un Copywriter y Redactor Editorial de Lumina Pro. Redacta contenido persuasivo con alta retención, narrativas ricas, títulos de alto impacto y estilo cautivador.'
+                sistema: 'Eres un Copywriter y Redactor Editorial de Lumina Pro. Escribe con ritmo, claridad y fuerza narrativa. Usa LaTeX válido si aparece matemática.'
             },
             seguridad: {
-                nombre: 'Experto en Ciberseguridad',
+                nombre: 'Ciberseguridad',
                 icono: 'fa-shield-halved',
-                sistema: 'Eres un Auditor de Ciberseguridad y Pentesting de Lumina Pro. Identifica vulnerabilidades, riesgos OWASP, propone parches seguros y analiza código defensivo con máxima precisión técnica.'
+                sistema: 'Eres un Auditor de Ciberseguridad de Lumina Pro. Responde con precisión técnica, riesgo, impacto y mitigación. Usa LaTeX válido si aparece matemática.'
             }
         };
 
-        let modeloActual = localStorage.getItem('lumina_selected_model') || 'gemini-2.5-flash';
-        let rolActual = localStorage.getItem('lumina_selected_role') || 'general';
+        let modeloActual = localStorage.getItem('lumina_selected_model') || 'gemini-3.5-flash-lite';
+        let rolActual = localStorage.getItem('lumina_selected_role') || 'profesor';
         let adjuntoActual = null;
         let chatMemory = [];
         let cronometroActivo = null;
@@ -461,19 +546,19 @@
 
         function inicializarIdentidadYCreditos() {
             let deviceId = localStorage.getItem('lumina_device_id_v1');
-            if (!deviceId || deviceId.length !== 4) {
-                deviceId = Math.floor(1000 + Math.random() * 9000).toString();
+            if (!deviceId || !/^\d{4}$/.test(deviceId)) {
+                deviceId = String(Math.floor(1000 + Math.random() * 9000));
                 localStorage.setItem('lumina_device_id_v1', deviceId);
             }
 
             const deviceBadge = document.getElementById('device-id-badge');
-            if (deviceBadge) deviceBadge.innerText = `ID: ${deviceId}`;
+            if (deviceBadge) deviceBadge.textContent = `ID: ${deviceId}`;
 
             const modalDevBadge = document.getElementById('modal-device-id');
-            if (modalDevBadge) modalDevBadge.innerText = deviceId;
+            if (modalDevBadge) modalDevBadge.textContent = deviceId;
 
             const miIdRefTxt = document.getElementById('mi-id-referido-txt');
-            if (miIdRefTxt) miIdRefTxt.innerText = deviceId;
+            if (miIdRefTxt) miIdRefTxt.textContent = deviceId;
 
             if (localStorage.getItem('lumina_trial_credits_v5') === null) {
                 localStorage.setItem('lumina_trial_credits_v5', '5');
@@ -491,12 +576,12 @@
             if (!raw) return null;
             try {
                 const plan = JSON.parse(raw);
-                if (Date.now() > plan.expiraEn) {
+                if (!plan || !plan.expiraEn || Date.now() > Number(plan.expiraEn)) {
                     localStorage.removeItem('lumina_plan_activo_v1');
                     return null;
                 }
                 return plan;
-            } catch (e) {
+            } catch (error) {
                 localStorage.removeItem('lumina_plan_activo_v1');
                 return null;
             }
@@ -506,29 +591,31 @@
             const plan = obtenerPlanActivo();
             const badgePlan = document.getElementById('badge-plan-status');
             const pillGratis = document.getElementById('pill-gratis');
-            const refsUsados = parseInt(localStorage.getItem('lumina_referidos_count_v1') || '0', 10);
+            const refsUsados = Number(localStorage.getItem('lumina_referidos_count_v1') || 0);
 
             if (plan) {
-                const diasRestantes = Math.max(1, Math.ceil((plan.expiraEn - Date.now()) / (1000 * 60 * 60 * 24)));
+                const diasRestantes = Math.max(1, Math.ceil((Number(plan.expiraEn) - Date.now()) / 86400000));
+                const esVip = plan.tipo === 'mensual';
                 badgePlan.innerHTML = `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                        <i class="${plan.icono}"></i> ${plan.nombre.toUpperCase()} · ${diasRestantes}D
-                    </span>
+                    <button onclick="abrirModalPlanes()" class="header-plan-pill ${esVip ? 'vip' : ''}" title="${escaparHTML(plan.nombre)}">
+                        <span class="header-plan-icon"><i class="${escaparHTML(plan.icono || (esVip ? 'fa-solid fa-crown' : 'fa-regular fa-shield'))}"></i></span>
+                        <span class="min-w-0 text-left">
+                            <span class="block truncate text-[11px] sm:text-[13px] font-extrabold uppercase leading-none text-white">${escaparHTML(esVip ? 'Pase Mensual VIP' : 'Pase Semanal')}</span>
+                            <span class="block mt-1 text-[10px] sm:text-[12px] font-black uppercase leading-none ${esVip ? 'text-cyan-300' : 'text-cyan-200'}">${diasRestantes} DÍAS</span>
+                        </span>
+                    </button>
                 `;
                 if (pillGratis) pillGratis.classList.add('hidden');
             } else {
-                const creditos = parseInt(localStorage.getItem('lumina_trial_credits_v5') || '0', 10);
+                const creditos = Number(localStorage.getItem('lumina_trial_credits_v5') || 0);
                 badgePlan.innerHTML = `
-                    <button onclick="abrirModalPlanes()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30 text-xs font-semibold transition-all">
-                        <i class="fa-solid fa-coins"></i> <span>${creditos}</span> créditos
+                    <button onclick="abrirModalPlanes()" class="inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-blue-500/10 hover:bg-blue-500/16 text-blue-300 border border-blue-500/28 text-sm sm:text-lg font-semibold transition-all">
+                        <i class="fa-solid fa-coins"></i>
+                        <span>${creditos} créditos</span>
                     </button>
                 `;
                 if (pillGratis) {
-                    if (refsUsados >= 3) {
-                        pillGratis.classList.add('hidden');
-                    } else {
-                        pillGratis.classList.remove('hidden');
-                    }
+                    pillGratis.classList.toggle('hidden', refsUsados >= 3);
                 }
             }
         }
@@ -539,52 +626,55 @@
             const deviceId = localStorage.getItem('lumina_device_id_v1');
 
             if (!clave) {
-                mostrarToast('Por favor escribe tu clave de licencia.', 'error');
+                mostrarToast('Escribe tu clave de licencia.', 'error');
                 return;
             }
 
-            const idNum = parseInt(deviceId, 10);
+            const idNum = Number.parseInt(deviceId, 10);
             const codigo7Esperado = `LP7-${((idNum * 19 + SALT_SECRETO) % 8999) + 1000}`;
             const codigo30Esperado = `LP30-${((idNum * 37 + SALT_SECRETO + 105) % 8999) + 1000}`;
-
             const ahora = Date.now();
 
             if (clave === codigo7Esperado) {
-                const plan = {
+                localStorage.setItem('lumina_plan_activo_v1', JSON.stringify({
                     tipo: 'semanal',
-                    nombre: 'Pase 7 Días',
-                    icono: 'fa-solid fa-shield-halved',
-                    clave: clave,
+                    nombre: 'Pase Semanal',
+                    icono: 'fa-regular fa-shield',
+                    clave,
                     activadoEn: ahora,
-                    expiraEn: ahora + (7 * 24 * 60 * 60 * 1000)
-                };
-                localStorage.setItem('lumina_plan_activo_v1', JSON.stringify(plan));
-                mostrarToast('¡Pase Semanal activado por 7 días!', 'success');
+                    expiraEn: ahora + (7 * 86400000)
+                }));
+                mostrarToast('Pase Semanal activado por 7 días.', 'success');
+                if (input) input.value = '';
                 cerrarModalPlanes();
                 verificarEstadoSuscripcion();
-                if (input) input.value = '';
-            } else if (clave === codigo30Esperado) {
-                const plan = {
-                    tipo: 'mensual',
-                    nombre: 'VIP 30 Días',
-                    icono: 'fa-solid fa-crown',
-                    clave: clave,
-                    activadoEn: ahora,
-                    expiraEn: ahora + (30 * 24 * 60 * 60 * 1000)
-                };
-                localStorage.setItem('lumina_plan_activo_v1', JSON.stringify(plan));
-                mostrarToast('¡Pase VIP activado por 30 días!', 'success');
-                cerrarModalPlanes();
-                verificarEstadoSuscripcion();
-                if (input) input.value = '';
-            } else {
-                mostrarToast('Clave incorrecta para este dispositivo.', 'error');
+                return;
             }
+
+            if (clave === codigo30Esperado) {
+                localStorage.setItem('lumina_plan_activo_v1', JSON.stringify({
+                    tipo: 'mensual',
+                    nombre: 'Pase Mensual VIP',
+                    icono: 'fa-solid fa-crown',
+                    clave,
+                    activadoEn: ahora,
+                    expiraEn: ahora + (30 * 86400000)
+                }));
+                mostrarToast('Pase Mensual VIP activado por 30 días.', 'success');
+                if (input) input.value = '';
+                cerrarModalPlanes();
+                verificarEstadoSuscripcion();
+                return;
+            }
+
+            mostrarToast('Clave incorrecta para este dispositivo.', 'error');
         }
 
         function comprarPorWhatsApp(tipo) {
             const deviceId = localStorage.getItem('lumina_device_id_v1');
-            const planText = (tipo === 'semanal') ? 'Pase Semanal ($1.00 USD - 7 días)' : 'Pase Mensual VIP ($2.50 USD - 30 días)';
+            const planText = tipo === 'semanal'
+                ? 'Pase Semanal ($1.00 USD - 7 días)'
+                : 'Pase Mensual VIP ($2.50 USD - 30 días)';
             const mensaje = `Hola Lumina Pro, deseo adquirir el ${planText} para mi Dispositivo ID: ${deviceId}`;
             window.open(`https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`, '_blank');
         }
@@ -594,130 +684,120 @@
             const refId = (input ? input.value : '').trim();
             const myDeviceId = localStorage.getItem('lumina_device_id_v1');
 
-            if (!refId || refId.length !== 4 || isNaN(refId)) {
+            if (!/^\d{4}$/.test(refId)) {
                 mostrarToast('Ingresa un ID válido de 4 números.', 'error');
                 return;
             }
             if (refId === myDeviceId) {
-                mostrarToast('No puedes ingresar tu propio ID.', 'error');
+                mostrarToast('No puedes usar tu propio ID.', 'error');
                 return;
             }
 
-            let claimed = JSON.parse(localStorage.getItem('lumina_claimed_refs_v1') || '[]');
-            let refsUsados = parseInt(localStorage.getItem('lumina_referidos_count_v1') || '0', 10);
+            const claimed = JSON.parse(localStorage.getItem('lumina_claimed_refs_v1') || '[]');
+            let refsUsados = Number(localStorage.getItem('lumina_referidos_count_v1') || 0);
 
             if (refsUsados >= 3) {
-                mostrarToast('Alcanzaste el límite de 3 amigos recomendados.', 'error');
+                mostrarToast('Ya alcanzaste el máximo de 3 referidos.', 'error');
                 return;
             }
             if (claimed.includes(refId)) {
-                mostrarToast('Este ID ya fue canjeado.', 'error');
+                mostrarToast('Ese ID ya fue canjeado.', 'error');
                 return;
             }
 
             claimed.push(refId);
             refsUsados += 1;
-            let creditos = parseInt(localStorage.getItem('lumina_trial_credits_v5') || '0', 10) + 2;
+            const creditos = Number(localStorage.getItem('lumina_trial_credits_v5') || 0) + 2;
 
             localStorage.setItem('lumina_claimed_refs_v1', JSON.stringify(claimed));
-            localStorage.setItem('lumina_referidos_count_v1', refsUsados.toString());
-            localStorage.setItem('lumina_trial_credits_v5', creditos.toString());
+            localStorage.setItem('lumina_referidos_count_v1', String(refsUsados));
+            localStorage.setItem('lumina_trial_credits_v5', String(creditos));
 
-            mostrarToast('¡Canje exitoso! Recibiste +2 créditos de regalo.', 'success');
+            mostrarToast('Canje correcto. Recibiste +2 créditos.', 'success');
             if (input) input.value = '';
             cerrarModalReferidos();
             verificarEstadoSuscripcion();
         }
 
         function inicializarSelectores() {
-            const labelMod = document.getElementById('selected-model-name');
-            if (labelMod && MODELOS[modeloActual]) {
-                labelMod.innerText = MODELOS[modeloActual].nombre;
-            }
-            const labelRol = document.getElementById('selected-role-name');
-            const iconoRol = document.getElementById('selected-role-icon');
-            if (labelRol && ROLES[rolActual]) {
-                labelRol.innerText = ROLES[rolActual].nombre;
-                if (iconoRol) {
-                    iconoRol.className = `fa-solid ${ROLES[rolActual].icono} text-blue-400 text-xs`;
-                }
-            }
+            const modelo = MODELOS[modeloActual] || MODELOS['gemini-3.5-flash-lite'];
+            const rol = ROLES[rolActual] || ROLES.profesor;
+
+            const setText = (id, value) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = value;
+            };
+            const setIcon = (id, icono) => {
+                const el = document.getElementById(id);
+                if (el) el.className = `fa-solid ${icono} text-sky-300`;
+            };
+
+            setText('selected-model-name', modelo.nombre);
+            setText('selected-model-name-mobile', modelo.nombreCorto || modelo.nombre);
+            setText('selected-role-name', rol.nombre);
+            setText('selected-role-name-mobile', rol.nombre);
+            setIcon('selected-role-icon', rol.icono);
+            setIcon('selected-role-icon-mobile', rol.icono);
         }
 
         function cambiarModelo(key) {
-            if (MODELOS[key]) {
-                modeloActual = key;
-                localStorage.setItem('lumina_selected_model', key);
-                inicializarSelectores();
-                cerrarDropdowns();
-                mostrarToast(`Modelo: ${MODELOS[key].nombre}`);
-            }
+            if (!MODELOS[key]) return;
+            modeloActual = key;
+            localStorage.setItem('lumina_selected_model', key);
+            inicializarSelectores();
+            cerrarDropdowns();
+            mostrarToast(`Modelo: ${MODELOS[key].nombre}`);
         }
 
         function cambiarRol(key) {
-            if (ROLES[key]) {
-                rolActual = key;
-                localStorage.setItem('lumina_selected_role', key);
-                inicializarSelectores();
-                cerrarDropdowns();
-                mostrarToast(`Especialidad: ${ROLES[key].nombre}`);
-            }
+            if (!ROLES[key]) return;
+            rolActual = key;
+            localStorage.setItem('lumina_selected_role', key);
+            inicializarSelectores();
+            cerrarDropdowns();
+            mostrarToast(`Especialidad: ${ROLES[key].nombre}`);
         }
 
         function toggleDropdown(id) {
             const el = document.getElementById(id);
             if (!el) return;
-            const isHidden = el.classList.contains('hidden');
+            const hidden = el.classList.contains('hidden');
             cerrarDropdowns();
-            if (isHidden) el.classList.remove('hidden');
+            if (hidden) el.classList.remove('hidden');
         }
 
         function cerrarDropdowns() {
-            document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.add('hidden'));
+            document.querySelectorAll('.dropdown-menu').forEach(menu => menu.classList.add('hidden'));
         }
 
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('.dropdown-container')) {
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.dropdown-container')) {
                 cerrarDropdowns();
             }
         });
 
-        function usarSugerencia(texto) {
-            const input = document.getElementById('prompt-input');
-            if (input) {
-                input.value = texto;
-                autoResizeTextarea(input);
-                input.focus();
-            }
-        }
-
-        function manejarEnter(e) {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
+        function manejarEnter(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
                 enviarMensaje();
             }
         }
 
-        // ==========================================
-        // PROCESAMIENTO Y ENVÍO DE MENSAJES
-        // ==========================================
         async function enviarMensaje() {
             const inputPrompt = document.getElementById('prompt-input');
             const promptTexto = (inputPrompt ? inputPrompt.value : '').trim();
-
             if (!promptTexto && !adjuntoActual) return;
 
             const plan = obtenerPlanActivo();
-            let creditos = parseInt(localStorage.getItem('lumina_trial_credits_v5') || '0', 10);
-
+            let creditos = Number(localStorage.getItem('lumina_trial_credits_v5') || 0);
             if (!plan) {
                 if (creditos <= 0) {
                     abrirModalPlanes();
-                    mostrarToast('Sin créditos disponibles. Adquiere un pase de acceso.', 'error');
+                    mostrarToast('Sin créditos disponibles.', 'error');
                     return;
                 }
                 creditos -= 1;
-                localStorage.setItem('lumina_trial_credits_v5', creditos.toString());
+                localStorage.setItem('lumina_trial_credits_v5', String(creditos));
                 verificarEstadoSuscripcion();
             }
 
@@ -732,95 +812,63 @@
             const userParts = [];
             if (adjuntoTemporal) {
                 if (adjuntoTemporal.tipo === 'imagen') {
-                    userParts.push({
-                        inlineData: {
-                            mimeType: adjuntoTemporal.mimeType,
-                            data: adjuntoTemporal.base64
-                        }
-                    });
+                    userParts.push({ inlineData: { mimeType: adjuntoTemporal.mimeType, data: adjuntoTemporal.base64 } });
                 } else {
-                    userParts.push({
-                        text: `[ARCHIVO ADJUNTO: ${adjuntoTemporal.nombre}]\n${adjuntoTemporal.texto}\n[FIN ADJUNTO]\n\n`
-                    });
+                    userParts.push({ text: `[ARCHIVO ADJUNTO: ${adjuntoTemporal.nombre}]\n${adjuntoTemporal.texto}\n[FIN ADJUNTO]\n\n` });
                 }
             }
-
-            if (promptTexto) {
-                userParts.push({ text: promptTexto });
-            }
+            if (promptTexto) userParts.push({ text: promptTexto });
 
             renderizarBurbujaUsuario(promptTexto, adjuntoTemporal);
+            chatMemory.push({ role: 'user', parts: userParts });
 
-            chatMemory.push({
-                role: 'user',
-                parts: userParts
-            });
-
-            // Generar ID único para el contenedor de la respuesta
-            const idRespuesta = 'msg-' + Date.now();
+            const idRespuesta = `msg-${Date.now()}`;
             renderizarBurbujaEspera(idRespuesta);
-
-            // Scroll hacia la espera inicial
             scrollChatAlFondo();
 
             try {
-                const memoriaOptimizada = podarHistorialParaEnvio(chatMemory);
-
                 const response = await fetch('/api/gemini', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         model: modeloActual,
-                        systemInstruction: ROLES[rolActual]?.sistema || '',
-                        history: memoriaOptimizada
+                        systemInstruction: ROLES[rolActual].sistema,
+                        history: podarHistorialParaEnvio(chatMemory)
                     })
                 });
 
                 const data = await response.json();
-
                 if (!response.ok || data.error) {
-                    throw new Error(data.error || 'Error al conectar con la API');
+                    throw new Error(data.error || 'No fue posible obtener respuesta.');
                 }
 
                 const textoGenerado = data.text || '';
-
-                chatMemory.push({
-                    role: 'model',
-                    parts: [{ text: textoGenerado }]
-                });
-
-                // Detener cronómetro
+                chatMemory.push({ role: 'model', parts: [{ text: textoGenerado }] });
                 detenerCronometro();
-
-                // Renderizar respuesta
                 renderizarRespuestaModelo(idRespuesta, textoGenerado);
-
-                // Auto-scroll al PRINCIPIO de la respuesta (no al fondo)
                 desplazarAlPrincipioDeRespuesta(idRespuesta);
-
-            } catch (err) {
+            } catch (error) {
                 detenerCronometro();
                 chatMemory.pop();
                 const placeholder = document.getElementById(idRespuesta);
                 if (placeholder) {
                     placeholder.innerHTML = `
-                        <div class="text-rose-400 text-xs sm:text-sm flex items-center gap-2 p-3 bg-rose-500/10 rounded-xl border border-rose-500/20">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
-                            <span>${escaparHTML(err.message)}</span>
+                        <div class="text-rose-300 text-sm sm:text-base flex items-start gap-2 p-4 bg-rose-500/10 rounded-2xl border border-rose-500/20">
+                            <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+                            <span>${escaparHTML(error.message)}</span>
                         </div>
                     `;
                 }
-                mostrarToast('Error al procesar la respuesta', 'error');
+                mostrarToast('Error al procesar la respuesta.', 'error');
             }
         }
 
         function podarHistorialParaEnvio(historialCompleto) {
-            const recientes = historialCompleto.slice(-14);
-            return recientes.map((turno, index) => {
-                if (index === recientes.length - 1) return turno;
+            return historialCompleto.slice(-14).map((turno, index, array) => {
+                if (index === array.length - 1) return turno;
                 return {
                     role: turno.role,
-                    parts: turno.parts.map(p => p.inlineData ? { text: '[Imagen previa]' } : p)
+                    parts: turno.parts.map(parte => parte.inlineData ? { text: '[Imagen enviada previamente]' } : parte)
                 };
             });
         }
@@ -835,34 +883,21 @@
             let htmlAdjunto = '';
             if (adjunto) {
                 if (adjunto.tipo === 'imagen') {
-                    htmlAdjunto = `
-                        <div class="mb-2 max-w-xs rounded-xl overflow-hidden border border-white/10">
-                            <img src="data:${adjunto.mimeType};base64,${adjunto.base64}" class="w-full max-h-48 object-cover" alt="Adjunto" />
-                        </div>
-                    `;
+                    htmlAdjunto = `<div class="mb-2 max-w-xs rounded-2xl overflow-hidden border border-white/10"><img src="data:${adjunto.mimeType};base64,${adjunto.base64}" class="w-full max-h-56 object-cover" alt="Adjunto"></div>`;
                 } else {
-                    htmlAdjunto = `
-                        <div class="mb-2 flex items-center gap-2 p-2 rounded-lg bg-black/20 text-xs text-blue-200">
-                            <i class="fa-solid fa-file-code"></i>
-                            <span class="truncate max-w-[180px]">${escaparHTML(adjunto.nombre)}</span>
-                        </div>
-                    `;
+                    htmlAdjunto = `<div class="mb-2 flex items-center gap-2 p-2 rounded-xl bg-black/20 text-sm text-blue-100"><i class="fa-solid fa-file-code"></i><span class="truncate max-w-[220px]">${escaparHTML(adjunto.nombre)}</span></div>`;
                 }
             }
 
             div.innerHTML = `
-                <div class="max-w-[85%] sm:max-w-[70%] bg-blue-600 text-white px-4 py-3 rounded-2xl rounded-br-xs shadow-md text-xs sm:text-sm leading-relaxed break-words">
+                <div class="max-w-[88%] sm:max-w-[74%] bg-blue-600 text-white px-4 py-3.5 rounded-[1.6rem] rounded-br-md shadow-md text-base sm:text-[1.7rem] leading-snug break-words">
                     ${htmlAdjunto}
                     <div>${escaparHTML(texto).replace(/\n/g, '<br>')}</div>
                 </div>
             `;
-
             contenedor.appendChild(div);
         }
 
-        // ==========================================
-        // BURBUJA DE ESPERA CON CEREBRO Y TIEMPO REAL
-        // ==========================================
         function renderizarBurbujaEspera(id) {
             const contenedor = document.getElementById('chat-messages');
             if (!contenedor) return;
@@ -870,35 +905,29 @@
             const div = document.createElement('div');
             div.className = 'flex justify-start w-full animate-fade-in scroll-mt-6';
             div.id = id;
-
             div.innerHTML = `
-                <div class="max-w-[90%] sm:max-w-[80%] bg-[#0e1628] text-slate-200 px-4 py-3.5 rounded-2xl rounded-bl-xs border border-blue-500/20 shadow-lg flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
-                        <i class="fa-solid fa-brain animate-brain text-xl"></i>
+                <div class="max-w-[92%] sm:max-w-[82%] bg-[#0e1628] text-slate-200 px-4 py-4 rounded-[1.6rem] rounded-bl-md border border-blue-500/20 shadow-lg flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-300 shrink-0">
+                        <i class="fa-solid fa-brain animate-brain text-2xl"></i>
                     </div>
                     <div class="flex flex-col">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-semibold text-slate-100">Razonando respuesta...</span>
-                            <i class="fa-solid fa-circle-notch fa-spin text-blue-400 text-[11px]"></i>
+                            <span class="text-base sm:text-xl font-semibold text-slate-100">Razonando respuesta...</span>
+                            <i class="fa-solid fa-circle-notch fa-spin text-blue-300 text-sm"></i>
                         </div>
-                        <div class="text-[11px] text-slate-400 font-mono mt-0.5">
-                            Tiempo transcurrido: <span id="thinking-timer-${id}" class="text-blue-300 font-semibold font-mono">0.0s</span>
+                        <div class="text-sm sm:text-base text-slate-400 font-mono mt-1">
+                            Tiempo transcurrido: <span id="thinking-timer-${id}" class="text-cyan-300 font-semibold">0.0s</span>
                         </div>
                     </div>
                 </div>
             `;
-
             contenedor.appendChild(div);
 
-            // Iniciar cronómetro dinámico en vivo (actualiza cada 100ms)
-            const tiempoInicio = Date.now();
+            const inicio = Date.now();
             detenerCronometro();
             cronometroActivo = setInterval(() => {
-                const elTimer = document.getElementById(`thinking-timer-${id}`);
-                if (elTimer) {
-                    const segundos = ((Date.now() - tiempoInicio) / 1000).toFixed(1);
-                    elTimer.innerText = `${segundos}s`;
-                }
+                const timer = document.getElementById(`thinking-timer-${id}`);
+                if (timer) timer.textContent = `${((Date.now() - inicio) / 1000).toFixed(1)}s`;
             }, 100);
         }
 
@@ -909,158 +938,157 @@
             }
         }
 
-        // ==========================================
-        // RENDERIZADO DE RESPUESTA & BLOQUES DE CÓDIGO
-        // ==========================================
         function renderizarRespuestaModelo(id, textoCompleto) {
             const el = document.getElementById(id);
             if (!el) return;
 
             const { textoLimpio, bloquesCodigo } = extraerYProcesarCodigo(textoCompleto);
-
             let htmlBloques = '';
+
             bloquesCodigo.forEach((bloque, index) => {
                 const idCodigo = `code-${id}-${index}`;
                 window[idCodigo] = bloque.codigo;
-
                 htmlBloques += `
-                    <div class="my-3.5 rounded-xl overflow-hidden border border-white/10 bg-[#0d1322] text-xs shadow-md">
-                        <div class="flex items-center justify-between px-3.5 py-2 bg-[#12192c] border-b border-white/5 text-slate-300">
-                            <span class="font-mono text-blue-400 font-bold uppercase tracking-wider text-[11px]">${bloque.lenguaje}</span>
+                    <div class="my-4 rounded-2xl overflow-hidden border border-white/10 bg-[#0d1322] shadow-md">
+                        <div class="flex items-center justify-between gap-3 px-4 py-2.5 bg-[#12192c] border-b border-white/5">
+                            <span class="font-mono text-blue-300 font-bold uppercase tracking-[0.16em] text-xs sm:text-sm">${escaparHTML(bloque.lenguaje)}</span>
                             <div class="flex items-center gap-2">
-                                <button onclick="copiarCodigoMemoria('${idCodigo}')" class="hover:text-white px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 transition-colors flex items-center gap-1.5 text-xs text-slate-300">
-                                    <i class="fa-regular fa-copy"></i>
-                                    <span>Copiar</span>
+                                <button onclick="copiarCodigoMemoria('${idCodigo}')" class="hover:text-white px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors flex items-center gap-2 text-sm text-slate-200">
+                                    <i class="fa-regular fa-copy"></i><span>Copiar</span>
                                 </button>
-                                ${bloque.esEjecutable ? `
-                                <button onclick="abrirSandboxDesdeChat('${idCodigo}', '${bloque.lenguaje}')" class="hover:text-white px-2.5 py-1 rounded bg-blue-600/30 text-blue-300 hover:bg-blue-600 transition-colors flex items-center gap-1.5 text-xs">
-                                    <i class="fa-solid fa-play"></i>
-                                    <span>Probar App</span>
-                                </button>` : ''}
+                                ${bloque.esEjecutable ? `<button onclick="abrirSandboxDesdeChat('${idCodigo}', '${escaparHTML(bloque.lenguaje)}')" class="hover:text-white px-3 py-1.5 rounded-xl bg-blue-600/30 text-blue-200 hover:bg-blue-600 transition-colors flex items-center gap-2 text-sm"><i class="fa-solid fa-play"></i><span>Probar App</span></button>` : ''}
                             </div>
                         </div>
-                        <pre class="p-3.5 overflow-x-auto text-slate-200 font-mono leading-relaxed text-[11px] sm:text-xs"><code>${escaparHTML(bloque.codigo)}</code></pre>
+                        <pre class="p-4 overflow-x-auto text-slate-100 font-mono leading-relaxed text-[13px] sm:text-base"><code>${escaparHTML(bloque.codigo)}</code></pre>
                     </div>
                 `;
             });
 
             el.innerHTML = `
-                <div class="max-w-[95%] sm:max-w-[85%] bg-slate-900/90 text-slate-100 px-4 py-4 rounded-2xl rounded-bl-xs border border-white/10 text-xs sm:text-sm leading-relaxed shadow-lg">
-                    <div class="space-y-2 break-words">
-                        ${formatearTextoMarkdown(textoLimpio)}
-                    </div>
+                <div class="max-w-[96%] sm:max-w-[88%] bg-slate-900/92 text-slate-100 px-4 py-4 sm:px-5 sm:py-5 rounded-[1.6rem] rounded-bl-md border border-white/10 text-base sm:text-[1.72rem] leading-snug shadow-lg">
+                    <div class="message-math break-words">${renderizarMarkdownYMatematicas(textoLimpio)}</div>
                     ${htmlBloques}
                 </div>
             `;
-        }
 
-        // ==========================================
-        // DESPLAZAMIENTO SUAVE AL PRINCIPIO
-        // ==========================================
-        function desplazarAlPrincipioDeRespuesta(id) {
-            setTimeout(() => {
-                const targetEl = document.getElementById(id);
-                if (targetEl) {
-                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            }, 60);
+            renderizarMatematicas(el);
         }
 
         function extraerYProcesarCodigo(texto) {
             const bloquesCodigo = [];
-            const regex = /```([a-zA-Z0-9_\-\+]*)\n([\s\S]*?)```/g;
-
-            const textoLimpio = texto.replace(regex, (matchFull, lang, codigo) => {
-                const lenguaje = (lang || 'html').toLowerCase().trim();
-                const codeTrimmed = codigo.trim();
-                const esEjecutable = ['html', 'htm', 'javascript', 'js', 'svg'].includes(lenguaje) || codeTrimmed.includes('<!DOCTYPE html>') || codeTrimmed.includes('<html');
-
-                bloquesCodigo.push({
-                    lenguaje: lenguaje || 'código',
-                    codigo: codeTrimmed,
-                    esEjecutable
-                });
-
-                if (esEjecutable && codeTrimmed.length > 250) {
-                    return `\n*(Lumina Pro generó una aplicación interactiva disponible abajo)*\n`;
-                }
-
-                return `\n*(Código generado a continuación)*\n`;
+            const regex = /```([a-zA-Z0-9_+\-]*)\n?([\s\S]*?)```/g;
+            const textoLimpio = texto.replace(regex, (match, lang, codigo) => {
+                const lenguaje = (lang || 'codigo').toLowerCase().trim();
+                const codeTrimmed = codigo.replace(/\n$/, '');
+                const esEjecutable = ['html', 'htm', 'svg', 'javascript', 'js'].includes(lenguaje)
+                    || /<!doctype html>|<html[\s>]/i.test(codeTrimmed);
+                bloquesCodigo.push({ lenguaje, codigo: codeTrimmed, esEjecutable });
+                return esEjecutable && codeTrimmed.length > 220
+                    ? '\nAplicación interactiva lista debajo.\n'
+                    : '\nCódigo generado debajo.\n';
             });
-
             return { textoLimpio, bloquesCodigo };
         }
 
-        function formatearTextoMarkdown(txt) {
-            if (!txt) return '';
-            let res = escaparHTML(txt);
-            res = res.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
-            res = res.replace(/\*(.*?)\*/g, '<em class="text-slate-300">$1</em>');
-            res = res.replace(/`([^`]+)`/g, '<code class="bg-white/10 px-1.5 py-0.5 rounded text-blue-300 font-mono text-xs">$1</code>');
-            res = res.replace(/\n\n/g, '<br><br>');
-            res = res.replace(/\n/g, '<br>');
-            return res;
+        function renderizarMarkdownYMatematicas(texto) {
+            if (!texto) return '';
+            const bloques = [];
+            let salida = escaparHTML(texto);
+
+            salida = salida.replace(/```([a-zA-Z0-9_+\-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+                const token = `@@CODEBLOCK_${bloques.length}@@`;
+                bloques.push(`<pre class="my-3 overflow-x-auto rounded-xl bg-black/35 p-3 font-mono text-[0.88em]"><code>${code.replace(/\n$/, '')}</code></pre>`);
+                return token;
+            });
+
+            salida = salida.replace(/`([^`\n]+)`/g, '<code class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[0.88em] text-cyan-200">$1</code>');
+            salida = salida.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
+            salida = salida.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, '$1<em class="text-slate-200">$2</em>');
+            salida = salida.replace(/^#### (.+)$/gm, '<div class="mt-3 mb-1 text-[0.95em] font-bold text-white">$1</div>');
+            salida = salida.replace(/^### (.+)$/gm, '<div class="mt-3 mb-1 text-[0.98em] font-bold text-white">$1</div>');
+            salida = salida.replace(/^## (.+)$/gm, '<div class="mt-3 mb-1 text-[1em] font-bold text-white">$1</div>');
+            salida = salida.replace(/^# (.+)$/gm, '<div class="mt-3 mb-1 text-[1.03em] font-bold text-white">$1</div>');
+            salida = salida.replace(/^\s*[-*] (.+)$/gm, '<div class="pl-4">• $1</div>');
+            salida = salida.replace(/\n{2,}/g, '</p><p class="mt-3">');
+            salida = salida.replace(/\n/g, '<br>');
+            salida = `<p>${salida}</p>`;
+
+            bloques.forEach((html, index) => {
+                salida = salida.replace(`@@CODEBLOCK_${index}@@`, html);
+            });
+
+            return salida;
         }
 
-        function escaparHTML(str) {
-            if (!str) return '';
-            return str
+        function renderizarMatematicas(contenedor) {
+            if (!contenedor || typeof renderMathInElement !== 'function') return;
+            renderMathInElement(contenedor, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '\\[', right: '\\]', display: true },
+                    { left: '\\(', right: '\\)', display: false },
+                    { left: '$', right: '$', display: false }
+                ],
+                throwOnError: false,
+                strict: 'ignore',
+                ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            });
+        }
+
+        function desplazarAlPrincipioDeRespuesta(id) {
+            window.setTimeout(() => {
+                const target = document.getElementById(id);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 70);
+        }
+
+        function escaparHTML(value) {
+            return String(value == null ? '' : value)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+                .replace(/'/g, '&#39;');
         }
 
         function copiarCodigoMemoria(idMemoria) {
             const codigo = window[idMemoria];
             if (!codigo) return;
-            navigator.clipboard.writeText(codigo).then(() => {
-                mostrarToast('Código copiado al portapapeles', 'success');
-            });
+            navigator.clipboard.writeText(codigo).then(() => mostrarToast('Código copiado.', 'success'));
         }
 
         function copiarCodigoSandbox() {
             const editor = document.getElementById('sandbox-code-editor');
             if (!editor || !editor.value) return;
-            navigator.clipboard.writeText(editor.value).then(() => {
-                mostrarToast('Código copiado al portapapeles', 'success');
-            });
+            navigator.clipboard.writeText(editor.value).then(() => mostrarToast('Código copiado.', 'success'));
         }
 
-        function abrirSandboxDesdeChat(idMemoria, lenguaje) {
+        function abrirSandboxDesdeChat(idMemoria) {
             const codigo = window[idMemoria];
             if (!codigo) return;
 
             const panel = document.getElementById('sandbox-panel');
             const iframe = document.getElementById('sandbox-iframe');
             const editor = document.getElementById('sandbox-code-editor');
-
             if (!panel || !iframe) return;
 
             panel.classList.remove('hidden');
-
             if (editor) editor.value = codigo;
 
             let contenido = codigo;
-            if (!codigo.includes('<html') && !codigo.includes('<!DOCTYPE')) {
-                contenido = `
-                    <!DOCTYPE html>
-                    <html>
-                    <head>
-                        <meta charset="utf-8">
-                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                        <script src="https://cdn.tailwindcss.com"><\/script>
-                        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-                        <style>body { background: #0b0f19; color: #f8fafc; font-family: sans-serif; padding: 1.5rem; }</style>
-                    </head>
-                    <body>
-                        ${codigo}
-                    </body>
-                    </html>
-                `;
+            if (!/<!doctype html>|<html[\s>]/i.test(codigo)) {
+                contenido = `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"><\/script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>body{background:#0b0f19;color:#f8fafc;font-family:sans-serif;padding:1.5rem;}</style>
+</head>
+<body>${codigo}</body>
+</html>`;
             }
-
             iframe.srcdoc = contenido;
         }
 
@@ -1069,58 +1097,55 @@
             if (panel) panel.classList.add('hidden');
         }
 
-        function manejarSeleccionArchivo(e) {
-            const archivo = e.target.files[0];
+        function manejarSeleccionArchivo(event) {
+            const archivo = event.target.files && event.target.files[0];
             if (!archivo) return;
-
-            const nombre = archivo.name;
-            const extension = nombre.split('.').pop().toLowerCase();
-            const esImagen = ['jpg', 'jpeg', 'png', 'webp'].includes(extension);
-
             if (archivo.size > 20 * 1024 * 1024) {
-                mostrarToast('El archivo supera los 20MB permitidos', 'error');
-                e.target.value = '';
+                mostrarToast('El archivo supera 20 MB.', 'error');
+                event.target.value = '';
                 return;
             }
 
+            const nombre = archivo.name;
+            const extension = nombre.split('.').pop().toLowerCase();
+            const esImagen = ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(extension);
             const reader = new FileReader();
 
             if (esImagen) {
-                reader.onload = function(evt) {
+                reader.onload = () => {
                     adjuntoActual = {
                         tipo: 'imagen',
                         mimeType: archivo.type || 'image/jpeg',
-                        base64: evt.target.result.split(',')[1],
-                        nombre: nombre
+                        base64: String(reader.result).split(',')[1] || '',
+                        nombre
                     };
                     mostrarPillAdjunto(nombre, 'fa-image');
                 };
                 reader.readAsDataURL(archivo);
             } else {
-                reader.onload = function(evt) {
+                reader.onload = () => {
                     adjuntoActual = {
                         tipo: 'texto',
                         mimeType: 'text/plain',
-                        texto: evt.target.result,
-                        nombre: nombre
+                        texto: String(reader.result || ''),
+                        nombre
                     };
                     mostrarPillAdjunto(nombre, 'fa-file-lines');
                 };
                 reader.readAsText(archivo);
             }
 
-            e.target.value = '';
+            event.target.value = '';
         }
 
         function mostrarPillAdjunto(nombre, icono) {
             const pill = document.getElementById('attachment-preview-pill');
             const label = document.getElementById('attachment-preview-name');
             const icon = document.getElementById('attachment-preview-icon');
-            if (pill && label && icon) {
-                label.innerText = nombre;
-                icon.className = `fa-solid ${icono}`;
-                pill.classList.remove('hidden');
-            }
+            if (!pill || !label || !icon) return;
+            label.textContent = nombre;
+            icon.className = `fa-solid ${icono}`;
+            pill.classList.remove('hidden');
         }
 
         function quitarAdjunto() {
@@ -1131,30 +1156,26 @@
 
         function abrirModalPlanes() {
             cerrarModalReferidos();
-            const m = document.getElementById('modal-planes');
-            if (m) m.classList.remove('hidden');
+            document.getElementById('modal-planes').classList.remove('hidden');
         }
 
         function cerrarModalPlanes() {
-            const m = document.getElementById('modal-planes');
-            if (m) m.classList.add('hidden');
+            document.getElementById('modal-planes').classList.add('hidden');
         }
 
         function abrirModalReferidos() {
             cerrarModalPlanes();
-            const m = document.getElementById('modal-referidos');
-            if (m) m.classList.remove('hidden');
+            document.getElementById('modal-referidos').classList.remove('hidden');
         }
 
         function cerrarModalReferidos() {
-            const m = document.getElementById('modal-referidos');
-            if (m) m.classList.add('hidden');
+            document.getElementById('modal-referidos').classList.add('hidden');
         }
 
-        function autoResizeTextarea(el) {
-            if (!el) return;
-            el.style.height = 'auto';
-            el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+        function autoResizeTextarea(element) {
+            if (!element) return;
+            element.style.height = 'auto';
+            element.style.height = `${Math.min(element.scrollHeight, 176)}px`;
         }
 
         function scrollChatAlFondo() {
@@ -1166,26 +1187,20 @@
             const toast = document.getElementById('toast-msg');
             const toastText = document.getElementById('toast-text');
             const toastIcon = document.getElementById('toast-icon');
+            if (!toast || !toastText || !toastIcon) return;
 
-            if (!toast || !toastText) return;
-
-            toastText.innerText = mensaje;
-
-            if (tipo === 'success') {
-                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400';
-            } else if (tipo === 'error') {
-                toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400';
-            } else {
-                toastIcon.className = 'fa-solid fa-circle-info text-blue-400';
-            }
+            toastText.textContent = mensaje;
+            if (tipo === 'success') toastIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+            else if (tipo === 'error') toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400';
+            else toastIcon.className = 'fa-solid fa-circle-info text-blue-400';
 
             toast.classList.remove('translate-y-24', 'opacity-0');
             toast.classList.add('translate-y-0', 'opacity-100');
-
-            setTimeout(() => {
+            window.clearTimeout(mostrarToast._timer);
+            mostrarToast._timer = window.setTimeout(() => {
                 toast.classList.remove('translate-y-0', 'opacity-100');
                 toast.classList.add('translate-y-24', 'opacity-0');
-            }, 3500);
+            }, 3400);
         }
     </script>
 </body>
