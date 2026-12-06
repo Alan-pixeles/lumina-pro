@@ -212,7 +212,7 @@
     #respuesta ul { margin: 0.4rem 0 0.8rem 1.2rem; padding: 0; }
     #respuesta li { margin-bottom: 0.3rem; color: #d0e8f8; line-height: 1.6; }
 
-    /* Cuadro código compacto tipo VS Code / Apple */
+    /* ====== CUADRO CÓDIGO TIPO VS CODE ====== */
     #copiar-codigo-box { position: relative; margin-top: 1rem; }
     .editor-bar { display: flex; align-items: center; justify-content: space-between; padding: .45rem .8rem;
       background: linear-gradient(90deg, #161b22, #0d1117); border-radius: 10px 10px 0 0; border: 1px solid rgba(255,255,255,0.08);
@@ -232,12 +232,58 @@
     }
     #bloque-codigo-inner { color: inherit; }
     
+    /* ====== BOTÓN COPIAR MODERNO (SIN ALERT) ====== */
     .copy-btn {
-      background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #030b14; border: none;
-      padding: .25rem .6rem; border-radius: 6px; font-weight: 700; font-size: .72rem; cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,240,255,0.3); transition: transform .15s ease; display: inline-flex; align-items: center; gap: .3rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #030b14;
+      border: none;
+      padding: .25rem .7rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: .74rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,240,255,0.3);
+      transition: all .2s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      user-select: none;
     }
     .copy-btn:hover { transform: scale(1.05); }
+    .copy-btn.copiado {
+      background: linear-gradient(90deg, #00ff9d, #00e676) !important;
+      color: #030b14 !important;
+      box-shadow: 0 0 14px rgba(0, 255, 157, 0.5) !important;
+      transform: scale(1.02);
+    }
+
+    /* ====== TOAST NOTIFICATION MODERNO ====== */
+    #toast-msg {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(13, 17, 23, 0.95);
+      border: 1px solid rgba(0, 255, 157, 0.4);
+      color: #e8f4ff;
+      padding: 0.6rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 255, 157, 0.2);
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     .hidden { display: none; }
     footer { text-align: center; padding: 1.5rem .5rem; font-size: .72rem; color: var(--muted); opacity: .8;
       border-top: 1px solid rgba(255,255,255,0.06); margin-top: 1.5rem;
@@ -351,8 +397,8 @@
                 <span class="dot dot-green"></span>
               </div>
               <span class="editor-filename" id="editor-filename">codigo.html</span>
-              <button class="copy-btn" onclick="copiarCodigo()" aria-label="Copiar código">
-                <i class="fa-regular fa-copy"></i> Copiar
+              <button class="copy-btn" id="btn-copiar-codigo" onclick="copiarCodigo()" aria-label="Copiar código">
+                <i class="fa-regular fa-copy"></i> <span>Copiar</span>
               </button>
             </div>
             <pre id="pre-codigo-container"><code id="bloque-codigo-inner" class="language-auto"></code></pre>
@@ -393,12 +439,30 @@
     </footer>
   </div>
 
+  <!-- TOAST FLOTANTE MODERNO -->
+  <div id="toast-msg">
+    <i class="fa-solid fa-circle-check" style="color:var(--green);"></i>
+    <span id="toast-text">Acción completada</span>
+  </div>
+
   <script>
     const FIREBASE_URL = "https://lumina-pro-1188f-default-rtdb.firebaseio.com";
     const KEY_CREDITOS = "lumina_trial_credits_v5";
 
     let thinkingTimerInterval = null;
     let thinkingStartTime = 0;
+    let toastTimeout = null;
+
+    function mostrarToast(mensaje) {
+      const toast = document.getElementById("toast-msg");
+      const texto = document.getElementById("toast-text");
+      texto.textContent = mensaje;
+      toast.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
 
     function iniciarThinking(modelo) {
       const badge = document.getElementById("thinking-badge");
@@ -471,17 +535,15 @@
       document.getElementById("copiar-codigo-box").classList.add("hidden");
       document.getElementById("respuesta").innerHTML = "";
       document.getElementById("bloque-codigo-inner").textContent = "";
+      mostrarToast("Chat limpiado");
     }
 
     function abrirModalGratis() {
       const idUsuario = Math.floor(1000 + Math.random() * 9000);
       const urlRef = `${window.location.origin}${window.location.pathname}?ref=${idUsuario}`;
-      const msg = `🎁 ¡Bienvenido a Lumina Pro!\nTienes 5 créditos únicos de bienvenida.\n\nComparte tu enlace y gana +2 créditos por cada amigo (máx +6):\n${urlRef}\n\n¿Deseas copiar tu enlace de referidos?`;
-      if (confirm(msg)) {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(urlRef);
-          alert("¡Enlace copiado al portapapeles!");
-        }
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(urlRef);
+        mostrarToast("🎁 ¡Enlace de referidos copiado al portapapeles!");
       }
     }
 
@@ -489,16 +551,13 @@
       document.getElementById("copiar-codigo-box").classList.add("hidden");
     }
 
-    /* LIMPIADOR DE SÍMBOLOS MATEMÁTICOS LATEX ($ \times \mathbf {}) */
     function limpiarLatex(texto) {
       if (!texto) return "";
       let s = texto;
-      // Reemplazar negritas de LaTeX por negritas comunes de markdown
       s = s.replace(/\\mathbf\{([^}]+)\}/g, "**$1**");
       s = s.replace(/\\textbf\{([^}]+)\}/g, "**$1**");
       s = s.replace(/\\text\{([^}]+)\}/g, "$1");
       s = s.replace(/\\mathrm\{([^}]+)\}/g, "$1");
-      // Reemplazar signos matemáticos de LaTeX por signos claros y legibles
       s = s.replace(/\\times/g, "×");
       s = s.replace(/\\cdot/g, "·");
       s = s.replace(/\\div/g, "÷");
@@ -507,18 +566,14 @@
       s = s.replace(/\\ge/g, "≥");
       s = s.replace(/\\neq/g, "≠");
       s = s.replace(/\\approx/g, "≈");
-      // Eliminar delimitadores de LaTeX $ y $$
       s = s.replace(/\$\$([^$]+)\$\$/g, "$1");
       s = s.replace(/\$([^$]+)\$/g, "$1");
-      // Limpiar barras sueltas
       s = s.replace(/\\([{}])/g, "$1");
       return s;
     }
 
-    /* FORMATEADOR DE MARKDOWN A HTML LIMPIO */
     function formatearTextoMarkdown(texto) {
       if (!texto) return "";
-      // Primero limpiamos cualquier LaTeX residual
       texto = limpiarLatex(texto);
 
       const lineas = texto.split("\n");
@@ -537,7 +592,6 @@
           continue;
         }
 
-        // Viñetas: - o * o •
         if (/^[-*•]\s+(.*)/.test(linea)) {
           if (!enLista) {
             resultado.push("<ul style='margin:0.35rem 0 0.5rem 1.3rem; padding:0;'>");
@@ -551,28 +605,24 @@
           enLista = false;
         }
 
-        // Títulos ###
         if (/^###\s+(.*)/.test(linea)) {
           let t = linea.replace(/^###\s+/, "");
           resultado.push(`<h4 style="color:#38bdf8; margin:0.9rem 0 0.3rem; font-size:1.02rem; font-weight:700;">${aplicarEstilosEnLinea(t)}</h4>`);
           continue;
         }
 
-        // Títulos ##
         if (/^##\s+(.*)/.test(linea)) {
           let t = linea.replace(/^##\s+/, "");
           resultado.push(`<h3 style="color:var(--accent); margin:1.1rem 0 0.4rem; font-size:1.15rem; font-weight:700; border-bottom:1px solid rgba(0,240,255,0.15); padding-bottom:0.25rem;">${aplicarEstilosEnLinea(t)}</h3>`);
           continue;
         }
 
-        // Títulos #
         if (/^#\s+(.*)/.test(linea)) {
           let t = linea.replace(/^#\s+/, "");
           resultado.push(`<h2 style="color:#ffffff; margin:1.2rem 0 0.5rem; font-size:1.25rem; font-weight:800;">${aplicarEstilosEnLinea(t)}</h2>`);
           continue;
         }
 
-        // Párrafo común
         resultado.push(`<p style="margin:0.4rem 0; line-height:1.65;">${aplicarEstilosEnLinea(linea)}</p>`);
       }
 
@@ -586,13 +636,8 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
 
-      // Negritas: **texto**
       s = s.replace(/\*\*(.*?)\*\*/g, "<strong style='color:#ffffff; font-weight:700;'>$1</strong>");
-
-      // Cursivas: *texto*
       s = s.replace(/(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)/g, "<em style='color:#cbd5e1;'>$1</em>");
-
-      // Código en línea: `codigo`
       s = s.replace(/`([^`]+)`/g, "<code style='background:rgba(0,240,255,0.1); color:#00f0ff; padding:2px 6px; border-radius:4px; font-family:monospace; font-size:0.9em; border:1px solid rgba(0,240,255,0.2);'>$1</code>");
 
       return s;
@@ -659,13 +704,13 @@
       const rol = document.getElementById("rol").value;
 
       if (!texto && !archivo) {
-        alert("Escribe un mensaje o adjunta un archivo.");
+        mostrarToast("Escribe un mensaje o adjunta un archivo");
         return;
       }
 
       const cred = obtenerCreditos();
       if (cred <= 0) {
-        alert("Te has quedado sin créditos. Adquiere una licencia o comparte tu enlace de referidos por WhatsApp.");
+        mostrarToast("Sin créditos disponibles");
         return;
       }
 
@@ -674,7 +719,6 @@
       
       iniciarThinking(modelo);
 
-      // Instrucción clara para evitar LaTeX en texto común
       let promptOptimizado = `${texto}\n\n[REGLA DE FORMATO: En operaciones matemáticas, tablas y explicaciones, NO uses código LaTeX ni barras invertidas como $, \\times, \\mathbf, etc. Escribe siempre las operaciones en texto normal y legible para personas, por ejemplo: '20 x 1 = 20' o '20 × 1 = 20'.]`;
 
       if (rol === "codigo" || /c[oó]digo|html|css|javascript|script|p[aá]gina|web|crear|árbol|navidad/i.test(texto)) {
@@ -698,7 +742,6 @@
         const hayCodigo = parsed.codigo && parsed.codigo.length > 0;
         const esRolCodigo = rol === "codigo";
 
-        // Formatear texto limpio sin LaTeX, sin ### y sin **
         if (parsed.texto) {
           document.getElementById("respuesta").innerHTML = formatearTextoMarkdown(parsed.texto);
         } else if (!hayCodigo) {
@@ -745,21 +788,48 @@
       }
     }
 
+    /* ====== FUNCIÓN COPIAR FLUIDA (SIN VENTANA ALERT) ====== */
     function copiarCodigo() {
       const inner = document.getElementById("bloque-codigo-inner");
+      const btn = document.getElementById("btn-copiar-codigo");
       const texto = inner ? inner.textContent : "";
       if (!texto) return;
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(texto).then(() => alert("Código copiado al portapapeles"));
-      } else {
-        const area = document.createElement("textarea");
-        area.value = texto;
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand("copy");
-        area.remove();
-        alert("Código copiado al portapapeles");
+
+      function animarBotonCopiado() {
+        if (!btn) return;
+        btn.classList.add("copiado");
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>¡Copiado!</span>';
+        setTimeout(() => {
+          btn.classList.remove("copiado");
+          btn.innerHTML = '<i class="fa-regular fa-copy"></i> <span>Copiar</span>';
+        }, 2000);
       }
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto).then(() => {
+          animarBotonCopiado();
+        }).catch(() => {
+          copiarFallback(texto, animarBotonCopiado);
+        });
+      } else {
+        copiarFallback(texto, animarBotonCopiado);
+      }
+    }
+
+    function copiarFallback(texto, callback) {
+      const area = document.createElement("textarea");
+      area.value = texto;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy");
+        if (callback) callback();
+      } catch (e) {
+        console.error("No se pudo copiar", e);
+      }
+      area.remove();
     }
 
     document.addEventListener("DOMContentLoaded", () => {
