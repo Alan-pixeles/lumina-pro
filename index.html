@@ -42,7 +42,7 @@
     }
     .subtitle { color: var(--muted); font-weight: 300; font-size: .9rem; letter-spacing: .6px; text-transform: uppercase; }
 
-    /* ====== BARRA ESTILO EXACTA A TU CAPTURA ====== */
+    /* ====== BARRA ESTILO CRÉDITOS ====== */
     .credits-widget-bar {
       display: flex;
       align-items: center;
@@ -111,6 +111,60 @@
       color: #ff6b2b;
       font-size: 0.95rem;
     }
+
+    /* ====== WIDGET THINKING ESTILO KIMI / IA ====== */
+    .thinking-widget {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 3px;
+      background: rgba(13, 17, 23, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      border-radius: 12px;
+      padding: 0.45rem 0.85rem;
+      font-family: 'Fira Code', monospace;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+    .thinking-top-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      color: #e8f4ff;
+      font-weight: 600;
+    }
+    .thinking-logo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .thinking-bottom-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .thinking-brain-icon {
+      color: #c084fc;
+      font-size: 0.82rem;
+    }
+    .thinking-brain-icon.pulsing {
+      animation: pulseBrain 1.1s infinite ease-in-out;
+      color: var(--accent);
+    }
+    .thinking-brain-icon.finished {
+      color: var(--green);
+    }
+    @keyframes pulseBrain {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px var(--accent)); opacity: 0.8; }
+      50% { transform: scale(1.22); filter: drop-shadow(0 0 8px var(--accent)); opacity: 1; }
+    }
+    .thinking-timer {
+      color: #38bdf8;
+      font-weight: 600;
+    }
     /* ============================================= */
 
     .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
@@ -148,10 +202,8 @@
       font-weight: 800; font-size: .85rem; box-shadow: 0 4px 18px rgba(0,255,157,0.3);
     }
     /* Respuesta: solo texto explicativo */
-    #respuesta { line-height: 1.7; font-size: 1rem; color: #e8f4ff; white-space: pre-wrap; }
-    #respuesta::before { content: "▸ Respuesta generada"; display: block; font-size: .68rem; text-transform: uppercase;
-      letter-spacing: .8px; color: var(--accent); margin-bottom: .5rem; opacity: .9;
-    }
+    #respuesta { line-height: 1.7; font-size: 1rem; color: #e8f4ff; white-space: pre-wrap; margin-top: .4rem; }
+    
     /* Cuadro código compacto tipo VS Code / Apple */
     #copiar-codigo-box { position: relative; margin-top: 1rem; }
     .editor-bar { display: flex; align-items: center; justify-content: space-between; padding: .45rem .8rem;
@@ -262,8 +314,25 @@
 
       <!-- Respuesta -->
       <section class="card hidden" id="respuesta-card" aria-label="Respuesta">
-        <h2><i class="fa-solid fa-sparkles" style="color:var(--green);"></i> Respuesta</h2>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:.6rem; margin-bottom:.6rem;">
+          <h2 style="margin:0;"><i class="fa-solid fa-sparkles" style="color:var(--green);"></i> Respuesta</h2>
+
+          <!-- WIDGET THINKING ESTILO KIMI / CEREBRO / TIEMPO / MODELO -->
+          <div id="thinking-badge" class="thinking-widget hidden">
+            <div class="thinking-top-row">
+              <span class="thinking-logo-dot"></span>
+              <span id="thinking-model-name">gemini-3.5-flash-lite</span>
+            </div>
+            <div class="thinking-bottom-row">
+              <i class="fa-solid fa-brain thinking-brain-icon pulsing" id="thinking-brain"></i>
+              <span id="thinking-label">Thinking...</span>
+              <span class="thinking-timer" id="thinking-timer">0.0s</span>
+            </div>
+          </div>
+        </div>
+
         <div id="respuesta"></div>
+
         <!-- Cuadro código compacto y limpio -->
         <div id="copiar-codigo-box" class="hidden" style="margin-top:1rem;">
           <div style="border:1px solid rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;">
@@ -320,6 +389,47 @@
     const FIREBASE_URL = "https://lumina-pro-1188f-default-rtdb.firebaseio.com";
     const KEY_CREDITOS = "lumina_trial_credits_v5";
 
+    let thinkingTimerInterval = null;
+    let thinkingStartTime = 0;
+
+    function iniciarThinking(modelo) {
+      const badge = document.getElementById("thinking-badge");
+      const modelName = document.getElementById("thinking-model-name");
+      const label = document.getElementById("thinking-label");
+      const timer = document.getElementById("thinking-timer");
+      const brain = document.getElementById("thinking-brain");
+
+      badge.classList.remove("hidden");
+      modelName.textContent = modelo;
+      label.textContent = "Thinking...";
+      timer.textContent = "0.0s";
+      brain.className = "fa-solid fa-brain thinking-brain-icon pulsing";
+
+      thinkingStartTime = Date.now();
+      clearInterval(thinkingTimerInterval);
+      thinkingTimerInterval = setInterval(() => {
+        const elapsed = ((Date.now() - thinkingStartTime) / 1000).toFixed(1);
+        timer.textContent = elapsed + "s";
+      }, 100);
+    }
+
+    function detenerThinking(exito = true) {
+      clearInterval(thinkingTimerInterval);
+      const elapsed = ((Date.now() - thinkingStartTime) / 1000).toFixed(1);
+      const label = document.getElementById("thinking-label");
+      const timer = document.getElementById("thinking-timer");
+      const brain = document.getElementById("thinking-brain");
+
+      timer.textContent = elapsed + "s";
+      if (exito) {
+        label.textContent = "Completado en";
+        brain.className = "fa-solid fa-brain thinking-brain-icon finished";
+      } else {
+        label.textContent = "Error en";
+        brain.className = "fa-solid fa-circle-exclamation thinking-brain-icon";
+      }
+    }
+
     function obtenerCreditos() {
       let c = localStorage.getItem(KEY_CREDITOS);
       if (c === null) {
@@ -345,9 +455,11 @@
     }
 
     function limpiarChat() {
+      clearInterval(thinkingTimerInterval);
       document.getElementById("consulta").value = "";
       document.getElementById("archivo").value = "";
       document.getElementById("respuesta-card").classList.add("hidden");
+      document.getElementById("thinking-badge").classList.add("hidden");
       document.getElementById("copiar-codigo-box").classList.add("hidden");
       document.getElementById("respuesta").textContent = "";
       document.getElementById("bloque-codigo-inner").textContent = "";
@@ -441,7 +553,10 @@
       }
 
       document.getElementById("respuesta-card").classList.remove("hidden");
-      document.getElementById("respuesta").textContent = "Consultando a Lumina Pro...";
+      document.getElementById("respuesta").textContent = "";
+      
+      // Iniciar widget cerebro y temporizador
+      iniciarThinking(modelo);
 
       let promptOptimizado = texto;
       if (rol === "codigo" || /c[oó]digo|html|css|javascript|script|p[aá]gina|web|crear|árbol|navidad/i.test(texto)) {
@@ -455,11 +570,12 @@
         const pareceHtml = /<[a-z][\s\S]*>/i.test(parsed.codigo || reply) || /html|css|javascript|p[aá]gina|web|árbol|navidad/i.test(texto);
 
         if (pareceHtml && parsed.codigo && !htmlEstaCompleto(parsed.codigo)) {
-          document.getElementById("respuesta").textContent = "La respuesta anterior venía incompleta. Regenerando el archivo HTML completo...";
           const retryPrompt = `El usuario pidió: ${texto}\n\nTu respuesta anterior estaba incompleta. Genera TODO el archivo HTML desde cero, completo y funcional, en un único bloque html. Debe empezar en <!DOCTYPE html> y terminar en </html>. Incluye <head>, <style>, <body> y <script>. No omitas ninguna parte.`;
           reply = await consultarGemini(retryPrompt, modelo, rol, archivo ? archivo.name : null);
           parsed = separarTextoYCodigo(reply);
         }
+
+        detenerThinking(true);
 
         const hayCodigo = parsed.codigo && parsed.codigo.length > 0;
         const esRolCodigo = rol === "codigo";
@@ -504,6 +620,7 @@
         descontarCredito();
 
       } catch (err) {
+        detenerThinking(false);
         document.getElementById("respuesta").textContent = "Error: " + err.message + "\nVerifica que /api/gemini esté funcionando.";
         console.error(err);
       }
