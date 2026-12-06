@@ -1,1474 +1,851 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lumina Pro - Inteligencia Artificial Avanzada</title>
+  <title>Lumina Pro — Suite de Ingeniería & Desarrollo de Software con IA</title>
   
-  <!-- Tipografías de Google -->
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef8ff',
+              100: '#d9efff',
+              200: '#bce2ff',
+              300: '#8eccff',
+              400: '#58aeff',
+              500: '#318bff',
+              600: '#1a6bfa',
+              700: '#1454e6',
+              800: '#1744ba',
+              900: '#183c92',
+              950: '#122558',
+            },
+            dark: {
+              bg: '#090d16',
+              card: '#0f172a',
+              cardHover: '#1e293b',
+              border: '#1e293b',
+              input: '#0b1120'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['Fira Code', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & Font Awesome 6 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
-  
-  <!-- Font Awesome Íconos -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <!-- Highlight.js para Sintaxis de Código (Atom One Dark Theme) -->
+  <!-- Highlight.js for Code Highlighting -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 
   <style>
-    :root {
-      --bg-principal: #070913;
-      --bg-card: rgba(15, 23, 42, 0.75);
-      --bg-editor: #1e1e2e;
-      --cyan: #00ffcc;
-      --cyan-glow: rgba(0, 255, 204, 0.3);
-      --purple: #9d4edd;
-      --purple-glow: rgba(157, 78, 221, 0.35);
-      --gold: #fbbf24;
-      --gold-glow: rgba(251, 191, 36, 0.35);
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.1);
-      --border-cyan: rgba(0, 255, 204, 0.3);
-      --radius: 14px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg-principal);
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      background-image: 
-        radial-gradient(circle at 15% 15%, rgba(157, 78, 221, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 85% 85%, rgba(0, 255, 204, 0.06) 0%, transparent 40%);
-    }
-
-    /* TOP NAVBAR */
-    .navbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(7, 9, 19, 0.85);
-    }
-
-    .brand-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-    }
-
-    .brand-icon {
-      font-size: 1.5rem;
-      color: var(--cyan);
-      filter: drop-shadow(0 0 8px var(--cyan-glow));
-    }
-
-    .brand-name {
-      font-family: 'Orbitron', sans-serif;
-      font-weight: 800;
-      font-size: 1.25rem;
-      letter-spacing: 1px;
-      background: linear-gradient(135deg, #ffffff 40%, var(--cyan) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    /* TOP PILLS BAR */
-    .top-pills-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .pill-gratis {
-      background: linear-gradient(135deg, #7928ca, #ff0080);
-      color: #fff;
-      padding: 6px 14px;
-      border-radius: 30px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      cursor: pointer;
-      box-shadow: 0 0 15px rgba(255, 0, 128, 0.25);
-      transition: all 0.2s ease;
-    }
-
-    .pill-gratis:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 20px rgba(255, 0, 128, 0.45);
-    }
-
-    .btn-trash {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-trash:hover {
-      background: rgba(239, 68, 68, 0.15);
-      color: #ef4444;
-      border-color: rgba(239, 68, 68, 0.4);
-    }
-
-    /* PÍLDORA DE ESTADO / PLAN ACTIVO (DISEÑO SAAS) */
-    .pill-creditos {
-      background: rgba(0, 255, 204, 0.08);
-      border: 1px solid var(--border-cyan);
-      color: var(--cyan);
-      padding: 6px 14px;
-      border-radius: 30px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      letter-spacing: 0.3px;
-    }
-
-    .pill-creditos:hover {
-      background: rgba(0, 255, 204, 0.16);
-      box-shadow: 0 0 14px var(--cyan-glow);
-    }
-
-    /* ESTILO PROFESIONAL PARA PLAN ACTIVO */
-    .pill-creditos.vip-activo {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(157, 78, 221, 0.15));
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: var(--gold);
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.18);
-    }
-
-    .pill-creditos.vip-activo:hover {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(157, 78, 221, 0.25));
-      box-shadow: 0 0 20px var(--gold-glow);
-      transform: translateY(-1px);
-    }
-
-    .pill-creditos.vip-activo i {
-      color: var(--gold);
-      font-size: 0.88rem;
-    }
-
-    /* PUNTO DE ESTADO VERDE EN VIVO */
-    .plan-status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-      animation: pulseDot 2s infinite ease-in-out;
-      display: none;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-    }
-
-    /* CONTENEDOR PRINCIPAL */
-    .main-container {
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 24px 16px 80px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    /* BARRA DE PENSAMIENTO (KIMI STYLE) */
-    .thinking-badge {
-      display: none;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 18px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(157, 78, 221, 0.35);
-      border-radius: 30px;
-      width: fit-content;
-      margin: 0 auto;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 4px 20px rgba(157, 78, 221, 0.15);
-    }
-
-    .model-tag {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 6px;
-      color: var(--cyan);
-      letter-spacing: 0.5px;
-    }
-
-    .thinking-content {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: #e2e8f0;
-    }
-
-    .pulsing-brain {
-      color: var(--purple);
-      animation: brainPulse 1.2s infinite alternate ease-in-out;
-    }
-
-    @keyframes brainPulse {
-      0% { transform: scale(1); filter: drop-shadow(0 0 2px var(--purple)); }
-      100% { transform: scale(1.25); filter: drop-shadow(0 0 10px var(--purple)); }
-    }
-
-    .thinking-timer {
-      font-family: 'Fira Code', monospace;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    /* ÁREA DE ENTRADA (PROMPT BOX) */
-    .prompt-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-      backdrop-filter: blur(12px);
-    }
-
-    .prompt-box:focus-within {
-      border-color: var(--border-cyan);
-      box-shadow: 0 8px 32px rgba(0, 255, 204, 0.1);
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 90px;
-      max-height: 250px;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: #fff;
-      font-size: 0.95rem;
-      font-family: 'Inter', sans-serif;
-      resize: vertical;
-      line-height: 1.5;
-    }
-
-    textarea::placeholder {
-      color: #64748b;
-    }
-
-    .prompt-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding-top: 12px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .select-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .custom-select {
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      padding: 6px 10px;
-      border-radius: 8px;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .custom-select:focus {
-      border-color: var(--cyan);
-      color: #fff;
-    }
-
-    .btn-enviar {
-      background: linear-gradient(135deg, var(--cyan), #00b4d8);
-      color: #040711;
-      border: none;
-      padding: 8px 20px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s;
-    }
-
-    .btn-enviar:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 15px var(--cyan-glow);
-    }
-
-    .btn-enviar:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-
-    /* CONTENEDOR DE RESPUESTA */
-    .response-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px;
-      display: none;
-      flex-direction: column;
-      gap: 18px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-      animation: fadeIn 0.3s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* FORMATO DE TEXTO MARKDOWN */
-    .formatted-text {
-      font-size: 0.95rem;
-      line-height: 1.65;
-      color: #e2e8f0;
-    }
-
-    .markdown-h1 {
-      font-size: 1.35rem;
-      color: #fff;
-      font-weight: 800;
-      margin: 16px 0 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 4px;
-    }
-
-    .markdown-h2 {
-      font-size: 1.15rem;
-      color: var(--cyan);
-      font-weight: 700;
-      margin: 14px 0 6px;
-    }
-
-    .markdown-h3 {
-      font-size: 1.02rem;
-      color: #c084fc;
-      font-weight: 600;
-      margin: 12px 0 4px;
-    }
-
-    .markdown-bold {
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .markdown-ul {
-      margin: 8px 0 12px 20px;
-    }
-
-    .markdown-li {
-      margin-bottom: 4px;
-    }
-
-    /* CAJA DE CÓDIGO TIPO VS CODE / MAC */
-    .editor-container {
-      display: none;
-      background: var(--bg-editor);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-
-    .editor-topbar {
-      background: #181825;
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .editor-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .mac-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .mac-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-    }
-
-    .dot-red { background: #ff5f56; }
-    .dot-yellow { background: #ffbd2e; }
-    .dot-green { background: #27c93f; }
-
-    .file-tab {
-      background: rgba(255, 255, 255, 0.05);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-family: 'Fira Code', monospace;
-      font-size: 0.78rem;
-      color: #94a3b8;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-copiar-codigo {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      padding: 5px 12px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s;
-    }
-
-    .btn-copiar-codigo:hover {
-      background: rgba(255, 255, 255, 0.15);
-      color: #fff;
-    }
-
-    .btn-copiar-codigo.copiado {
-      background: #22c55e;
-      color: #0b101d;
-      border-color: #22c55e;
-    }
-
-    pre {
-      margin: 0;
-      padding: 16px;
-      overflow-x: auto;
-      max-height: 520px;
-    }
-
-    pre code {
-      font-family: 'Fira Code', monospace;
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
-
-    /* MODAL DE CRÉDITOS & PLANES */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 7, 15, 0.85);
-      backdrop-filter: blur(8px);
-      z-index: 10000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .modal-card {
-      background: linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(11, 16, 29, 0.98));
-      border: 1px solid rgba(0, 255, 204, 0.25);
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 255, 204, 0.1);
-      border-radius: 20px;
-      max-width: 540px;
-      width: 100%;
-      max-height: 92vh;
-      overflow-y: auto;
-      padding: 24px;
-      position: relative;
-      color: #f1f5f9;
-      animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes modalFadeIn {
-      from { opacity: 0; transform: scale(0.92) translateY(10px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 14px;
-      right: 18px;
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      font-size: 1.6rem;
-      cursor: pointer;
-      transition: color 0.2s;
-    }
-    .modal-close:hover { color: #00ffcc; }
-
-    .modal-header { text-align: center; margin-bottom: 18px; }
-    .modal-icon { font-size: 2rem; margin-bottom: 6px; }
-    .modal-header h3 { margin: 0; font-size: 1.3rem; color: #fff; font-weight: 700; }
-    .modal-subtext { margin: 4px 0 0; font-size: 0.82rem; color: #94a3b8; }
-
-    /* TARJETA DE PLAN ACTIVO DENTRO DEL MODAL */
-    .plan-activo-card {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(157, 78, 221, 0.12));
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 16px;
-      box-shadow: 0 0 20px rgba(251, 191, 36, 0.1);
-      animation: fadeIn 0.4s ease;
-    }
-    .plan-badge-icon {
-      font-size: 1.8rem;
-      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.4));
-    }
-    .plan-info {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .plan-info strong {
-      font-size: 0.95rem;
-      color: #fff;
-      font-weight: 800;
-    }
-    .plan-info span {
-      font-size: 0.75rem;
-      color: #cbd5e1;
-    }
-    .plan-estado {
-      background: rgba(251, 191, 36, 0.15);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      color: var(--gold);
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 20px;
-      white-space: nowrap;
-    }
-
-    .balance-card {
-      background: rgba(0, 255, 204, 0.06);
-      border: 1px dashed rgba(0, 255, 204, 0.35);
-      border-radius: 12px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .balance-card span { font-size: 0.88rem; color: #cbd5e1; }
-    .balance-val { font-size: 1.25rem; font-weight: 800; color: #00ffcc; display: flex; align-items: center; gap: 6px; }
-
-    /* TARJETAS DE PLANES (PRICING GRID) */
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .pricing-card {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      transition: all 0.25s ease;
-    }
-
-    .pricing-card:hover {
-      border-color: var(--cyan);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    }
-
-    .pricing-card.featured {
-      background: linear-gradient(145deg, rgba(30, 27, 75, 0.5), rgba(15, 23, 42, 0.8));
-      border-color: rgba(251, 191, 36, 0.4);
-      box-shadow: 0 0 20px rgba(251, 191, 36, 0.1);
-    }
-
-    .pricing-badge-popular {
-      position: absolute;
-      top: -10px;
-      right: 12px;
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      color: #1a1000;
-      font-size: 0.65rem;
-      font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 20px;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-
-    .pricing-head h4 {
-      font-size: 0.95rem;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .pricing-price {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: #fff;
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-      margin-bottom: 10px;
-    }
-
-    .pricing-price span {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-
-    .pricing-features {
-      list-style: none;
-      font-size: 0.76rem;
-      color: #cbd5e1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .pricing-features li {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pricing-features li i {
-      color: var(--cyan);
-      font-size: 0.72rem;
-    }
-
-    .btn-buy-plan {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-      color: #fff;
-      text-decoration: none;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.2s;
-    }
-
-    .btn-buy-plan:hover {
-      background: #25d366;
-      border-color: #25d366;
-      color: #000;
-    }
-
-    .pricing-card.featured .btn-buy-plan {
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      border-color: #fbbf24;
-      color: #1a1000;
-    }
-
-    .pricing-card.featured .btn-buy-plan:hover {
-      background: #25d366;
-      border-color: #25d366;
-      color: #000;
-    }
-
-    /* TARJETA ID DE DISPOSITIVO */
-    .device-id-box {
-      background: rgba(99, 102, 241, 0.08);
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .device-id-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .device-id-info span {
-      font-size: 0.75rem;
-      color: #94a3b8;
-    }
-    .device-id-val {
-      font-family: 'Fira Code', monospace;
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: #818cf8;
-      letter-spacing: 2px;
-    }
-    .btn-copiar-device {
-      background: rgba(99, 102, 241, 0.15);
-      border: 1px solid rgba(99, 102, 241, 0.4);
-      color: #c7d2fe;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-    .btn-copiar-device:hover {
-      background: #6366f1;
-      color: #fff;
-    }
-
-    /* SECCIÓN ACTIVAR CLAVE */
-    .key-section {
-      background: rgba(251, 191, 36, 0.05);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 18px;
-    }
-    .key-section > label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--gold);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      margin-bottom: 8px;
-    }
-    .key-input-group {
-      display: flex;
-      gap: 8px;
-    }
-    .key-input-group input {
-      flex: 1;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.88rem;
-      font-family: 'Fira Code', monospace;
-      letter-spacing: 1.5px;
-      color: #fff;
-      outline: none;
-      text-transform: uppercase;
-      transition: border-color 0.2s;
-    }
-    .key-input-group input:focus {
-      border-color: var(--gold);
-    }
-    .key-input-group input.input-error {
-      border-color: #ef4444;
-      animation: shakeInput 0.35s ease;
-    }
-    @keyframes shakeInput {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
-    }
-    .key-input-group button {
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      color: #1a1000;
-      border: none;
-      border-radius: 8px;
-      padding: 0 16px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-    .key-input-group button:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
-    }
-    .key-hint {
-      font-size: 0.72rem;
-      color: #64748b;
-      margin-top: 7px;
-      line-height: 1.4;
-    }
-
-    /* REGLAS Y PROGRESO REFERIDOS */
-    .referral-rules {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .rule-item { display: flex; align-items: flex-start; gap: 10px; font-size: 0.82rem; line-height: 1.4; color: #cbd5e1; }
-    .rule-item i { margin-top: 2px; font-size: 0.95rem; }
-    .text-purple { color: #c084fc; }
-    .text-cyan { color: #00ffcc; }
-
-    .progress-section { margin-bottom: 18px; }
-    .progress-labels { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 8px; color: #94a3b8; }
-    .progress-labels strong { color: #00ffcc; }
-
-    .progress-bar-track {
-      width: 100%;
-      height: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      overflow: hidden;
-      position: relative;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #9d4edd, #00ffcc);
-      border-radius: 10px;
-      transition: width 0.4s ease;
-    }
-
-    .milestones-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      margin-top: 8px;
-      text-align: center;
-    }
-    .milestone-step {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.72rem;
-      color: #64748b;
-    }
-    .milestone-step .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
+    /* Scrollbar personalizada */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
       background: #334155;
-      transition: all 0.3s;
     }
-    .milestone-step.active { color: #00ffcc; font-weight: 600; }
-    .milestone-step.active .dot { background: #00ffcc; box-shadow: 0 0 8px #00ffcc; }
 
-    .share-box { margin-bottom: 18px; }
-    .share-box label { font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 6px; }
-    .share-input-group {
-      display: flex;
-      gap: 8px;
+    /* Brillos y Neumorfismo SaaS */
+    .glow-cyan-sm {
+      box-shadow: 0 0 15px -3px rgba(56, 189, 248, 0.25);
     }
-    .share-input-group input {
-      flex: 1;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.82rem;
-      color: #e2e8f0;
-      outline: none;
+    .glow-purple-sm {
+      box-shadow: 0 0 15px -3px rgba(168, 85, 247, 0.25);
     }
-    .share-input-group button {
-      background: #00ffcc;
-      color: #0b101d;
-      border: none;
-      border-radius: 8px;
-      padding: 0 14px;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: all 0.2s;
+    .glow-amber-sm {
+      box-shadow: 0 0 15px -3px rgba(245, 158, 11, 0.25);
+    }
+
+    /* Estilos de los Selectores Personalizados SaaS */
+    .custom-select-trigger {
       display: flex;
       align-items: center;
-      gap: 6px;
-      white-space: nowrap;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.4rem 0.75rem;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 0.75rem;
+      backdrop-filter: blur(12px);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      user-select: none;
     }
-    .share-input-group button:hover { background: #00e6b8; transform: translateY(-1px); }
-
-    /* TOAST FLOTANTE */
-    .toast-msg {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid var(--cyan);
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 30px;
-      font-size: 0.85rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 15px var(--cyan-glow);
+    .custom-select-trigger:hover {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(56, 189, 248, 0.4);
+      transform: translateY(-1px);
+    }
+    .custom-select-trigger.active {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15);
+    }
+    .custom-select-menu {
+      position: absolute;
+      top: calc(100% + 0.45rem);
+      right: 0;
+      width: 310px;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      border-radius: 1rem;
+      padding: 0.4rem;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      z-index: 60;
       opacity: 0;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 99999;
-      pointer-events: none;
+      visibility: hidden;
+      transform: translateY(-8px) scale(0.98);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .custom-select-menu.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+    .custom-select-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .custom-select-option:hover {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(51, 65, 85, 0.6);
+    }
+    .custom-select-option.selected {
+      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.35);
     }
 
-    .toast-msg.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
+    /* Modal Animation */
+    .modal-backdrop {
+      background: rgba(4, 7, 15, 0.82);
+      backdrop-filter: blur(12px);
+    }
+    .modal-card {
+      animation: modalSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes modalSlide {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
     }
   </style>
 </head>
-<body>
+<body class="bg-[#090d16] text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
 
-  <!-- NAVBAR SUPERIOR -->
-  <header class="navbar">
-    <a href="#" class="brand-logo">
-      <i class="fa-solid fa-bolt brand-icon"></i>
-      <span class="brand-name">LUMINA PRO</span>
-    </a>
-
-    <!-- TOP PILLS BAR -->
-    <div class="top-pills-bar">
-      <!-- Botón de Regalo (se oculta automáticamente si tiene plan activo o completó sus 3 referidos) -->
-      <button class="pill-gratis" id="pill-gratis" onclick="abrirModalReferidos()" title="Ver créditos y programa de referidos">
-        <i class="fa-solid fa-gift"></i> +5 Gratis
-      </button>
+  <!-- ================= TOP HEADER BAR ================= -->
+  <header class="border-b border-slate-800/80 bg-[#0c1322]/90 backdrop-blur-md sticky top-0 z-40 px-4 py-2.5">
+    <div class="max-w-[1750px] mx-auto flex items-center justify-between gap-3">
       
-      <button class="btn-trash" onclick="limpiarChat()" title="Limpiar conversación">
-        <i class="fa-regular fa-trash-can"></i>
-      </button>
+      <!-- Left: Brand Logo & Device ID Pill -->
+      <div class="flex items-center gap-3">
+        <a href="#" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 via-cyan-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-cube text-white text-base"></i>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-base tracking-tight text-white font-['Orbitron']">LUMINA</span>
+              <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">PRO</span>
+            </div>
+            <span class="text-[10px] text-slate-400 tracking-wider font-mono">IA Suite v3.5</span>
+          </div>
+        </a>
 
-      <!-- Insignia Profesional: Muestra Créditos o Nombre del Plan Activo -->
-      <div class="pill-creditos" id="pill-creditos" onclick="abrirModalReferidos()" title="Ver planes y estado de suscripción">
-        <span class="plan-status-dot" id="plan-status-dot"></span>
-        <i id="top-pill-icon" class="fa-solid fa-bolt"></i>
-        <span id="top-creditos-num">5 Créditos</span>
+        <!-- Device ID Micro-Pill -->
+        <button onclick="copiarIDDispositivo()" title="Clic para copiar ID de Dispositivo" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/60 border border-slate-700/60 text-slate-300 hover:text-white hover:border-slate-600 text-xs font-mono transition-all">
+          <i class="fa-solid fa-fingerprint text-cyan-400 text-[11px]"></i>
+          <span>ID: <strong id="lbl-device-id" class="text-cyan-300">----</strong></span>
+          <i class="fa-regular fa-copy text-[10px] text-slate-400"></i>
+        </button>
+      </div>
+
+      <!-- Right: Model Selector, Role Selector, Referral, Pricing & Status -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-end">
+
+        <!-- 1. Custom Model Selector Popover -->
+        <div class="relative" id="container-model-popover">
+          <button type="button" id="btn-model-trigger" onclick="toggleSelectorMenu('menu-model')" class="custom-select-trigger">
+            <div class="flex items-center gap-2">
+              <div id="trigger-model-icon-wrap" class="w-6 h-6 rounded-md bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-bolt-lightning" id="trigger-model-icon"></i>
+              </div>
+              <div class="flex flex-col text-left">
+                <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider leading-none">Modelo IA</span>
+                <span class="text-xs font-semibold text-slate-200 leading-tight mt-0.5" id="trigger-model-label">Gemini 2.5 Flash</span>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform" id="chevron-model"></i>
+          </button>
+
+          <!-- Model Menu Dropdown -->
+          <div id="menu-model" class="custom-select-menu">
+            <div class="px-2.5 py-1.5 mb-1 border-b border-slate-800/80 flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Motor de Razonamiento</span>
+              <span class="text-[9px] font-mono text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded">Google Gemini</span>
+            </div>
+            
+            <!-- Option: Gemini 2.5 Flash -->
+            <div class="custom-select-option selected" data-value="gemini-2.5-flash" onclick="seleccionarModelo('gemini-2.5-flash', 'Gemini 2.5 Flash', 'fa-bolt-lightning', 'text-cyan-400', 'bg-cyan-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-bolt-lightning text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">Gemini 2.5 Flash</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-300">Ultrarrápido</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Generación instantánea de código y refactorización ágil.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon"></i>
+            </div>
+
+            <!-- Option: Gemini 2.0 Pro -->
+            <div class="custom-select-option" data-value="gemini-3.5-flash" onclick="seleccionarModelo('gemini-3.5-flash', 'Gemini 2.0 Pro', 'fa-wand-magic-sparkles', 'text-purple-400', 'bg-purple-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">Gemini 2.0 Pro</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-purple-500/20 text-purple-300">Recomendado</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Lógica avanzada, resolución de algoritmos y debugging.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
+            </div>
+
+            <!-- Option: Gemini 1.5 Pro Ultra -->
+            <div class="custom-select-option" data-value="gemini-3.5-flash-lite" onclick="seleccionarModelo('gemini-3.5-flash-lite', 'Gemini 1.5 Pro Ultra', 'fa-brain', 'text-rose-400', 'bg-rose-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-brain text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">Gemini 1.5 Pro Ultra</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300">Alta Precisión</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Arquitecturas extensas y análisis profundo de software.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Custom Role Selector Popover -->
+        <div class="relative" id="container-role-popover">
+          <button type="button" id="btn-role-trigger" onclick="toggleSelectorMenu('menu-role')" class="custom-select-trigger">
+            <div class="flex items-center gap-2">
+              <div id="trigger-role-icon-wrap" class="w-6 h-6 rounded-md bg-purple-500/10 text-purple-400 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-layer-group" id="trigger-role-icon"></i>
+              </div>
+              <div class="flex flex-col text-left">
+                <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider leading-none">Especialidad</span>
+                <span class="text-xs font-semibold text-slate-200 leading-tight mt-0.5" id="trigger-role-label">Arquitecto Full Stack</span>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform" id="chevron-role"></i>
+          </button>
+
+          <!-- Role Menu Dropdown -->
+          <div id="menu-role" class="custom-select-menu" style="width: 330px;">
+            <div class="px-2.5 py-1.5 mb-1 border-b border-slate-800/80 flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rol & Comportamiento</span>
+              <span class="text-[9px] font-mono text-purple-400 bg-purple-500/10 px-1.5 py-0.5 rounded">Prompt Inyectado</span>
+            </div>
+
+            <!-- Role: Fullstack -->
+            <div class="custom-select-option selected" data-value="fullstack" onclick="seleccionarRol('fullstack', 'Arquitecto Full Stack', 'fa-layer-group', 'text-purple-400', 'bg-purple-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-layer-group text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">Arquitecto Full Stack</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-purple-500/20 text-purple-300">General</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Frontend, backend, bases de datos y arquitectura global.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon"></i>
+            </div>
+
+            <!-- Role: Frontend UI/UX -->
+            <div class="custom-select-option" data-value="frontend" onclick="seleccionarRol('frontend', 'Especialista Frontend & UI', 'fa-palette', 'text-pink-400', 'bg-pink-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-palette text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">Especialista Frontend & UI</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-pink-500/20 text-pink-300">Diseño</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Interfaces con Tailwind, CSS, animaciones y React moderno.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
+            </div>
+
+            <!-- Role: Backend & APIs -->
+            <div class="custom-select-option" data-value="backend" onclick="seleccionarRol('backend', 'Ingeniero Backend & APIs', 'fa-server', 'text-emerald-400', 'bg-emerald-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-server text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">Ingeniero Backend & APIs</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300">Sistemas</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Servidores, APIs RESTful, bases de datos y microservicios.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
+            </div>
+
+            <!-- Role: Cybersecurity Auditor -->
+            <div class="custom-select-option" data-value="security" onclick="seleccionarRol('security', 'Auditor de Ciberseguridad', 'fa-shield-halved', 'text-amber-400', 'bg-amber-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-shield-halved text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">Auditor Ciberseguridad</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300">OWASP</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Auditoría, prevención de inyecciones y blindaje criptográfico.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
+            </div>
+
+            <!-- Role: DevOps & Cloud -->
+            <div class="custom-select-option" data-value="devops" onclick="seleccionarRol('devops', 'Especialista DevOps & Cloud', 'fa-cloud-bolt', 'text-blue-400', 'bg-blue-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-cloud-bolt text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">DevOps & Cloud</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-blue-500/20 text-blue-300">CI/CD</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Docker, Vercel, pipelines de despliegue e infraestructura.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Dynamic Referral Gift Pill (+2 Créditos) -->
+        <button id="pill-gratis" onclick="abrirModalReferidos()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 text-amber-300 hover:text-white hover:border-amber-400 hover:scale-105 transition-all text-xs font-bold glow-amber-sm">
+          <i class="fa-solid fa-gift text-amber-400 animate-bounce"></i>
+          <span>+2 Gratis</span>
+        </button>
+
+        <!-- 4. Pricing Plans Button (SaaS Modal) -->
+        <button onclick="abrirModalPlanes()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-brand-600/30 to-purple-600/30 border border-brand-500/40 text-brand-300 hover:text-white hover:border-brand-400 hover:scale-105 transition-all text-xs font-bold glow-cyan-sm">
+          <i class="fa-solid fa-crown text-brand-400"></i>
+          <span>Planes</span>
+        </button>
+
+        <!-- 5. Status / Credits Pill -->
+        <div id="pill-status" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs font-mono font-bold text-slate-200">
+          <i class="fa-solid fa-bolt text-yellow-400" id="icon-status"></i>
+          <span id="txt-status-label">5 Créditos</span>
+        </div>
+
       </div>
     </div>
   </header>
 
-  <!-- CONTENEDOR PRINCIPAL -->
-  <main class="main-container">
-
-    <!-- WIDGET DE PENSAMIENTO (KIMI STYLE) -->
-    <div id="thinking-badge" class="thinking-badge">
-      <span id="thinking-model-name" class="model-tag">gemini-3.5-flash</span>
-      <div class="thinking-content">
-        <i class="fa-solid fa-brain pulsing-brain"></i>
-        <span>Pensando respuesta...</span>
-      </div>
-      <span id="thinking-timer" class="thinking-timer">0.0s</span>
-    </div>
-
-    <!-- TARJETA DE RESPUESTA -->
-    <div id="response-card" class="response-card">
-      <div id="texto-respuesta" class="formatted-text"></div>
+  <!-- ================= MAIN WORKSPACE AREA ================= -->
+  <main class="flex-1 max-w-[1750px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+    
+    <!-- LEFT COLUMN: Chat & Conversation (5 Cols) -->
+    <section class="lg:col-span-5 flex flex-col bg-[#0c1322] border border-slate-800 rounded-2xl overflow-hidden shadow-2xl h-[calc(100vh-5.5rem)] min-h-[550px]">
       
-      <!-- EDITOR DE CÓDIGO VS CODE -->
-      <div id="codigo-editor-container" class="editor-container">
-        <div class="editor-topbar">
-          <div class="editor-left">
-            <div class="mac-dots">
-              <span class="mac-dot dot-red"></span>
-              <span class="mac-dot dot-yellow"></span>
-              <span class="mac-dot dot-green"></span>
-            </div>
-            <div class="file-tab">
-              <i class="fa-regular fa-file-code"></i>
-              <span id="editor-filename">index.html</span>
-            </div>
-          </div>
-          <button id="btn-copiar-codigo" class="btn-copiar-codigo" onclick="copiarCodigo()">
-            <i class="fa-regular fa-copy"></i> Copiar
-          </button>
+      <!-- Chat Header -->
+      <div class="px-4 py-3 border-b border-slate-800 bg-slate-900/60 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Terminal Lumina</span>
         </div>
-        <pre id="pre-codigo-container"><code id="codigo-salida"></code></pre>
-      </div>
-    </div>
-
-    <!-- CAJA DE ENTRADA -->
-    <div class="prompt-box">
-      <textarea id="prompt-input" placeholder="Escribe tu mensaje o pide crear una aplicación completa... (Ctrl + Enter para enviar)"></textarea>
-      
-      <div class="prompt-controls">
-        <div class="select-group">
-          <select id="select-modelo" class="custom-select">
-            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Rápido)</option>
-            <option value="gemini-3.5-flash" selected>Gemini 3.5 Flash (Equilibrado)</option>
-            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-            <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
-          </select>
-
-          <select id="select-rol" class="custom-select">
-            <option value="developer">Programador Fullstack</option>
-            <option value="general">Asistente General</option>
-            <option value="writer">Redactor Creativo</option>
-            <option value="math">Profesor de Matemáticas</option>
-          </select>
-        </div>
-
-        <button id="btn-enviar" class="btn-enviar" onclick="enviarConsulta()">
-          <span>Enviar</span> <i class="fa-solid fa-paper-plane"></i>
+        <button onclick="limpiarConversacion()" title="Limpiar Chat" class="text-xs text-slate-400 hover:text-rose-400 transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-800">
+          <i class="fa-solid fa-trash-can text-[11px]"></i>
+          <span class="hidden sm:inline text-[11px]">Limpiar</span>
         </button>
       </div>
-    </div>
+
+      <!-- Messages Log Container -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+        
+        <!-- Welcome Message -->
+        <div class="flex items-start gap-3 bg-slate-900/70 border border-slate-800/80 p-3.5 rounded-2xl">
+          <div class="w-8 h-8 rounded-xl bg-brand-600/20 border border-brand-500/40 text-brand-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-robot text-sm"></i>
+          </div>
+          <div class="flex-1 text-xs space-y-1.5 leading-relaxed text-slate-300">
+            <p class="font-semibold text-white">¡Bienvenido a Lumina Pro AI!</p>
+            <p>Selecciona tu especialidad arriba y describe tu requerimiento o aplicación. Generaré el código completo, limpio y listo para producción sin duplicaciones.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Chat Input Area -->
+      <div class="p-3 border-t border-slate-800 bg-[#090d16]/90">
+        <form id="chat-form" onsubmit="event.preventDefault(); enviarMensajeIA();" class="relative">
+          <textarea id="prompt-input" rows="2" placeholder="Describe tu aplicación, arquitectura o función..." class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 text-slate-100 placeholder-slate-500 text-xs rounded-xl p-3 pr-20 resize-none transition-all outline-none font-sans"></textarea>
+          
+          <div class="absolute right-2.5 bottom-2.5 flex items-center gap-1.5">
+            <button type="submit" id="btn-enviar" class="px-3 py-2 rounded-lg bg-gradient-to-r from-brand-600 to-cyan-600 hover:from-brand-500 hover:to-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-brand-600/30">
+              <span>Enviar</span>
+              <i class="fa-solid fa-paper-plane text-[10px]"></i>
+            </button>
+          </div>
+        </form>
+        <div class="flex items-center justify-between mt-2 px-1 text-[10px] text-slate-500">
+          <span>Presiona Enter para enviar</span>
+          <span id="char-counter">0 carácteres</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: Code Workspace & Live Sandbox (7 Cols) -->
+    <section class="lg:col-span-7 flex flex-col bg-[#0c1322] border border-slate-800 rounded-2xl overflow-hidden shadow-2xl h-[calc(100vh-5.5rem)] min-h-[550px]">
+      
+      <!-- Workspace Toolbar -->
+      <div class="px-4 py-2.5 border-b border-slate-800 bg-slate-900/60 flex items-center justify-between flex-wrap gap-2">
+        
+        <!-- Tabs (Code / Live Preview) -->
+        <div class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+          <button id="tab-btn-code" onclick="cambiarTabWorkspace('code')" class="px-3 py-1 rounded-lg text-xs font-bold transition-all bg-slate-800 text-cyan-400 shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-code text-[11px]"></i>
+            <span>Código</span>
+          </button>
+          <button id="tab-btn-preview" onclick="cambiarTabWorkspace('preview')" class="px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-play text-[11px]"></i>
+            <span>Vista Previa</span>
+          </button>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="flex items-center gap-2">
+          <button onclick="copiarCodigoCompleto()" id="btn-copy-code" class="px-2.5 py-1.2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 flex items-center gap-1.5 transition-all">
+            <i class="fa-regular fa-copy text-[11px]"></i>
+            <span id="btn-copy-text">Copiar</span>
+          </button>
+          <button onclick="descargarArchivoCodigo()" class="px-2.5 py-1.2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 flex items-center gap-1.5 transition-all">
+            <i class="fa-solid fa-download text-[11px]"></i>
+            <span>Descargar</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Tab Content Area -->
+      <div class="flex-1 relative overflow-hidden bg-[#0a0f1d]">
+        
+        <!-- Tab 1: Code View (Syntax Highlighted) -->
+        <div id="view-code" class="absolute inset-0 overflow-auto p-4">
+          <pre class="m-0 font-mono text-xs leading-relaxed"><code id="code-output" class="language-html">/* El código generado por Lumina Pro se desplegará aquí con resaltado de sintaxis */</code></pre>
+        </div>
+
+        <!-- Tab 2: Live Sandbox Preview (Iframe) -->
+        <div id="view-preview" class="absolute inset-0 hidden bg-white">
+          <iframe id="preview-frame" class="w-full h-full border-0" sandbox="allow-scripts allow-modals allow-same-origin"></iframe>
+        </div>
+
+      </div>
+
+    </section>
 
   </main>
 
-  <!-- MODAL DE CRÉDITOS, ACTIVACIÓN & PLANES -->
-  <div id="modal-referidos" class="modal-overlay" style="display: none;" onclick="cerrarModalPorFondo(event)">
-    <div class="modal-card">
-      <button class="modal-close" onclick="cerrarModalReferidos()">&times;</button>
+  <!-- ================= MODALS SECTION ================= -->
+
+  <!-- 1. MODAL: SAAS PRICING PLANS (7 DÍAS & 30 DÍAS) -->
+  <div id="modal-planes" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="modal-card w-full max-w-2xl bg-[#0d1424] border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
       
-      <div class="modal-header">
-        <div class="modal-icon" id="modal-header-icon">👑</div>
-        <h3 id="modal-header-title">Planes & Suscripciones</h3>
-        <p class="modal-subtext" id="modal-header-sub">Elige un plan de acceso ilimitado o activa tu clave recibida.</p>
-      </div>
+      <!-- Close Button -->
+      <button onclick="cerrarModalPlanes()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
 
-      <!-- Balance Actual (visible cuando NO hay plan activo) -->
-      <div class="balance-card" id="balance-card">
-        <span>Tus créditos gratuitos restantes:</span>
-        <div class="balance-val"><i class="fa-solid fa-bolt"></i> <span id="modal-creditos-val">5</span></div>
-      </div>
-
-      <!-- TARJETA DE PLAN ACTIVO DENTRO DEL MODAL -->
-      <div id="plan-activo-card" class="plan-activo-card" style="display: none;">
-        <div class="plan-badge-icon" id="plan-icono">👑</div>
-        <div class="plan-info">
-          <strong id="plan-nombre">Pase Mensual VIP (30 Días)</strong>
-          <span id="plan-detalle">Consultas ilimitadas activas</span>
+      <!-- Header -->
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-2">
+          <i class="fa-solid fa-gem text-xs"></i>
+          <span>Planes de Acceso Ilimitado</span>
         </div>
-        <div class="plan-estado" id="plan-estado">ACTIVO</div>
+        <h3 class="text-2xl font-black text-white font-['Orbitron']">Elige tu Nivel de Potencia</h3>
+        <p class="text-xs text-slate-400 max-w-md mx-auto mt-1">Generaciones ilimitadas con modelos avanzados de Gemini sin límites de créditos.</p>
       </div>
 
-      <!-- TARJETAS DE PLANES (2 PLANES OFICIALES) -->
-      <div class="pricing-grid" id="pricing-grid">
-        <!-- PLAN 1: 7 DÍAS -->
-        <div class="pricing-card">
-          <div class="pricing-head">
-            <h4><i class="fa-solid fa-shield-halved text-purple"></i> Pase Semanal</h4>
-            <div class="pricing-price">$1.00 <span>USD / 7 días</span></div>
+      <!-- Pricing Cards Grid (2 Tiers) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        
+        <!-- Card 1: Pase Semanal 7 Días ($1.00 USD) -->
+        <div class="bg-gradient-to-b from-slate-900/90 to-slate-950/90 border border-slate-700/80 hover:border-cyan-500/60 rounded-2xl p-5 flex flex-col justify-between transition-all hover:scale-[1.02] shadow-xl relative group">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center">
+                <i class="fa-solid fa-shield-halved text-lg"></i>
+              </div>
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">7 DÍAS</span>
+            </div>
+            <h4 class="font-bold text-white text-base">Pase Semanal</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5">Ideal para proyectos y sprints rápidos.</p>
+            
+            <div class="my-4 flex items-baseline gap-1">
+              <span class="text-3xl font-black text-white font-['Orbitron']">$1.00</span>
+              <span class="text-xs text-slate-400 font-medium">/ 7 días</span>
+            </div>
+
+            <ul class="text-xs text-slate-300 space-y-2 mb-4">
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Consultas ilimitadas</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Acceso a todos los modelos</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Soporte de código completo</li>
+            </ul>
           </div>
-          <ul class="pricing-features">
-            <li><i class="fa-solid fa-check"></i> Consultas ilimitadas</li>
-            <li><i class="fa-solid fa-check"></i> Acceso a todos los modelos</li>
-            <li><i class="fa-solid fa-check"></i> Generación de código web</li>
-          </ul>
-          <a id="btn-buy-7d" href="#" target="_blank" class="btn-buy-plan">
-            <i class="fa-brands fa-whatsapp"></i> Elegir Pase 7D
+
+          <a id="btn-wa-7dias" href="#" target="_blank" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs text-center flex items-center justify-center gap-2 shadow-lg shadow-cyan-600/30 transition-all">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>Adquirir por $1.00</span>
           </a>
         </div>
 
-        <!-- PLAN 2: 30 DÍAS -->
-        <div class="pricing-card featured">
-          <span class="pricing-badge-popular">Más Popular</span>
-          <div class="pricing-head">
-            <h4><i class="fa-solid fa-crown" style="color: var(--gold);"></i> Mensual VIP</h4>
-            <div class="pricing-price">$2.50 <span>USD / 30 días</span></div>
+        <!-- Card 2: Pase Mensual VIP 30 Días ($2.50 USD) -->
+        <div class="bg-gradient-to-b from-slate-900/90 to-purple-950/40 border-2 border-brand-500/60 hover:border-brand-400 rounded-2xl p-5 flex flex-col justify-between transition-all hover:scale-[1.02] shadow-2xl relative group">
+          <div class="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-black uppercase tracking-wider shadow-md">
+            MÁS POPULAR
           </div>
-          <ul class="pricing-features">
-            <li><i class="fa-solid fa-check"></i> <strong>Consultas 100% ilimitadas</strong></li>
-            <li><i class="fa-solid fa-check"></i> Máxima velocidad y prioridad</li>
-            <li><i class="fa-solid fa-check"></i> Soporte VIP por WhatsApp</li>
-          </ul>
-          <a id="btn-buy-30d" href="#" target="_blank" class="btn-buy-plan">
-            <i class="fa-brands fa-whatsapp"></i> Elegir Pase 30D
+
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/30 text-brand-400 flex items-center justify-center">
+                <i class="fa-solid fa-crown text-lg text-amber-400"></i>
+              </div>
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/40">30 DÍAS VIP</span>
+            </div>
+            <h4 class="font-bold text-white text-base">Pase Mensual VIP</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5">Potencia continua para desarrolladores activos.</p>
+            
+            <div class="my-4 flex items-baseline gap-1">
+              <span class="text-3xl font-black text-white font-['Orbitron']">$2.50</span>
+              <span class="text-xs text-slate-400 font-medium">/ 30 días</span>
+            </div>
+
+            <ul class="text-xs text-slate-300 space-y-2 mb-4">
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-400 text-xs"></i> 30 Días de acceso total</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-400 text-xs"></i> Máxima velocidad de respuesta</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-400 text-xs"></i> Soporte prioritario WhatsApp</li>
+            </ul>
+          </div>
+
+          <a id="btn-wa-30dias" href="#" target="_blank" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-bold text-xs text-center flex items-center justify-center gap-2 shadow-lg shadow-brand-600/30 transition-all">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>Adquirir por $2.50</span>
           </a>
         </div>
+
       </div>
 
-      <!-- ID DE DISPOSITIVO (SINCRONIZADO CON ADMIN_IA) -->
-      <div class="device-id-box">
-        <div class="device-id-info">
-          <span>Tu ID de Dispositivo (Proporciónalo al comprar):</span>
-          <div class="device-id-val" id="user-device-id">----</div>
-        </div>
-        <button class="btn-copiar-device" id="btn-copiar-id" onclick="copiarDeviceId()">
-          <i class="fa-regular fa-copy"></i> Copiar ID
+      <!-- Activation Code Form Input -->
+      <div class="border-t border-slate-800 pt-4 flex flex-col sm:flex-row items-center gap-2.5">
+        <input type="text" id="input-license-key" placeholder="¿Ya tienes tu clave? (Ej: LP7-XXXX / LP30-XXXX)" class="flex-1 w-full bg-slate-900 border border-slate-700 focus:border-cyan-500 text-slate-100 placeholder-slate-500 text-xs font-mono uppercase rounded-xl px-4 py-2.5 outline-none transition-all text-center sm:text-left">
+        <button onclick="validarLicenciaCriptografica()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 font-bold text-xs transition-all flex items-center justify-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-key text-[11px]"></i>
+          <span>Activar Plan</span>
         </button>
-      </div>
-
-      <!-- SECCIÓN ACTIVAR CLAVE -->
-      <div class="key-section">
-        <label><i class="fa-solid fa-key"></i> Activar Clave de Licencia</label>
-        <div class="key-input-group">
-          <input type="text" id="input-clave" placeholder="Ej: LP30-4829" autocomplete="off" spellcheck="false">
-          <button id="btn-activar-clave" onclick="activarClave()">
-            <i class="fa-solid fa-unlock"></i> Activar
-          </button>
-        </div>
-        <p class="key-hint">Ingresa la clave que recibiste por WhatsApp tras tu pago.</p>
-      </div>
-
-      <!-- BLOQUE DE REFERIDOS (se oculta automáticamente si hay plan ilimitado activo) -->
-      <div id="bloque-referidos">
-        <div class="referral-rules">
-          <div class="rule-item">
-            <i class="fa-solid fa-gift text-purple"></i>
-            <span><strong>5 Créditos iniciales:</strong> Recibes 5 consultas completas de bienvenida.</span>
-          </div>
-          <div class="rule-item">
-            <i class="fa-solid fa-user-plus text-cyan"></i>
-            <span><strong>+2 Créditos por referido:</strong> Invita amigos. Ganas +2 créditos por cada uno (máx. 3 amigos = +6 extra).</span>
-          </div>
-        </div>
-
-        <!-- Barra de Progreso de Referidos -->
-        <div class="progress-section">
-          <div class="progress-labels">
-            <span>Progreso de referidos</span>
-            <strong id="ref-progress-text">0 / 3 completados</strong>
-          </div>
-          
-          <div class="progress-bar-track">
-            <div id="ref-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
-          </div>
-
-          <!-- Hitos -->
-          <div class="milestones-grid">
-            <div class="milestone-step" id="step-1">
-              <div class="dot"></div>
-              <span>1 amigo (+2⚡)</span>
-            </div>
-            <div class="milestone-step" id="step-2">
-              <div class="dot"></div>
-              <span>2 amigos (+4⚡)</span>
-            </div>
-            <div class="milestone-step" id="step-3">
-              <div class="dot"></div>
-              <span>3 amigos (+6⚡)</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Enlace de Referido -->
-        <div class="share-box">
-          <label>Tu enlace de invitación único:</label>
-          <div class="share-input-group">
-            <input type="text" id="modal-ref-link" readonly value="Cargando enlace...">
-            <button id="btn-copiar-ref" onclick="copiarEnlaceModal()">
-              <i class="fa-regular fa-copy"></i> Copiar
-            </button>
-          </div>
-        </div>
       </div>
 
     </div>
   </div>
 
-  <!-- TOAST FLOTANTE -->
-  <div id="toast-msg" class="toast-msg">Notificación</div>
+  <!-- 2. MODAL: PROGRAMA DE REFERIDOS (+2 CRÉDITOS) -->
+  <div id="modal-referidos" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="modal-card w-full max-w-md bg-[#0d1424] border border-slate-800 rounded-3xl p-6 shadow-2xl relative">
+      
+      <button onclick="cerrarModalReferidos()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
 
-  <!-- SCRIPTS -->
+      <div class="text-center mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto mb-3">
+          <i class="fa-solid fa-gift text-xl"></i>
+        </div>
+        <h3 class="text-xl font-black text-white font-['Orbitron']">Gana Créditos Gratis</h3>
+        <p class="text-xs text-slate-400 mt-1">Comparte tu enlace de invitación. Cada persona que lo use te otorgará <strong>+2 créditos</strong> (hasta un máximo de 3 invitados = +6 créditos).</p>
+      </div>
+
+      <!-- Referral Progress 0/3 -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 mb-4">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="text-slate-400 font-medium">Progreso de Invitaciones:</span>
+          <span class="text-amber-400 font-mono font-bold" id="lbl-referidos-count">0 / 3</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="bar-referidos-progress" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 w-0 transition-all duration-500"></div>
+        </div>
+      </div>
+
+      <!-- Link Box -->
+      <div class="flex items-center gap-2 mb-4">
+        <input type="text" id="input-referral-link" readonly class="flex-1 bg-slate-900 border border-slate-800 text-slate-300 text-xs font-mono rounded-xl px-3 py-2.5 outline-none select-all">
+        <button onclick="copiarEnlaceReferido()" id="btn-copy-ref" class="px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition-all shrink-0">
+          <i class="fa-regular fa-copy"></i>
+        </button>
+      </div>
+
+      <p class="text-[10px] text-center text-slate-500">Tus créditos se añadirán instantáneamente cuando un colega abra tu enlace.</p>
+
+    </div>
+  </div>
+
+  <!-- ================= FLOATING TOAST NOTIFICATION ================= -->
+  <div id="toast-msg" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#0f172a]/95 border border-slate-700 shadow-2xl text-xs font-semibold text-slate-200">
+    <i class="fa-solid fa-circle-check text-cyan-400 text-sm" id="toast-icon"></i>
+    <span id="toast-text">Notificación</span>
+  </div>
+
+  <!-- ================= JAVASCRIPT CORE ================= -->
   <script>
-    // ============ CONSTANTES CRIPTOGRÁFICAS (SINCRONIZADAS CON ADMIN_IA) ============
-    const SALT_SECRETO = 7391;
-    const CREDITOS_STORAGE_KEY = 'lumina_trial_credits_v5';
-    const REFERIDOS_STORAGE_KEY = 'lumina_referidos_count';
-    const REF_ID_STORAGE_KEY = 'lumina_user_ref_id';
-    const DEVICE_ID_STORAGE_KEY = 'lumina_device_id_v1';
-    const PLAN_STORAGE_KEY = 'lumina_plan_activo_v1';
+    /* ==========================================================
+       1. VARIABLES GLOBALES & ESTADO DE LA APLICACIÓN
+       ========================================================== */
+    const WHATSAPP_NUMBER = "50366793318";
+    const SALT_SECRETO = 7391; // Sincronizado exactamente con ADMIN_IA.html
 
-    let timerInterval = null;
-    let timerStartTime = 0;
+    let selectedModel = localStorage.getItem('lumina_selected_model') || 'gemini-2.5-flash';
+    let selectedRole = localStorage.getItem('lumina_selected_role') || 'fullstack';
+    let chatHistory = [];
+    let currentGeneratedCode = "";
 
-    // ============ INICIALIZACIÓN ============
+    /* ==========================================================
+       2. INICIALIZACIÓN DEL SISTEMA
+       ========================================================== */
     document.addEventListener('DOMContentLoaded', () => {
-      // 1. Iniciar créditos (5 iniciales)
-      if (localStorage.getItem(CREDITOS_STORAGE_KEY) === null) {
-        localStorage.setItem(CREDITOS_STORAGE_KEY, '5');
-      }
-
-      // 2. Obtener o Generar ID de Dispositivo de 4 dígitos (1000 - 9999)
-      let deviceId = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
-      if (!deviceId || deviceId.length !== 4 || isNaN(deviceId)) {
-        deviceId = Math.floor(1000 + Math.random() * 9000).toString();
-        localStorage.setItem(DEVICE_ID_STORAGE_KEY, deviceId);
-      }
-
-      // 3. Mostrar ID en el modal
-      const deviceIdEl = document.getElementById('user-device-id');
-      if (deviceIdEl) deviceIdEl.textContent = deviceId;
-
-      // 4. Configurar botones de compra de planes con WhatsApp directo y su ID
-      configurarEnlacesCompra(deviceId);
-
-      // 5. Generar o recuperar ID de referidos
-      let userRefId = localStorage.getItem(REF_ID_STORAGE_KEY);
-      if (!userRefId) {
-        userRefId = 'lp_' + Math.random().toString(36).substring(2, 8);
-        localStorage.setItem(REF_ID_STORAGE_KEY, userRefId);
-      }
-
-      // 6. Procesar URL ?ref=
-      procesarReferidoURL();
-
-      // 7. Actualizar estado y UI
+      inicializarDispositivo();
+      inicializarCreditos();
+      verificarEnlaceReferido();
       actualizarContadorUI();
-
-      // Atajo Ctrl+Enter
-      const promptInput = document.getElementById('prompt-input');
-      promptInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-          e.preventDefault();
-          enviarConsulta();
+      actualizarEnlacesWhatsApp();
+      sincronizarSelectoresGuardados();
+      
+      // Cerrar menús al hacer click afuera
+      document.addEventListener('click', (e) => {
+        const modelPop = document.getElementById('container-model-popover');
+        const rolePop = document.getElementById('container-role-popover');
+        
+        if (modelPop && !modelPop.contains(e.target)) {
+          cerrarSelectorMenu('menu-model', 'chevron-model');
+        }
+        if (rolePop && !rolePop.contains(e.target)) {
+          cerrarSelectorMenu('menu-role', 'chevron-role');
         }
       });
 
-      // Atajo Enter para el input de clave
-      const inputClave = document.getElementById('input-clave');
-      if (inputClave) {
-        inputClave.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            activarClave();
-          }
+      // Contador de caracteres del input
+      const promptInput = document.getElementById('prompt-input');
+      const charCounter = document.getElementById('char-counter');
+      if (promptInput && charCounter) {
+        promptInput.addEventListener('input', () => {
+          charCounter.textContent = `${promptInput.value.length} carácteres`;
         });
       }
     });
 
-    function configurarEnlacesCompra(deviceId) {
-      const btn7d = document.getElementById('btn-buy-7d');
-      const btn30d = document.getElementById('btn-buy-30d');
-
-      if (btn7d) {
-        const txt7 = encodeURIComponent(`¡Hola Lumina Pro! Deseo adquirir el Pase Semanal (7 Días) por $1.00 USD. Mi ID de Dispositivo es: ${deviceId}`);
-        btn7d.href = `https://wa.me/50366793318?text=${txt7}`;
+    /* ==========================================================
+       3. CUSTOM SELECTORS LOGIC (POPOVERS MODERNOS)
+       ========================================================== */
+    function toggleSelectorMenu(menuId) {
+      const menu = document.getElementById(menuId);
+      const isModel = menuId === 'menu-model';
+      const chevron = document.getElementById(isModel ? 'chevron-model' : 'chevron-role');
+      
+      // Cerrar el otro si está abierto
+      if (isModel) {
+        cerrarSelectorMenu('menu-role', 'chevron-role');
+      } else {
+        cerrarSelectorMenu('menu-model', 'chevron-model');
       }
 
-      if (btn30d) {
-        const txt30 = encodeURIComponent(`¡Hola Lumina Pro! Deseo adquirir el Pase Mensual VIP (30 Días) por $2.50 USD. Mi ID de Dispositivo es: ${deviceId}`);
-        btn30d.href = `https://wa.me/50366793318?text=${txt30}`;
+      if (menu.classList.contains('open')) {
+        menu.classList.remove('open');
+        chevron.style.transform = 'rotate(0deg)';
+      } else {
+        menu.classList.add('open');
+        chevron.style.transform = 'rotate(180deg)';
       }
     }
 
-    // ============ VALIDACIÓN MATEMÁTICA DE CLAVES (2 PLANES ÚNICOS) ============
-    function verificarClaveConAdmin(claveIngresada) {
-      const clave = claveIngresada.trim().toUpperCase();
-      const deviceIdStr = localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '1000';
-      const idNum = parseInt(deviceIdStr, 10);
-
-      // 1. Algoritmo Plan 7 Días (Sincronizado con ADMIN_IA)
-      const codigo7Esperado = ((idNum * 19 + SALT_SECRETO) % 8999) + 1000;
-      if (clave === `LP7-${codigo7Esperado}`) {
-        return { valido: true, tipo: 'LP7', nombre: 'Pase Semanal (7 Días)', dias: 7, icono: '🛡️' };
+    function cerrarSelectorMenu(menuId, chevronId) {
+      const menu = document.getElementById(menuId);
+      const chevron = document.getElementById(chevronId);
+      if (menu && menu.classList.contains('open')) {
+        menu.classList.remove('open');
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
       }
-
-      // 2. Algoritmo Plan 30 Días (Sincronizado con ADMIN_IA)
-      const codigo30Esperado = ((idNum * 37 + SALT_SECRETO + 105) % 8999) + 1000;
-      if (clave === `LP30-${codigo30Esperado}`) {
-        return { valido: true, tipo: 'LP30', nombre: 'Pase Mensual VIP (30 Días)', dias: 30, icono: '👑' };
-      }
-
-      return { valido: false };
     }
 
-    function obtenerPlanVigente() {
-      const raw = localStorage.getItem(PLAN_STORAGE_KEY);
-      if (!raw) return null;
+    function seleccionarModelo(val, label, iconClass, colorClass, bgClass) {
+      selectedModel = val;
+      localStorage.setItem('lumina_selected_model', val);
+
+      // Actualizar Trigger UI
+      document.getElementById('trigger-model-label').textContent = label;
+      const iconEl = document.getElementById('trigger-model-icon');
+      iconEl.className = `fa-solid ${iconClass}`;
+      
+      const wrapEl = document.getElementById('trigger-model-icon-wrap');
+      wrapEl.className = `w-6 h-6 rounded-md ${bgClass} ${colorClass} flex items-center justify-center text-xs`;
+
+      // Actualizar Checkmarks en el menú
+      const options = document.querySelectorAll('#menu-model .custom-select-option');
+      options.forEach(opt => {
+        const isMatch = opt.getAttribute('data-value') === val;
+        opt.classList.toggle('selected', isMatch);
+        const check = opt.querySelector('.check-icon');
+        if (check) check.classList.toggle('hidden', !isMatch);
+      });
+
+      cerrarSelectorMenu('menu-model', 'chevron-model');
+      mostrarToast(`Modelo cambiado a ${label}`);
+    }
+
+    function seleccionarRol(val, label, iconClass, colorClass, bgClass) {
+      selectedRole = val;
+      localStorage.setItem('lumina_selected_role', val);
+
+      // Actualizar Trigger UI
+      document.getElementById('trigger-role-label').textContent = label;
+      const iconEl = document.getElementById('trigger-role-icon');
+      iconEl.className = `fa-solid ${iconClass}`;
+
+      const wrapEl = document.getElementById('trigger-role-icon-wrap');
+      wrapEl.className = `w-6 h-6 rounded-md ${bgClass} ${colorClass} flex items-center justify-center text-xs`;
+
+      // Actualizar Checkmarks en el menú
+      const options = document.querySelectorAll('#menu-role .custom-select-option');
+      options.forEach(opt => {
+        const isMatch = opt.getAttribute('data-value') === val;
+        opt.classList.toggle('selected', isMatch);
+        const check = opt.querySelector('.check-icon');
+        if (check) check.classList.toggle('hidden', !isMatch);
+      });
+
+      cerrarSelectorMenu('menu-role', 'chevron-role');
+      mostrarToast(`Especialidad: ${label}`);
+    }
+
+    function sincronizarSelectoresGuardados() {
+      // Re-sincronizar modelo
+      const optModel = document.querySelector(`#menu-model .custom-select-option[data-value="${selectedModel}"]`);
+      if (optModel) optModel.click();
+
+      // Re-sincronizar rol
+      const optRole = document.querySelector(`#menu-role .custom-select-option[data-value="${selectedRole}"]`);
+      if (optRole) optRole.click();
+    }
+
+    /* ==========================================================
+       4. GESTIÓN DE DISPOSITIVO & LICENCIAS CRIPTOGRÁFICAS
+       ========================================================== */
+    function inicializarDispositivo() {
+      let devId = localStorage.getItem('lumina_device_id_v1');
+      if (!devId || devId.length !== 4 || isNaN(devId)) {
+        devId = Math.floor(1000 + Math.random() * 9000).toString();
+        localStorage.setItem('lumina_device_id_v1', devId);
+      }
+      const lbl = document.getElementById('lbl-device-id');
+      if (lbl) lbl.textContent = devId;
+
+      // Actualizar link de referidos
+      const refLinkInput = document.getElementById('input-referral-link');
+      if (refLinkInput) {
+        const currentUrl = window.location.origin + window.location.pathname;
+        refLinkInput.value = `${currentUrl}?ref=${devId}`;
+      }
+    }
+
+    function inicializarCreditos() {
+      if (localStorage.getItem('lumina_trial_credits_v5') === null) {
+        localStorage.setItem('lumina_trial_credits_v5', '5');
+      }
+      if (localStorage.getItem('lumina_referidos_count_v1') === null) {
+        localStorage.setItem('lumina_referidos_count_v1', '0');
+      }
+    }
+
+    function getPlanActivo() {
+      const planStr = localStorage.getItem('lumina_plan_activo_v1');
+      if (!planStr) return null;
       try {
-        const plan = JSON.parse(raw);
-        if (plan.expiraEn && Date.now() > plan.expiraEn) {
-          localStorage.removeItem(PLAN_STORAGE_KEY);
+        const plan = JSON.parse(planStr);
+        if (Date.now() > plan.expiraEn) {
+          localStorage.removeItem('lumina_plan_activo_v1');
           return null;
         }
         return plan;
-      } catch {
-        localStorage.removeItem(PLAN_STORAGE_KEY);
+      } catch (e) {
         return null;
       }
     }
 
-    function diasRestantesPlan(plan) {
-      if (!plan || !plan.expiraEn) return null;
-      const ms = plan.expiraEn - Date.now();
-      return Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
-    }
-
-    function activarClave() {
-      const input = document.getElementById('input-clave');
-      if (!input) return;
-
-      const valor = input.value.trim().toUpperCase();
-      if (!valor) {
-        input.classList.add('input-error');
-        setTimeout(() => input.classList.remove('input-error'), 400);
-        mostrarToast('⚠️ Ingresa tu clave de activación');
-        return;
-      }
-
-      const resultado = verificarClaveConAdmin(valor);
-
-      if (!resultado.valido) {
-        input.classList.add('input-error');
-        setTimeout(() => input.classList.remove('input-error'), 400);
-        mostrarToast('❌ Clave incorrecta para tu ID de dispositivo');
-        return;
-      }
-
-      // Activar Plan (7 o 30 días)
-      const ahora = Date.now();
-      const planActual = obtenerPlanVigente();
-      let expiraEn = ahora + resultado.dias * 86400000;
-      let mensajeExtra = '';
-
-      // Si renueva el mismo plan, sumar los días restantes
-      if (planActual && planActual.tipo === resultado.tipo && planActual.expiraEn) {
-        expiraEn = planActual.expiraEn + resultado.dias * 86400000;
-        mensajeExtra = ' (+días acumulados)';
-      }
-
-      const nuevoPlan = {
-        tipo: resultado.tipo,
-        nombre: resultado.nombre,
-        icono: resultado.icono,
-        clave: valor,
-        activadoEn: ahora,
-        expiraEn: expiraEn
-      };
-
-      localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(nuevoPlan));
-      input.value = '';
-      actualizarContadorUI();
-      renderizarPlanEnModal();
-      mostrarToast(`🎉 ¡${resultado.nombre} activado correctamente!${mensajeExtra}`);
-    }
-
-    function renderizarPlanEnModal() {
-      const plan = obtenerPlanVigente();
-      const planCard = document.getElementById('plan-activo-card');
-      const balanceCard = document.getElementById('balance-card');
-      const pricingGrid = document.getElementById('pricing-grid');
-      const bloqueReferidos = document.getElementById('bloque-referidos');
-      const headerIcon = document.getElementById('modal-header-icon');
-      const headerTitle = document.getElementById('modal-header-title');
-      const headerSub = document.getElementById('modal-header-sub');
+    function actualizarContadorUI() {
+      const plan = getPlanActivo();
+      const statusLabel = document.getElementById('txt-status-label');
+      const statusIcon = document.getElementById('icon-status');
+      const pillStatus = document.getElementById('pill-status');
+      const pillGratis = document.getElementById('pill-gratis');
+      const referidosCount = parseInt(localStorage.getItem('lumina_referidos_count_v1') || '0');
 
       if (plan) {
-        const dias = diasRestantesPlan(plan);
-        document.getElementById('plan-icono').textContent = plan.icono || '👑';
-        document.getElementById('plan-nombre').textContent = plan.nombre;
-        
-        const detalleEl = document.getElementById('plan-detalle');
-        const estadoEl = document.getElementById('plan-estado');
-
-        detalleEl.textContent = `Consultas ilimitadas · Vence en ${dias} día${dias === 1 ? '' : 's'}`;
-        estadoEl.textContent = `⏳ ${dias}D RESTANTES`;
-
-        if (headerIcon) headerIcon.textContent = plan.icono || '👑';
-        if (headerTitle) headerTitle.textContent = 'Tu Suscripción Activa';
-        if (headerSub) headerSub.textContent = 'Disfrutas de acceso ilimitado a Lumina Pro.';
-
-        planCard.style.display = 'flex';
-        if (balanceCard) balanceCard.style.display = 'none';
-        if (bloqueReferidos) bloqueReferidos.style.display = 'none';
+        const diasRestantes = Math.max(1, Math.ceil((plan.expiraEn - Date.now()) / (1000 * 60 * 60 * 24)));
+        statusLabel.textContent = `${plan.nombre} (${diasRestantes}D)`;
+        statusIcon.className = `${plan.icono} text-emerald-400`;
+        pillStatus.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300";
       } else {
-        if (headerIcon) headerIcon.textContent = '👑';
-        if (headerTitle) headerTitle.textContent = 'Planes & Suscripciones';
-        if (headerSub) headerSub.textContent = 'Elige un plan de acceso ilimitado o activa tu clave recibida.';
-
-        if (planCard) planCard.style.display = 'none';
-        if (balanceCard) balanceCard.style.display = 'flex';
-        if (pricingGrid) pricingGrid.style.display = 'grid';
-        if (bloqueReferidos) bloqueReferidos.style.display = 'block';
+        const credits = parseInt(localStorage.getItem('lumina_trial_credits_v5') || '0');
+        statusLabel.textContent = `${credits} Crédito${credits === 1 ? '' : 's'}`;
+        statusIcon.className = "fa-solid fa-bolt text-yellow-400";
+        pillStatus.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs font-mono font-bold text-slate-200";
       }
-    }
 
-    function copiarDeviceId() {
-      const deviceId = localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '1000';
-      const btn = document.getElementById('btn-copiar-id');
-
-      navigator.clipboard.writeText(deviceId).then(() => {
-        const originalHtml = btn.innerHTML;
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> ¡Copiado!';
-        btn.style.background = '#22c55e';
-        btn.style.color = '#000';
-
-        mostrarToast(`✓ ID ${deviceId} copiado. Envíalo para tu clave.`);
-
-        setTimeout(() => {
-          btn.innerHTML = originalHtml;
-          btn.style.background = '';
-          btn.style.color = '';
-        }, 2000);
-      });
-    }
-
-    // ============ ACTUALIZAR INTERFAZ & INSIGNIA PROFESIONAL ============
-    function actualizarContadorUI() {
-      const plan = obtenerPlanVigente();
-      const creditos = parseInt(localStorage.getItem(CREDITOS_STORAGE_KEY) || '5', 10);
-      const referidosCount = Math.min(3, parseInt(localStorage.getItem(REFERIDOS_STORAGE_KEY) || '0', 10));
-
-      const topCreditosNum = document.getElementById('top-creditos-num');
-      const topPillIcon = document.getElementById('top-pill-icon');
-      const planStatusDot = document.getElementById('plan-status-dot');
-      const modalCreditosVal = document.getElementById('modal-creditos-val');
-      const pillCreditos = document.getElementById('pill-creditos');
-      const pillGratis = document.getElementById('pill-gratis');
-
-      // 1. Ocultar "+5 Gratis" si tiene plan activo O si completó 3 referidos
+      // Ocultar botón +2 Gratis si tiene plan o ya alcanzó 3 referidos
       if (pillGratis) {
         if (plan || referidosCount >= 3) {
           pillGratis.style.display = 'none';
@@ -1477,325 +854,420 @@
         }
       }
 
-      // 2. Insignia de Plan Activo o Créditos
-      if (plan) {
-        const dias = diasRestantesPlan(plan);
-        if (pillCreditos) pillCreditos.classList.add('vip-activo');
-        if (planStatusDot) planStatusDot.style.display = 'inline-block';
-
-        if (plan.tipo === 'LP7') {
-          if (topPillIcon) topPillIcon.className = 'fa-solid fa-shield-halved';
-          if (topCreditosNum) topCreditosNum.textContent = `PASE 7 DÍAS (${dias}D)`;
-        } else {
-          // LP30
-          if (topPillIcon) topPillIcon.className = 'fa-solid fa-crown';
-          if (topCreditosNum) topCreditosNum.textContent = `VIP 30 DÍAS (${dias}D)`;
-        }
-
-        if (modalCreditosVal) modalCreditosVal.textContent = '∞ Ilimitado';
-      } else {
-        // Modo Gratuito Estándar
-        if (pillCreditos) pillCreditos.classList.remove('vip-activo');
-        if (planStatusDot) planStatusDot.style.display = 'none';
-        if (topPillIcon) topPillIcon.className = 'fa-solid fa-bolt';
-        if (topCreditosNum) topCreditosNum.textContent = `${creditos} ${creditos === 1 ? 'Crédito' : 'Créditos'}`;
-        if (modalCreditosVal) modalCreditosVal.textContent = creditos;
-      }
+      // Actualizar modal referidos progreso
+      const lblRef = document.getElementById('lbl-referidos-count');
+      const barRef = document.getElementById('bar-referidos-progress');
+      if (lblRef) lblRef.textContent = `${referidosCount} / 3`;
+      if (barRef) barRef.style.width = `${(referidosCount / 3) * 100}%`;
     }
 
-    // ============ MODAL DE REFERIDOS Y PROGRESO ============
-    function abrirModalReferidos() {
-      const modal = document.getElementById('modal-referidos');
-      if (!modal) return;
+    function actualizarEnlacesWhatsApp() {
+      const devId = localStorage.getItem('lumina_device_id_v1') || '1000';
+      const msg7 = encodeURIComponent(`¡Hola Lumina Pro! Deseo adquirir el Pase Semanal (7 Días) por $1.00 USD. Mi ID de Dispositivo es: ${devId}`);
+      const msg30 = encodeURIComponent(`¡Hola Lumina Pro! Deseo adquirir el Pase Mensual VIP (30 Días) por $2.50 USD. Mi ID de Dispositivo es: ${devId}`);
 
-      actualizarContadorUI();
-      renderizarPlanEnModal();
+      const btn7 = document.getElementById('btn-wa-7dias');
+      const btn30 = document.getElementById('btn-wa-30dias');
 
-      // Progreso de referidos
-      const referidosCount = Math.min(3, parseInt(localStorage.getItem(REFERIDOS_STORAGE_KEY) || '0', 10));
-      const progressText = document.getElementById('ref-progress-text');
-      const progressFill = document.getElementById('ref-progress-fill');
-      
-      if (progressText) {
-        progressText.textContent = `${referidosCount} / 3 completados (+${referidosCount * 2}⚡ extra)`;
-      }
-      
-      if (progressFill) {
-        const porcentaje = (referidosCount / 3) * 100;
-        progressFill.style.width = `${porcentaje}%`;
-      }
-
-      for (let i = 1; i <= 3; i++) {
-        const stepEl = document.getElementById(`step-${i}`);
-        if (stepEl) {
-          if (i <= referidosCount) stepEl.classList.add('active');
-          else stepEl.classList.remove('active');
-        }
-      }
-
-      // Enlace de referido
-      const userRefId = localStorage.getItem(REF_ID_STORAGE_KEY) || 'lp_user';
-      const refLink = `${window.location.origin}${window.location.pathname}?ref=${userRefId}`;
-      const inputRef = document.getElementById('modal-ref-link');
-      if (inputRef) inputRef.value = refLink;
-
-      modal.style.display = 'flex';
+      if (btn7) btn7.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg7}`;
+      if (btn30) btn30.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg30}`;
     }
 
-    function cerrarModalReferidos() {
-      const modal = document.getElementById('modal-referidos');
-      if (!modal) return;
-      modal.style.display = 'none';
-    }
+    function validarLicenciaCriptografica() {
+      const input = document.getElementById('input-license-key');
+      const clave = input.value.trim().toUpperCase();
+      const devId = localStorage.getItem('lumina_device_id_v1');
+      const idNum = parseInt(devId, 10);
 
-    function cerrarModalPorFondo(event) {
-      if (event.target.id === 'modal-referidos') {
-        cerrarModalReferidos();
-      }
-    }
-
-    function copiarEnlaceModal() {
-      const inputRef = document.getElementById('modal-ref-link');
-      const btn = document.getElementById('btn-copiar-ref');
-      if (!inputRef || !btn) return;
-
-      navigator.clipboard.writeText(inputRef.value).then(() => {
-        const originalHtml = btn.innerHTML;
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> ¡Copiado!';
-        btn.style.background = '#22c55e';
-        btn.style.color = '#fff';
-
-        mostrarToast('✓ Enlace copiado. ¡Compártelo para ganar +2 créditos!');
-
-        setTimeout(() => {
-          btn.innerHTML = originalHtml;
-          btn.style.background = '#00ffcc';
-          btn.style.color = '#0b101d';
-        }, 2000);
-      });
-    }
-
-    function procesarReferidoURL() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const refParam = urlParams.get('ref');
-      const miRefId = localStorage.getItem(REF_ID_STORAGE_KEY);
-
-      if (refParam && refParam !== miRefId) {
-        const yaFueReferido = localStorage.getItem('lumina_was_referred');
-        if (!yaFueReferido) {
-          localStorage.setItem('lumina_was_referred', 'true');
-          mostrarToast('🎁 ¡Te has unido mediante una invitación! Tienes 5 créditos disponibles.');
-        }
-      }
-    }
-
-    // ============ TOAST NOTIFICACIÓN SILENCIOSA ============
-    function mostrarToast(mensaje) {
-      const toast = document.getElementById('toast-msg');
-      if (!toast) return;
-      toast.textContent = mensaje;
-      toast.classList.add('show');
-      setTimeout(() => {
-        toast.classList.remove('show');
-      }, 3200);
-    }
-
-    // ============ TEMPORIZADOR DE PENSAMIENTO ============
-    function iniciarThinking(modelo) {
-      const badge = document.getElementById('thinking-badge');
-      const modelTag = document.getElementById('thinking-model-name');
-      const timerEl = document.getElementById('thinking-timer');
-      
-      if (modelTag) modelTag.textContent = modelo;
-      if (badge) badge.style.display = 'flex';
-
-      timerStartTime = Date.now();
-      if (timerEl) timerEl.textContent = '0.0s';
-
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        const transcurrido = ((Date.now() - timerStartTime) / 1000).toFixed(1);
-        if (timerEl) timerEl.textContent = `${transcurrido}s`;
-      }, 100);
-    }
-
-    function detenerThinking() {
-      clearInterval(timerInterval);
-      const badge = document.getElementById('thinking-badge');
-      if (badge) badge.style.display = 'none';
-    }
-
-    // ============ LIMPIAR CHAT (BASURERO) ============
-    function limpiarChat() {
-      document.getElementById('prompt-input').value = '';
-      const responseCard = document.getElementById('response-card');
-      const textoRespuesta = document.getElementById('texto-respuesta');
-      const codigoContainer = document.getElementById('codigo-editor-container');
-      const codigoSalida = document.getElementById('codigo-salida');
-
-      if (responseCard) responseCard.style.display = 'none';
-      if (textoRespuesta) textoRespuesta.innerHTML = '';
-      if (codigoContainer) codigoContainer.style.display = 'none';
-      if (codigoSalida) codigoSalida.textContent = '';
-      
-      detenerThinking();
-      mostrarToast('Conversación limpiada');
-    }
-
-    // ============ COPIAR CÓDIGO CON FEEDBACK ============
-    function copiarCodigo() {
-      const codigoSalida = document.getElementById('codigo-salida');
-      const btnCopiar = document.getElementById('btn-copiar-codigo');
-      if (!codigoSalida || !btnCopiar) return;
-
-      navigator.clipboard.writeText(codigoSalida.textContent).then(() => {
-        btnCopiar.classList.add('copiado');
-        btnCopiar.innerHTML = '<i class="fa-solid fa-check"></i> ¡Copiado!';
-        mostrarToast('✓ Código copiado al portapapeles');
-
-        setTimeout(() => {
-          btnCopiar.classList.remove('copiado');
-          btnCopiar.innerHTML = '<i class="fa-regular fa-copy"></i> Copiar';
-        }, 2000);
-      });
-    }
-
-    // ============ PARSERS: SEPARAR CÓDIGO, LIMPIAR LATEX & MARKDOWN ============
-    function separarTextoYCodigo(respuesta) {
-      const regexBloqueCodigo = /```([a-zA-Z0-9_\-+]*)\n([\s\S]*?)```/;
-      const match = respuesta.match(regexBloqueCodigo);
-
-      if (match) {
-        const lenguaje = match[1] || 'html';
-        const codigo = match[2];
-        const textoLimpio = respuesta.replace(regexBloqueCodigo, '').trim();
-        return { texto: textoLimpio, codigo: codigo, lenguaje: lenguaje };
-      }
-
-      return { texto: respuesta, codigo: null, lenguaje: null };
-    }
-
-    function limpiarLatex(texto) {
-      if (!texto) return '';
-      return texto
-        .replace(/\\times/g, '×')
-        .replace(/\\div/g, '÷')
-        .replace(/\\mathbf\{([^}]+)\}/g, '$1')
-        .replace(/\\text\{([^}]+)\}/g, '$1')
-        .replace(/\$([^\$]+)\$/g, '$1')
-        .replace(/\$\$/g, '');
-    }
-
-    function formatearTextoMarkdown(texto) {
-      if (!texto) return '';
-      let t = limpiarLatex(texto);
-
-      // Encabezados
-      t = t.replace(/^### (.*$)/gim, '<h3 class="markdown-h3">$1</h3>');
-      t = t.replace(/^## (.*$)/gim, '<h2 class="markdown-h2">$1</h2>');
-      t = t.replace(/^# (.*$)/gim, '<h1 class="markdown-h1">$1</h1>');
-
-      // Negritas
-      t = t.replace(/\*\*(.*?)\*\*/g, '<strong class="markdown-bold">$1</strong>');
-
-      // Listas
-      t = t.replace(/^\* (.*$)/gim, '<li class="markdown-li">$1</li>');
-      t = t.replace(/^- (.*$)/gim, '<li class="markdown-li">$1</li>');
-      t = t.replace(/(<li class="markdown-li">.*<\/li>)/s, '<ul class="markdown-ul">$1</ul>');
-
-      // Saltos de línea
-      t = t.replace(/\n\n/g, '<br><br>');
-      return t;
-    }
-
-    // ============ ENVÍO DE CONSULTA ============
-    async function enviarConsulta() {
-      const input = document.getElementById('prompt-input');
-      const prompt = input.value.trim();
-      const modelo = document.getElementById('select-modelo').value;
-      const rol = document.getElementById('select-rol').value;
-      const btnEnviar = document.getElementById('btn-enviar');
-
-      if (!prompt) return;
-
-      const planVigente = obtenerPlanVigente();
-      let creditos = parseInt(localStorage.getItem(CREDITOS_STORAGE_KEY) || '5', 10);
-
-      if (!planVigente && creditos <= 0) {
-        abrirModalReferidos();
-        mostrarToast('⚡ Te has quedado sin créditos. ¡Elige un plan ilimitado o invita amigos!');
+      if (!clave) {
+        mostrarToast("Por favor ingresa una clave de activación.", "error");
         return;
       }
 
-      btnEnviar.disabled = true;
-      iniciarThinking(modelo);
+      // Fórmulas sincronizadas con ADMIN_IA.html
+      const codigo7Esperado = ((idNum * 19 + SALT_SECRETO) % 8999) + 1000;
+      const codigo30Esperado = ((idNum * 37 + SALT_SECRETO + 105) % 8999) + 1000;
 
-      const responseCard = document.getElementById('response-card');
-      const textoRespuestaEl = document.getElementById('texto-respuesta');
-      const editorContainer = document.getElementById('codigo-editor-container');
-      const editorFilename = document.getElementById('editor-filename');
-      const codigoSalida = document.getElementById('codigo-salida');
-      const preContainer = document.getElementById('pre-codigo-container');
+      const ahora = Date.now();
+
+      if (clave === `LP7-${codigo7Esperado}`) {
+        const plan = {
+          tipo: '7dias',
+          nombre: 'PASE 7 DÍAS',
+          icono: 'fa-solid fa-shield-halved',
+          clave: clave,
+          activadoEn: ahora,
+          expiraEn: ahora + (7 * 24 * 60 * 60 * 1000)
+        };
+        localStorage.setItem('lumina_plan_activo_v1', JSON.stringify(plan));
+        cerrarModalPlanes();
+        actualizarContadorUI();
+        mostrarToast("¡Pase Semanal (7 Días) Activado con Éxito!");
+        input.value = "";
+      } else if (clave === `LP30-${codigo30Esperado}`) {
+        const plan = {
+          tipo: '30dias',
+          nombre: 'VIP 30 DÍAS',
+          icono: 'fa-solid fa-crown',
+          clave: clave,
+          activadoEn: ahora,
+          expiraEn: ahora + (30 * 24 * 60 * 60 * 1000)
+        };
+        localStorage.setItem('lumina_plan_activo_v1', JSON.stringify(plan));
+        cerrarModalPlanes();
+        actualizarContadorUI();
+        mostrarToast("¡Pase Mensual VIP (30 Días) Activado con Éxito!");
+        input.value = "";
+      } else {
+        mostrarToast("Clave inválida para este ID de dispositivo.", "error");
+      }
+    }
+
+    /* ==========================================================
+       5. SISTEMA DE REFERIDOS (+2 CRÉDITOS CADA UNO, MÁXIMO 3)
+       ========================================================== */
+    function verificarEnlaceReferido() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const refId = urlParams.get('ref');
+      const myId = localStorage.getItem('lumina_device_id_v1');
+
+      if (refId && refId !== myId) {
+        const reclamados = JSON.parse(localStorage.getItem('lumina_claimed_refs_v1') || '[]');
+        if (!reclamados.includes(refId)) {
+          let referidosCount = parseInt(localStorage.getItem('lumina_referidos_count_v1') || '0');
+          if (referidosCount < 3) {
+            referidosCount += 1;
+            localStorage.setItem('lumina_referidos_count_v1', referidosCount.toString());
+            
+            let credits = parseInt(localStorage.getItem('lumina_trial_credits_v5') || '5');
+            credits += 2;
+            localStorage.setItem('lumina_trial_credits_v5', credits.toString());
+            
+            reclamados.push(refId);
+            localStorage.setItem('lumina_claimed_refs_v1', JSON.stringify(reclamados));
+
+            mostrarToast(`¡Invitación válida! Has recibido +2 créditos gratis.`);
+            actualizarContadorUI();
+          }
+        }
+      }
+    }
+
+    /* ==========================================================
+       6. INTERACCIÓN DE CHAT, MOTOR IA Y SEPARACIÓN DE CÓDIGO
+       ========================================================== */
+    function construirSystemPrompt(rol) {
+      let promptBase = "Eres Lumina Pro, una IA de ingeniería de software y desarrollo full stack de élite. ";
+      
+      switch (rol) {
+        case 'frontend':
+          promptBase += "Actúas como Especialista Frontend & UI/UX. Enfócate en interfaces impresionantes con Tailwind CSS, microinteracciones modernas, código HTML semántico, responsivo y visualmente impecable. ";
+          break;
+        case 'backend':
+          promptBase += "Actúas como Ingeniero Backend & APIs. Enfócate en arquitectura robusta, controladores seguros, lógica limpia, microservicios y manejo exhaustivo de errores. ";
+          break;
+        case 'security':
+          promptBase += "Actúas como Auditor de Ciberseguridad (OWASP). Analiza, blinda y sanitiza código resistente a vulnerabilidades e inyecciones. ";
+          break;
+        case 'devops':
+          promptBase += "Actúas como Ingeniero DevOps & Cloud. Optimiza configuraciones Docker, despliegues en Vercel, CI/CD y rendimiento. ";
+          break;
+        default:
+          promptBase += "Actúas como Arquitecto Full Stack integral. ";
+      }
+
+      promptBase += "\nREGLAS DE SALIDA CRÍTICAS:\n" +
+        "1. Si tu respuesta incluye una aplicación web interactiva, entrégala como un documento HTML COMPLETO e INDEPENDIENTE (`<!DOCTYPE html>` a `</html>`) dentro de un único bloque de código markdown ```html ... ```.\n" +
+        "2. En el texto explicativo NO dupliques código. Explica brevemente la solución y deja todo el código dentro de la caja de código.\n" +
+        "3. No uses LaTeX crudo (como $, \\times) ni dejes sintaxis rota. Usa español neutro, técnico y profesional.";
+      
+      return promptBase;
+    }
+
+    async function enviarMensajeIA() {
+      const input = document.getElementById('prompt-input');
+      const mensaje = input.value.trim();
+      if (!mensaje) return;
+
+      const plan = getPlanActivo();
+      let credits = parseInt(localStorage.getItem('lumina_trial_credits_v5') || '0');
+
+      if (!plan && credits <= 0) {
+        abrirModalPlanes();
+        mostrarToast("Has consumido tus créditos. Elige un plan para continuar.", "error");
+        return;
+      }
+
+      // Renderizar mensaje del usuario en el chat
+      agregarMensajeChat('user', mensaje);
+      input.value = "";
+      document.getElementById('char-counter').textContent = "0 carácteres";
+
+      // Descontar crédito si es usuario gratuito
+      if (!plan) {
+        credits = Math.max(0, credits - 1);
+        localStorage.setItem('lumina_trial_credits_v5', credits.toString());
+        actualizarContadorUI();
+      }
+
+      // Preparar payload
+      const systemPrompt = construirSystemPrompt(selectedRole);
+      chatHistory.push({ role: 'user', content: mensaje });
+
+      const btnEnviar = document.getElementById('btn-enviar');
+      btnEnviar.disabled = true;
+      btnEnviar.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Pensando...</span>`;
+
+      // Mensaje de carga provisional
+      const idCarga = agregarMensajeChat('assistant', 'Lumina Pro está analizando la solicitud y estructurando el código...');
 
       try {
-        const res = await fetch('/api/gemini', {
+        const payloadContents = [
+          {
+            role: "user",
+            parts: [{ text: `${systemPrompt}\n\nSolicitud del Usuario: ${mensaje}` }]
+          }
+        ];
+
+        const response = await fetch('/api/gemini', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            prompt: prompt,
-            model: modelo,
-            role: rol
+            contents: payloadContents,
+            model: selectedModel
           })
         });
 
-        const data = await res.json();
-        detenerThinking();
-
-        if (!res.ok) {
-          throw new Error(data.error || 'Error al conectar con Lumina Pro');
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.error?.message || data.error || 'Error al comunicarse con la IA');
         }
 
-        const respuestaCompleta = data.text || '';
-        const { texto, codigo, lenguaje } = separarTextoYCodigo(respuestaCompleta);
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "No se recibió respuesta de la IA.";
+        
+        // Separar texto explicativo y código
+        const { explicacion, codigo } = separarTextoYCodigo(rawText);
 
-        // Descontar crédito SOLO si NO tiene plan activo
-        if (!planVigente) {
-          creditos = Math.max(0, creditos - 1);
-          localStorage.setItem(CREDITOS_STORAGE_KEY, creditos.toString());
-          actualizarContadorUI();
-        }
+        // Actualizar mensaje en el chat
+        actualizarMensajeChat(idCarga, explicacion);
 
-        // Renderizar Respuesta de Texto
-        responseCard.style.display = 'flex';
-        textoRespuestaEl.innerHTML = formatearTextoMarkdown(texto);
-
-        // Renderizar Bloque de Código si existe
         if (codigo) {
-          let extension = 'html';
-          if (lenguaje.includes('js') || lenguaje.includes('javascript')) extension = 'script.js';
-          else if (lenguaje.includes('css')) extension = 'styles.css';
-          else if (lenguaje.includes('py')) extension = 'main.py';
-          else extension = 'index.html';
-
-          editorFilename.textContent = extension;
-          codigoSalida.textContent = codigo;
-          codigoSalida.className = `language-${lenguaje || 'html'}`;
-          
-          hljs.highlightElement(codigoSalida);
-          editorContainer.style.display = 'block';
-          if (preContainer) preContainer.scrollTop = 0;
-        } else {
-          editorContainer.style.display = 'none';
+          desplegarCodigoEnWorkspace(codigo);
         }
 
       } catch (err) {
-        detenerThinking();
-        responseCard.style.display = 'flex';
-        textoRespuestaEl.innerHTML = `<span style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Error: ${err.message}</span>`;
-        editorContainer.style.display = 'none';
+        console.error(err);
+        actualizarMensajeChat(idCarga, `⚠️ Ocurrió un error al procesar tu solicitud: ${err.message}`);
+        mostrarToast("Error en la solicitud de IA", "error");
       } finally {
         btnEnviar.disabled = false;
+        btnEnviar.innerHTML = `<span>Enviar</span> <i class="fa-solid fa-paper-plane text-[10px]"></i>`;
       }
+    }
+
+    function separarTextoYCodigo(markdownText) {
+      const codeBlockRegex = /```(?:html|javascript|js|css|python|ts|json)?\s*([\s\S]*?)```/i;
+      const match = markdownText.match(codeBlockRegex);
+
+      if (match) {
+        const codigoExtraido = match[1].trim();
+        const textoLimpio = markdownText.replace(codeBlockRegex, '').trim() || "He generado el código completo en el panel de trabajo derecho.";
+        return {
+          explicacion: limpiarMarkdown(textoLimpio),
+          codigo: codigoExtraido
+        };
+      }
+
+      return {
+        explicacion: limpiarMarkdown(markdownText),
+        codigo: null
+      };
+    }
+
+    function limpiarMarkdown(txt) {
+      return txt
+        .replace(/\$\$(.*?)\$\$/g, '$1')
+        .replace(/\$(.*?)\$/g, '$1')
+        .replace(/\\times/g, '×')
+        .replace(/\\mathbf{(.*?)}/g, '$1')
+        .replace(/\n\n/g, '<br><br>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function agregarMensajeChat(sender, text) {
+      const chatContainer = document.getElementById('chat-messages');
+      const msgId = 'msg-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4);
+      
+      const div = document.createElement('div');
+      div.id = msgId;
+      div.className = `flex items-start gap-3 p-3.5 rounded-2xl ${
+        sender === 'user' 
+          ? 'bg-slate-800/80 border border-slate-700/80 ml-6 text-slate-100' 
+          : 'bg-slate-900/70 border border-slate-800/80 mr-6 text-slate-300'
+      }`;
+
+      const icon = sender === 'user'
+        ? `<div class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0 text-xs"><i class="fa-solid fa-user"></i></div>`
+        : `<div class="w-7 h-7 rounded-lg bg-brand-600/20 text-brand-400 flex items-center justify-center shrink-0 text-xs"><i class="fa-solid fa-robot"></i></div>`;
+
+      div.innerHTML = `
+        ${icon}
+        <div class="flex-1 text-xs leading-relaxed msg-body">
+          ${text}
+        </div>
+      `;
+
+      chatContainer.appendChild(div);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+      return msgId;
+    }
+
+    function actualizarMensajeChat(msgId, newHtml) {
+      const msgEl = document.getElementById(msgId);
+      if (msgEl) {
+        const bodyEl = msgEl.querySelector('.msg-body');
+        if (bodyEl) bodyEl.innerHTML = newHtml;
+        const chatContainer = document.getElementById('chat-messages');
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+    }
+
+    function desplegarCodigoEnWorkspace(codeStr) {
+      currentGeneratedCode = codeStr;
+      const codeOutput = document.getElementById('code-output');
+      codeOutput.textContent = codeStr;
+      hljs.highlightElement(codeOutput);
+
+      // Reset scroll
+      document.getElementById('view-code').scrollTop = 0;
+
+      // Renderizar iframe si es HTML
+      if (codeStr.includes('<!DOCTYPE html>') || codeStr.includes('<html')) {
+        const iframe = document.getElementById('preview-frame');
+        iframe.srcdoc = codeStr;
+      }
+    }
+
+    function limpiarConversacion() {
+      const chatContainer = document.getElementById('chat-messages');
+      chatContainer.innerHTML = `
+        <div class="flex items-start gap-3 bg-slate-900/70 border border-slate-800/80 p-3.5 rounded-2xl">
+          <div class="w-8 h-8 rounded-xl bg-brand-600/20 border border-brand-500/40 text-brand-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-robot text-sm"></i>
+          </div>
+          <div class="flex-1 text-xs space-y-1.5 leading-relaxed text-slate-300">
+            <p class="font-semibold text-white">Conversación reiniciada</p>
+            <p>Describe tu requerimiento para comenzar a generar código.</p>
+          </div>
+        </div>
+      `;
+      chatHistory = [];
+      mostrarToast("Historial de chat limpiado.");
+    }
+
+    /* ==========================================================
+       7. CONTROLES DEL WORKSPACE (TABS, COPIAR, DESCARGAR)
+       ========================================================== */
+    function cambiarTabWorkspace(tab) {
+      const viewCode = document.getElementById('view-code');
+      const viewPreview = document.getElementById('view-preview');
+      const btnCode = document.getElementById('tab-btn-code');
+      const btnPreview = document.getElementById('tab-btn-preview');
+
+      if (tab === 'code') {
+        viewCode.classList.remove('hidden');
+        viewPreview.classList.add('hidden');
+        btnCode.className = "px-3 py-1 rounded-lg text-xs font-bold transition-all bg-slate-800 text-cyan-400 shadow flex items-center gap-1.5";
+        btnPreview.className = "px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5";
+      } else {
+        viewCode.classList.add('hidden');
+        viewPreview.classList.remove('hidden');
+        btnPreview.className = "px-3 py-1 rounded-lg text-xs font-bold transition-all bg-slate-800 text-cyan-400 shadow flex items-center gap-1.5";
+        btnCode.className = "px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5";
+      }
+    }
+
+    function copiarCodigoCompleto() {
+      if (!currentGeneratedCode) {
+        mostrarToast("No hay código generado para copiar.", "error");
+        return;
+      }
+      navigator.clipboard.writeText(currentGeneratedCode).then(() => {
+        const btnText = document.getElementById('btn-copy-text');
+        btnText.textContent = "¡Copiado!";
+        setTimeout(() => { btnText.textContent = "Copiar"; }, 2000);
+        mostrarToast("Código copiado al portapapeles.");
+      });
+    }
+
+    function descargarArchivoCodigo() {
+      if (!currentGeneratedCode) {
+        mostrarToast("No hay código generado para descargar.", "error");
+        return;
+      }
+      const blob = new Blob([currentGeneratedCode], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `lumina-pro-${Date.now()}.html`;
+      a.click();
+      mostrarToast("Archivo descargado con éxito.");
+    }
+
+    /* ==========================================================
+       8. MODALES & UTILIDADES DE COPIADO / TOAST
+       ========================================================== */
+    function abrirModalPlanes() {
+      actualizarEnlacesWhatsApp();
+      document.getElementById('modal-planes').classList.remove('hidden');
+    }
+    function cerrarModalPlanes() {
+      document.getElementById('modal-planes').classList.add('hidden');
+    }
+
+    function abrirModalReferidos() {
+      document.getElementById('modal-referidos').classList.remove('hidden');
+    }
+    function cerrarModalReferidos() {
+      document.getElementById('modal-referidos').classList.add('hidden');
+    }
+
+    function copiarIDDispositivo() {
+      const devId = localStorage.getItem('lumina_device_id_v1') || '----';
+      navigator.clipboard.writeText(devId).then(() => {
+        mostrarToast(`ID de Dispositivo ${devId} copiado.`);
+      });
+    }
+
+    function copiarEnlaceReferido() {
+      const refLink = document.getElementById('input-referral-link').value;
+      navigator.clipboard.writeText(refLink).then(() => {
+        const btn = document.getElementById('btn-copy-ref');
+        btn.innerHTML = `<i class="fa-solid fa-check"></i>`;
+        setTimeout(() => { btn.innerHTML = `<i class="fa-regular fa-copy"></i>`; }, 2000);
+        mostrarToast("Enlace de invitación copiado.");
+      });
+    }
+
+    function mostrarToast(mensaje, tipo = "success") {
+      const toast = document.getElementById('toast-msg');
+      const toastText = document.getElementById('toast-text');
+      const toastIcon = document.getElementById('toast-icon');
+
+      toastText.textContent = mensaje;
+      if (tipo === "error") {
+        toastIcon.className = "fa-solid fa-triangle-exclamation text-rose-400 text-sm";
+      } else {
+        toastIcon.className = "fa-solid fa-circle-check text-cyan-400 text-sm";
+      }
+
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toast.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+      }, 3500);
     }
   </script>
 </body>
