@@ -26,6 +26,7 @@
       --cyan-glow: rgba(0, 255, 204, 0.3);
       --purple: #9d4edd;
       --purple-glow: rgba(157, 78, 221, 0.35);
+      --gold: #fbbf24;
       --text: #f1f5f9;
       --text-muted: #94a3b8;
       --border: rgba(255, 255, 255, 0.1);
@@ -155,6 +156,17 @@
     .pill-creditos:hover {
       background: rgba(0, 255, 204, 0.18);
       box-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    .pill-creditos.vip-activo {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: var(--gold);
+    }
+
+    .pill-creditos.vip-activo:hover {
+      background: rgba(251, 191, 36, 0.2);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
     }
 
     /* CONTENEDOR PRINCIPAL */
@@ -485,6 +497,8 @@
       border-radius: 20px;
       max-width: 490px;
       width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
       padding: 24px;
       position: relative;
       color: #f1f5f9;
@@ -616,8 +630,126 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
     }
     .share-input-group button:hover { background: #00e6b8; transform: translateY(-1px); }
+
+    /* ===== SECCIÓN DE ACTIVACIÓN DE CLAVE ===== */
+    .key-section {
+      background: rgba(251, 191, 36, 0.05);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .key-section > label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .key-input-group {
+      display: flex;
+      gap: 8px;
+    }
+    .key-input-group input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      font-family: 'Fira Code', monospace;
+      letter-spacing: 1px;
+      color: #fff;
+      outline: none;
+      text-transform: uppercase;
+      transition: border-color 0.2s;
+    }
+    .key-input-group input:focus {
+      border-color: var(--gold);
+    }
+    .key-input-group input.input-error {
+      border-color: #ef4444;
+      animation: shakeInput 0.35s ease;
+    }
+    @keyframes shakeInput {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .key-input-group button {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1a1000;
+      border: none;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .key-input-group button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+    }
+    .key-hint {
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-top: 7px;
+      line-height: 1.4;
+    }
+
+    /* TARJETA DE PLAN ACTIVO */
+    .plan-activo-card {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(157, 78, 221, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.12);
+      animation: fadeIn 0.4s ease;
+    }
+    .plan-badge-icon {
+      font-size: 1.9rem;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.5));
+    }
+    .plan-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .plan-info strong {
+      font-size: 0.95rem;
+      color: #fff;
+      font-weight: 800;
+    }
+    .plan-info span {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+    }
+    .plan-estado {
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      text-align: center;
+    }
 
     /* FOOTER VIP WHATSAPP */
     .modal-vip-footer {
@@ -693,7 +825,7 @@
         <i class="fa-regular fa-trash-can"></i>
       </button>
 
-      <div class="pill-creditos" onclick="abrirModalReferidos()" title="Créditos disponibles">
+      <div class="pill-creditos" id="pill-creditos" onclick="abrirModalReferidos()" title="Créditos disponibles">
         <i class="fa-solid fa-bolt"></i> <span id="top-creditos-num">5</span>
       </div>
     </div>
@@ -767,79 +899,104 @@
 
   </main>
 
-  <!-- MODAL DE CRÉDITOS Y REFERIDOS -->
+  <!-- MODAL DE CRÉDITOS, REFERIDOS Y ACTIVACIÓN -->
   <div id="modal-referidos" class="modal-overlay" style="display: none;" onclick="cerrarModalPorFondo(event)">
     <div class="modal-card">
       <button class="modal-close" onclick="cerrarModalReferidos()">&times;</button>
       
       <div class="modal-header">
         <div class="modal-icon">🎁</div>
-        <h3>Tus Créditos & Recompensas</h3>
-        <p class="modal-subtext">Aprende cómo funcionan tus créditos y cómo conseguir más gratis.</p>
+        <h3>Tus Créditos & Plan</h3>
+        <p class="modal-subtext">Gestiona tus créditos, activa tu clave o gana consultas gratis.</p>
       </div>
 
-      <!-- Balance Actual -->
-      <div class="balance-card">
+      <!-- Balance Actual (solo si NO hay plan activo) -->
+      <div class="balance-card" id="balance-card">
         <span>Tus créditos disponibles:</span>
         <div class="balance-val"><i class="fa-solid fa-bolt"></i> <span id="modal-creditos-val">5</span></div>
       </div>
 
-      <!-- Explicación del Programa -->
-      <div class="referral-rules">
-        <div class="rule-item">
-          <i class="fa-solid fa-gift text-purple"></i>
-          <span><strong>5 Créditos iniciales:</strong> Recibes 5 consultas completas al ingresar por primera vez a Lumina Pro.</span>
+      <!-- TARJETA DE PLAN ACTIVO (oculta por defecto) -->
+      <div id="plan-activo-card" class="plan-activo-card" style="display: none;">
+        <div class="plan-badge-icon" id="plan-icono">👑</div>
+        <div class="plan-info">
+          <strong id="plan-nombre">Plan VIP Global</strong>
+          <span id="plan-detalle">Consultas ilimitadas activadas</span>
         </div>
-        <div class="rule-item">
-          <i class="fa-solid fa-user-plus text-cyan"></i>
-          <span><strong>+2 Créditos por referido:</strong> Comparte tu enlace. Por cada amigo que ingrese ganas +2 créditos (máximo 3 amigos = +6 créditos adicionales).</span>
+        <div class="plan-estado" id="plan-estado">ACTIVO</div>
+      </div>
+
+      <!-- BLOQUE DE REFERIDOS (se oculta si hay plan activo) -->
+      <div id="bloque-referidos">
+        <!-- Explicación del Programa -->
+        <div class="referral-rules">
+          <div class="rule-item">
+            <i class="fa-solid fa-gift text-purple"></i>
+            <span><strong>5 Créditos iniciales:</strong> Recibes 5 consultas completas al ingresar por primera vez a Lumina Pro.</span>
+          </div>
+          <div class="rule-item">
+            <i class="fa-solid fa-user-plus text-cyan"></i>
+            <span><strong>+2 Créditos por referido:</strong> Comparte tu enlace. Por cada amigo que ingrese ganas +2 créditos (máximo 3 amigos = +6 créditos adicionales).</span>
+          </div>
+        </div>
+
+        <!-- Barra de Progreso de Referidos -->
+        <div class="progress-section">
+          <div class="progress-labels">
+            <span>Progreso de referidos</span>
+            <strong id="ref-progress-text">0 / 3 completados</strong>
+          </div>
+          
+          <div class="progress-bar-track">
+            <div id="ref-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+
+          <!-- Hitos -->
+          <div class="milestones-grid">
+            <div class="milestone-step" id="step-1">
+              <div class="dot"></div>
+              <span>1 amigo (+2⚡)</span>
+            </div>
+            <div class="milestone-step" id="step-2">
+              <div class="dot"></div>
+              <span>2 amigos (+4⚡)</span>
+            </div>
+            <div class="milestone-step" id="step-3">
+              <div class="dot"></div>
+              <span>3 amigos (+6⚡)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enlace de Referido -->
+        <div class="share-box">
+          <label>Tu enlace de invitación único:</label>
+          <div class="share-input-group">
+            <input type="text" id="modal-ref-link" readonly value="Cargando enlace...">
+            <button id="btn-copiar-ref" onclick="copiarEnlaceModal()">
+              <i class="fa-regular fa-copy"></i> Copiar
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Barra de Progreso de Referidos -->
-      <div class="progress-section">
-        <div class="progress-labels">
-          <span>Progreso de referidos</span>
-          <strong id="ref-progress-text">0 / 3 completados</strong>
-        </div>
-        
-        <div class="progress-bar-track">
-          <div id="ref-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
-        </div>
-
-        <!-- Hitos -->
-        <div class="milestones-grid">
-          <div class="milestone-step" id="step-1">
-            <div class="dot"></div>
-            <span>1 amigo (+2⚡)</span>
-          </div>
-          <div class="milestone-step" id="step-2">
-            <div class="dot"></div>
-            <span>2 amigos (+4⚡)</span>
-          </div>
-          <div class="milestone-step" id="step-3">
-            <div class="dot"></div>
-            <span>3 amigos (+6⚡)</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Enlace de Referido -->
-      <div class="share-box">
-        <label>Tu enlace de invitación único:</label>
-        <div class="share-input-group">
-          <input type="text" id="modal-ref-link" readonly value="Cargando enlace...">
-          <button id="btn-copiar-ref" onclick="copiarEnlaceModal()">
-            <i class="fa-regular fa-copy"></i> Copiar
+      <!-- ===== SECCIÓN DE ACTIVACIÓN DE CLAVE ===== -->
+      <div class="key-section">
+        <label><i class="fa-solid fa-key"></i> ¿Tienes una clave de activación?</label>
+        <div class="key-input-group">
+          <input type="text" id="input-clave" placeholder="Ej: LP30-A1B2C3" autocomplete="off" spellcheck="false">
+          <button id="btn-activar-clave" onclick="activarClave()">
+            <i class="fa-solid fa-unlock"></i> Activar
           </button>
         </div>
+        <p class="key-hint" id="key-hint">Ingresa la clave que recibiste por WhatsApp tras tu compra. Planes: LP7- (7 días), LP30- (30 días) o clave VIP Global.</p>
       </div>
 
       <!-- Footer VIP WhatsApp -->
       <div class="modal-vip-footer">
-        <span>¿Necesitas consultas ilimitadas?</span>
+        <span>¿Quieres consultas ilimitadas?</span>
         <a href="https://wa.me/50366793318?text=Hola%20Lumina%20Pro,%20deseo%20activar%20mi%20Licencia%20VIP%20Ilimitada" target="_blank" class="btn-vip-link">
-          <i class="fa-brands fa-whatsapp"></i> Licencia VIP
+          <i class="fa-brands fa-whatsapp"></i> Comprar Clave
         </a>
       </div>
     </div>
@@ -850,16 +1007,25 @@
 
   <!-- SCRIPTS -->
   <script>
-    // ESTADO Y CRÉDITOS
+    // ============ ESTADO, CRÉDITOS Y PLANES ============
     const CREDITOS_STORAGE_KEY = 'lumina_trial_credits_v5';
     const REFERIDOS_STORAGE_KEY = 'lumina_referidos_count';
     const REF_ID_STORAGE_KEY = 'lumina_user_ref_id';
     const VIP_STATUS_KEY = 'lumina_vip_status';
+    const PLAN_STORAGE_KEY = 'lumina_plan_activo_v1';
+    const USED_KEYS_STORAGE_KEY = 'lumina_claves_usadas_v1';
+
+    // Definición de planes disponibles
+    const PLANES_DISPONIBLES = {
+      LP7:        { nombre: 'Plan Básico · 7 Días',  dias: 7,    icono: '⚡', detalle: 'Consultas ilimitadas por 7 días' },
+      LP30:       { nombre: 'Plan Pro · 30 Días',    dias: 30,   icono: '🚀', detalle: 'Consultas ilimitadas por 30 días' },
+      VIP_GLOBAL: { nombre: 'Plan VIP Global',       dias: null, icono: '👑', detalle: 'Consultas ilimitadas de por vida' }
+    };
 
     let timerInterval = null;
     let timerStartTime = 0;
 
-    // INICIALIZACIÓN
+    // ============ INICIALIZACIÓN ============
     document.addEventListener('DOMContentLoaded', () => {
       // 1. Iniciar créditos si no existen (Exactamente 5)
       if (localStorage.getItem(CREDITOS_STORAGE_KEY) === null) {
@@ -873,13 +1039,25 @@
         localStorage.setItem(REF_ID_STORAGE_KEY, userRefId);
       }
 
-      // 3. Procesar enlace de referido si entra con ?ref=
+      // 3. Migración: VIP antiguo → nuevo sistema de planes
+      if (localStorage.getItem(VIP_STATUS_KEY) === 'true' && !localStorage.getItem(PLAN_STORAGE_KEY)) {
+        const planMigrado = {
+          tipo: 'VIP_GLOBAL',
+          clave: 'LUMINA-VIP-GLOBAL',
+          activadoEn: Date.now(),
+          expiraEn: null
+        };
+        localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(planMigrado));
+        localStorage.removeItem(VIP_STATUS_KEY);
+      }
+
+      // 4. Procesar enlace de referido si entra con ?ref=
       procesarReferidoURL();
 
-      // 4. Actualizar contadores en la interfaz
+      // 5. Actualizar contadores en la interfaz
       actualizarContadorUI();
 
-      // 5. Atajo Ctrl+Enter para enviar
+      // 6. Atajo Ctrl+Enter para enviar
       const promptInput = document.getElementById('prompt-input');
       promptInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -887,9 +1065,167 @@
           enviarConsulta();
         }
       });
+
+      // 7. Enter en el campo de clave activa directamente
+      const inputClave = document.getElementById('input-clave');
+      if (inputClave) {
+        inputClave.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            activarClave();
+          }
+        });
+      }
     });
 
-    // SISTEMA DE REFERIDOS (URL ?ref=)
+    // ============ SISTEMA DE PLANES Y CLAVES ============
+    function validarFormatoClave(clave) {
+      const c = clave.trim().toUpperCase();
+      if (c === 'LUMINA-VIP-GLOBAL') return { tipo: 'VIP_GLOBAL', claveNormalizada: c };
+      if (/^LP7-[A-Z0-9-]{4,25}$/.test(c)) return { tipo: 'LP7', claveNormalizada: c };
+      if (/^LP30-[A-Z0-9-]{4,25}$/.test(c)) return { tipo: 'LP30', claveNormalizada: c };
+      return null;
+    }
+
+    function obtenerClavesUsadas() {
+      try {
+        return JSON.parse(localStorage.getItem(USED_KEYS_STORAGE_KEY) || '[]');
+      } catch { return []; }
+    }
+
+    function marcarClaveUsada(clave) {
+      const usadas = obtenerClavesUsadas();
+      if (!usadas.includes(clave)) {
+        usadas.push(clave);
+        localStorage.setItem(USED_KEYS_STORAGE_KEY, JSON.stringify(usadas));
+      }
+    }
+
+    function obtenerPlanVigente() {
+      const raw = localStorage.getItem(PLAN_STORAGE_KEY);
+      if (!raw) return null;
+      try {
+        const plan = JSON.parse(raw);
+        // Verificar expiración
+        if (plan.expiraEn && Date.now() > plan.expiraEn) {
+          localStorage.removeItem(PLAN_STORAGE_KEY);
+          return null;
+        }
+        return plan;
+      } catch {
+        localStorage.removeItem(PLAN_STORAGE_KEY);
+        return null;
+      }
+    }
+
+    function diasRestantesPlan(plan) {
+      if (!plan || !plan.expiraEn) return null;
+      const msRestantes = plan.expiraEn - Date.now();
+      return Math.max(0, Math.ceil(msRestantes / (1000 * 60 * 60 * 24)));
+    }
+
+    function activarClave() {
+      const input = document.getElementById('input-clave');
+      if (!input) return;
+
+      const valor = input.value.trim();
+      if (!valor) {
+        input.classList.add('input-error');
+        setTimeout(() => input.classList.remove('input-error'), 400);
+        mostrarToast('⚠️ Escribe tu clave de activación primero');
+        return;
+      }
+
+      // 1. Validar formato
+      const resultado = validarFormatoClave(valor);
+      if (!resultado) {
+        input.classList.add('input-error');
+        setTimeout(() => input.classList.remove('input-error'), 400);
+        mostrarToast('❌ Clave inválida. Verifica que la escribiste correctamente');
+        return;
+      }
+
+      const { tipo, claveNormalizada } = resultado;
+      const infoPlan = PLANES_DISPONIBLES[tipo];
+      const planActual = obtenerPlanVigente();
+
+      // 2. Si ya tiene exactamente el mismo plan VIP activo
+      if (planActual && planActual.clave === claveNormalizada) {
+        mostrarToast(`✓ Esta clave ya está activa en tu cuenta (${infoPlan.nombre})`);
+        input.value = '';
+        return;
+      }
+
+      // 3. Anti-reuso: la misma clave no se puede usar dos veces en este dispositivo
+      if (obtenerClavesUsadas().includes(claveNormalizada)) {
+        input.classList.add('input-error');
+        setTimeout(() => input.classList.remove('input-error'), 400);
+        mostrarToast('⚠️ Esta clave ya fue utilizada anteriormente');
+        return;
+      }
+
+      // 4. Calcular vigencia (si renueva el mismo plan, se SUMAN los días)
+      const ahora = Date.now();
+      let expiraEn = infoPlan.dias ? ahora + infoPlan.dias * 86400000 : null;
+      let mensajeExtra = '';
+
+      if (planActual && planActual.tipo === tipo && infoPlan.dias && planActual.expiraEn) {
+        expiraEn = planActual.expiraEn + infoPlan.dias * 86400000;
+        mensajeExtra = ' (días sumados a tu plan actual)';
+      }
+
+      // 5. Guardar plan
+      const nuevoPlan = {
+        tipo: tipo,
+        clave: claveNormalizada,
+        activadoEn: ahora,
+        expiraEn: expiraEn
+      };
+      localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(nuevoPlan));
+      marcarClaveUsada(claveNormalizada);
+
+      // 6. Feedback visual
+      input.value = '';
+      actualizarContadorUI();
+      renderizarPlanEnModal();
+      mostrarToast(`🎉 ¡${infoPlan.nombre} activado correctamente!${mensajeExtra}`);
+    }
+
+    function renderizarPlanEnModal() {
+      const plan = obtenerPlanVigente();
+      const planCard = document.getElementById('plan-activo-card');
+      const balanceCard = document.getElementById('balance-card');
+      const bloqueReferidos = document.getElementById('bloque-referidos');
+
+      if (plan) {
+        const info = PLANES_DISPONIBLES[plan.tipo];
+        const diasRestantes = diasRestantesPlan(plan);
+
+        document.getElementById('plan-icono').textContent = info.icono;
+        document.getElementById('plan-nombre').textContent = info.nombre;
+        
+        const detalleEl = document.getElementById('plan-detalle');
+        const estadoEl = document.getElementById('plan-estado');
+
+        if (plan.expiraEn) {
+          detalleEl.textContent = `${info.detalle} · Vence en ${diasRestantes} día${diasRestantes === 1 ? '' : 's'}`;
+          estadoEl.textContent = `⏳ ${diasRestantes}D RESTANTES`;
+        } else {
+          detalleEl.textContent = info.detalle;
+          estadoEl.textContent = '✓ ACTIVO';
+        }
+
+        planCard.style.display = 'flex';
+        if (balanceCard) balanceCard.style.display = 'none';
+        if (bloqueReferidos) bloqueReferidos.style.display = 'none';
+      } else {
+        if (planCard) planCard.style.display = 'none';
+        if (balanceCard) balanceCard.style.display = 'flex';
+        if (bloqueReferidos) bloqueReferidos.style.display = 'block';
+      }
+    }
+
+    // ============ SISTEMA DE REFERIDOS (URL ?ref=) ============
     function procesarReferidoURL() {
       const urlParams = new URLSearchParams(window.location.search);
       const refParam = urlParams.get('ref');
@@ -899,34 +1235,45 @@
         const yaFueReferido = localStorage.getItem('lumina_was_referred');
         if (!yaFueReferido) {
           localStorage.setItem('lumina_was_referred', 'true');
-          // Simulación de registro del referido exitoso
           mostrarToast('🎁 ¡Te uniste mediante una invitación! Tienes 5 créditos disponibles.');
         }
       }
     }
 
-    // ACTUALIZAR INTERFAZ DE CRÉDITOS
+    // ============ ACTUALIZAR INTERFAZ DE CRÉDITOS / PLAN ============
     function actualizarContadorUI() {
-      const isVip = localStorage.getItem(VIP_STATUS_KEY) === 'true';
+      const plan = obtenerPlanVigente();
       const creditos = parseInt(localStorage.getItem(CREDITOS_STORAGE_KEY) || '5', 10);
       const topCreditosNum = document.getElementById('top-creditos-num');
       const modalCreditosVal = document.getElementById('modal-creditos-val');
+      const pillCreditos = document.getElementById('pill-creditos');
 
-      if (isVip) {
-        if (topCreditosNum) topCreditosNum.textContent = '∞ VIP';
-        if (modalCreditosVal) modalCreditosVal.textContent = '∞ VIP';
+      if (plan) {
+        const info = PLANES_DISPONIBLES[plan.tipo];
+        if (topCreditosNum) {
+          if (plan.tipo === 'VIP_GLOBAL') {
+            topCreditosNum.textContent = '∞ VIP';
+          } else {
+            const dias = diasRestantesPlan(plan);
+            topCreditosNum.textContent = `∞ ${dias}D`;
+          }
+        }
+        if (modalCreditosVal) modalCreditosVal.textContent = '∞';
+        if (pillCreditos) pillCreditos.classList.add('vip-activo');
       } else {
         if (topCreditosNum) topCreditosNum.textContent = creditos;
         if (modalCreditosVal) modalCreditosVal.textContent = creditos;
+        if (pillCreditos) pillCreditos.classList.remove('vip-activo');
       }
     }
 
-    // MODAL DE REFERIDOS Y PROGRESO
+    // ============ MODAL DE REFERIDOS Y PROGRESO ============
     function abrirModalReferidos() {
       const modal = document.getElementById('modal-referidos');
       if (!modal) return;
 
       actualizarContadorUI();
+      renderizarPlanEnModal();
 
       // Leer progreso de referidos (máximo 3)
       const referidosCount = Math.min(3, parseInt(localStorage.getItem(REFERIDOS_STORAGE_KEY) || '0', 10));
@@ -996,7 +1343,7 @@
       });
     }
 
-    // TOAST NOTIFICACIÓN SILENCIOSA
+    // ============ TOAST NOTIFICACIÓN SILENCIOSA ============
     function mostrarToast(mensaje) {
       const toast = document.getElementById('toast-msg');
       if (!toast) return;
@@ -1004,10 +1351,10 @@
       toast.classList.add('show');
       setTimeout(() => {
         toast.classList.remove('show');
-      }, 3000);
+      }, 3200);
     }
 
-    // TEMPORIZADOR DE PENSAMIENTO
+    // ============ TEMPORIZADOR DE PENSAMIENTO ============
     function iniciarThinking(modelo) {
       const badge = document.getElementById('thinking-badge');
       const modelTag = document.getElementById('thinking-model-name');
@@ -1032,7 +1379,7 @@
       if (badge) badge.style.display = 'none';
     }
 
-    // LIMPIAR CHAT (BOTÓN BASURERO)
+    // ============ LIMPIAR CHAT (BOTÓN BASURERO) ============
     function limpiarChat() {
       document.getElementById('prompt-input').value = '';
       const responseCard = document.getElementById('response-card');
@@ -1049,7 +1396,7 @@
       mostrarToast('Conversación limpiada');
     }
 
-    // COPIAR CÓDIGO CON FEEDBACK VISUAL
+    // ============ COPIAR CÓDIGO CON FEEDBACK VISUAL ============
     function copiarCodigo() {
       const codigoSalida = document.getElementById('codigo-salida');
       const btnCopiar = document.getElementById('btn-copiar-codigo');
@@ -1067,7 +1414,7 @@
       });
     }
 
-    // PARSERS: SEPARAR CÓDIGO, LIMPIAR LATEX Y FORMATO MARKDOWN
+    // ============ PARSERS: SEPARAR CÓDIGO, LIMPIAR LATEX Y FORMATO MARKDOWN ============
     function separarTextoYCodigo(respuesta) {
       const regexBloqueCodigo = /```([a-zA-Z0-9_\-+]*)\n([\s\S]*?)```/;
       const match = respuesta.match(regexBloqueCodigo);
@@ -1115,7 +1462,7 @@
       return t;
     }
 
-    // ENVÍO DE CONSULTA A LA API
+    // ============ ENVÍO DE CONSULTA A LA API ============
     async function enviarConsulta() {
       const input = document.getElementById('prompt-input');
       const prompt = input.value.trim();
@@ -1125,13 +1472,13 @@
 
       if (!prompt) return;
 
-      // Validación de Créditos
-      const isVip = localStorage.getItem(VIP_STATUS_KEY) === 'true';
+      // Validación de Plan Activo o Créditos
+      const planVigente = obtenerPlanVigente();
       let creditos = parseInt(localStorage.getItem(CREDITOS_STORAGE_KEY) || '5', 10);
 
-      if (!isVip && creditos <= 0) {
+      if (!planVigente && creditos <= 0) {
         abrirModalReferidos();
-        mostrarToast('⚡ Te has quedado sin créditos. ¡Invita amigos o adquiere el plan VIP!');
+        mostrarToast('⚡ Te has quedado sin créditos. ¡Invita amigos o activa tu clave de plan!');
         return;
       }
 
@@ -1167,8 +1514,8 @@
         const respuestaCompleta = data.text || '';
         const { texto, codigo, lenguaje } = separarTextoYCodigo(respuestaCompleta);
 
-        // Descontar crédito si no es VIP
-        if (!isVip) {
+        // Descontar crédito SOLO si NO tiene plan activo
+        if (!planVigente) {
           creditos = Math.max(0, creditos - 1);
           localStorage.setItem(CREDITOS_STORAGE_KEY, creditos.toString());
           actualizarContadorUI();
