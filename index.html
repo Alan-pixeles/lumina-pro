@@ -863,7 +863,8 @@
 
     <!-- TOP PILLS BAR -->
     <div class="top-pills-bar">
-      <button class="pill-gratis" onclick="abrirModalReferidos()" title="Ver créditos y programa de referidos">
+      <!-- Botón de Regalo (se oculta si es VIP o completó los 3 referidos) -->
+      <button class="pill-gratis" id="pill-gratis" onclick="abrirModalReferidos()" title="Ver créditos y programa de referidos">
         <i class="fa-solid fa-gift"></i> +5 Gratis
       </button>
       
@@ -871,7 +872,8 @@
         <i class="fa-regular fa-trash-can"></i>
       </button>
 
-      <div class="pill-creditos" id="pill-creditos" onclick="abrirModalReferidos()" title="Créditos disponibles">
+      <!-- Píldora de Créditos / Plan Activo (siempre visible) -->
+      <div class="pill-creditos" id="pill-creditos" onclick="abrirModalReferidos()" title="Ver estado de tu cuenta">
         <i class="fa-solid fa-bolt"></i> <span id="top-creditos-num">5</span>
       </div>
     </div>
@@ -951,9 +953,9 @@
       <button class="modal-close" onclick="cerrarModalReferidos()">&times;</button>
       
       <div class="modal-header">
-        <div class="modal-icon">🎁</div>
-        <h3>Tus Créditos & Plan VIP</h3>
-        <p class="modal-subtext">Activa tu clave de acceso o gestiona tus consultas gratis.</p>
+        <div class="modal-icon" id="modal-header-icon">🎁</div>
+        <h3 id="modal-header-title">Tus Créditos & Plan VIP</h3>
+        <p class="modal-subtext" id="modal-header-sub">Activa tu clave de acceso o gestiona tus consultas gratis.</p>
       </div>
 
       <!-- Balance Actual (visible cuando NO hay plan activo) -->
@@ -995,7 +997,7 @@
         <p class="key-hint">Ingresa la clave generada por el administrador para tu ID de dispositivo.</p>
       </div>
 
-      <!-- BLOQUE DE REFERIDOS (se oculta si hay plan ilimitado) -->
+      <!-- BLOQUE DE REFERIDOS (se oculta automáticamente si hay plan ilimitado activo) -->
       <div id="bloque-referidos">
         <div class="referral-rules">
           <div class="rule-item">
@@ -1050,7 +1052,7 @@
 
       <!-- Footer VIP WhatsApp con Device ID en el enlace -->
       <div class="modal-vip-footer">
-        <span>¿Deseas activar un plan ilimitado?</span>
+        <span id="vip-footer-msg">¿Deseas activar un plan ilimitado?</span>
         <a id="btn-wa-vip" href="#" target="_blank" class="btn-vip-link">
           <i class="fa-brands fa-whatsapp"></i> Comprar Clave
         </a>
@@ -1105,7 +1107,7 @@
       // 6. Procesar URL ?ref=
       procesarReferidoURL();
 
-      // 7. Actualizar estado y UI
+      // 7. Actualizar estado y UI (incluye ocultar/mostrar botón de regalo)
       actualizarContadorUI();
 
       // Atajo Ctrl+Enter
@@ -1238,6 +1240,10 @@
       const planCard = document.getElementById('plan-activo-card');
       const balanceCard = document.getElementById('balance-card');
       const bloqueReferidos = document.getElementById('bloque-referidos');
+      const headerIcon = document.getElementById('modal-header-icon');
+      const headerTitle = document.getElementById('modal-header-title');
+      const headerSub = document.getElementById('modal-header-sub');
+      const vipFooterMsg = document.getElementById('vip-footer-msg');
 
       if (plan) {
         const dias = diasRestantesPlan(plan);
@@ -1255,10 +1261,20 @@
           estadoEl.textContent = '✓ ACTIVO';
         }
 
+        if (headerIcon) headerIcon.textContent = plan.icono || '👑';
+        if (headerTitle) headerTitle.textContent = 'Tu Suscripción Activa';
+        if (headerSub) headerSub.textContent = 'Disfrutas de acceso ilimitado a todas las herramientas.';
+        if (vipFooterMsg) vipFooterMsg.textContent = '¿Deseas renovar o extender tu plan?';
+
         planCard.style.display = 'flex';
         if (balanceCard) balanceCard.style.display = 'none';
         if (bloqueReferidos) bloqueReferidos.style.display = 'none';
       } else {
+        if (headerIcon) headerIcon.textContent = '🎁';
+        if (headerTitle) headerTitle.textContent = 'Tus Créditos & Plan VIP';
+        if (headerSub) headerSub.textContent = 'Activa tu clave de acceso o gestiona tus consultas gratis.';
+        if (vipFooterMsg) vipFooterMsg.textContent = '¿Deseas activar un plan ilimitado?';
+
         if (planCard) planCard.style.display = 'none';
         if (balanceCard) balanceCard.style.display = 'flex';
         if (bloqueReferidos) bloqueReferidos.style.display = 'block';
@@ -1275,7 +1291,7 @@
         btn.style.background = '#22c55e';
         btn.style.color = '#000';
 
-        mostrarToast(`✓ ID ${deviceId} copiado. Envíalo al administrador para tu clave.`);
+        mostrarToast(`✓ ID ${deviceId} copiado. Envíalo al administrador.`);
 
         setTimeout(() => {
           btn.innerHTML = originalHtml;
@@ -1285,14 +1301,27 @@
       });
     }
 
-    // ============ ACTUALIZAR INTERFAZ ============
+    // ============ ACTUALIZAR INTERFAZ & OCULTAR/MOSTRAR BOTÓN DE REGALO ============
     function actualizarContadorUI() {
       const plan = obtenerPlanVigente();
       const creditos = parseInt(localStorage.getItem(CREDITOS_STORAGE_KEY) || '5', 10);
+      const referidosCount = Math.min(3, parseInt(localStorage.getItem(REFERIDOS_STORAGE_KEY) || '0', 10));
+
       const topCreditosNum = document.getElementById('top-creditos-num');
       const modalCreditosVal = document.getElementById('modal-creditos-val');
       const pillCreditos = document.getElementById('pill-creditos');
+      const pillGratis = document.getElementById('pill-gratis');
 
+      // 1. REGLA CLAVE: Ocultar "+5 Gratis" si tiene plan activo O si ya llegó al tope de 3 referidos
+      if (pillGratis) {
+        if (plan || referidosCount >= 3) {
+          pillGratis.style.display = 'none';
+        } else {
+          pillGratis.style.display = 'flex';
+        }
+      }
+
+      // 2. Actualizar estilos del indicador de créditos/plan
       if (plan) {
         if (topCreditosNum) {
           if (plan.tipo === 'VIP_GLOBAL') {
