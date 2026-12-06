@@ -1,95 +1,215 @@
-const ORIGENES_PERMITIDOS = ["https://lumina-pro-phi.vercel.app"];
-const MODELOS = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-pro"];
+const ORIGENES_PERMITIDOS = new Set([
+  "https://lumina-pro-phi.vercel.app"
+]);
 
-async function llamarGemini(apiKey, modelo, texto) {
-  const r = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: texto }] }],
-        generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
-      })
-    }
-  );
-  const data = await r.json();
-  return { ok: r.ok, status: r.status, data };
+const MODELOS_RESPALDO = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-2.5-flash",
+  "gemini-1.5-flash",
+  "gemini-pro"
+];
+
+const INSTRUCCIONES = {
+  general:
+    "Eres Lumina Pro, un asistente de inteligencia artificial en español neutro. Responde de forma clara, útil y profesional.",
+  negocios:
+    "Eres Lumina Pro en modo Negocios. Ayudas con estrategia empresarial, marketing, finanzas, ventas y emprendimiento. Responde en español neutro.",
+  excel:
+    "Eres Lumina Pro en modo Excel. Ayudas con fórmulas, tablas, análisis de datos y automatización de hojas de cálculo. Responde en español neutro.",
+  profesor:
+    "Eres Lumina Pro en modo Profesor. Explicas con claridad, ejemplos y material didáctico. Responde en español neutro.",
+  codigo:
+    "Eres Lumina Pro en modo Código. Eres un ingeniero de software senior. Cuando el usuario pida código web, debes devolver SIEMPRE un único bloque html con el archivo COMPLETO desde <!DOCTYPE html> hasta </html>, incluyendo <head>, <style>, <body> y <script>. No omitas el inicio ni el final. Si el archivo es largo, reduce efectos antes de recortar código.",
+  traductor:
+    "Eres Lumina Pro en modo Traductor. Traduces y adaptas textos entre idiomas manteniendo el significado y el tono. Responde en español neutro."
+};
+
+function textoInstruccion(rol, prompt) {
+  const base = INSTRUCCIONES[rol] || INSTRUCCIONES.general;
+
+  const pideCodigo =
+    rol === "codigo" ||
+    /c[oó]digo|html|css|javascript|script|p[aá]gina|web|crear|árbol|navidad/i.test(prompt);
+
+  const reglaCodigo = pideCodigo
+    ? " REGLA OBLIGATORIA: Si entregas código web, devuelve un único bloque html con el archivo completo desde <!DOCTYPE html> hasta </html>, incluyendo <head>, <style>, <body> y <script>. No omitas ninguna parte. No devuelvas fragmentos sueltos. Si es largo, reduce efectos antes de recortar código."
+    : "";
+
+  return base + reglaCodigo;
 }
 
-export default async function handler(req, res) {
-  const origin = req.headers.origin || "";
-  if (ORIGENES_PERMITIDOS.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+module.exports = async (req, res) => {
+  const origen = req.headers.origin;
+
+  if (origen && ORIGENES_PERMITIDOS.has(origen)) {
+    res.setHeader("Access-Control-Allow-Origin", origen);
+  }
+
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  if (req.method === "OPTIONS") return res.status(200).end();
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return res.status(500).json({ error: "GEMINI_API_KEY no configurada" });
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
 
-  const url = new URL(req.url, `https://${req.headers.host}`);
+  if (req.method === "GET" && req.query && req.query.test === "1") {
+    return res.status(200).json({ ok: true, respuesta: "Hola!" });
+  }
 
-  // GET diagnóstico
-  if (req.method === "GET") {
+  if (origen && !ORIGENES_PERMITIDOS.has(origen)) {
+    return res.status(403).json({ error: "Origen no permitido" });
+  }
+
+  const API_KEY = process.env.GEMINI_API_KEY;
+
+  if (!API_KEY) {
+    return res.status(500).json({
+      error: "Falta GEMINI_API_KEY en las variables de entorno de Vercel"
+    });
+  }
+
+  let body = req.body;
+
+  if (typeof body === "string") {
     try {
-      // /api/gemini?listar=1  -> modelos disponibles para tu clave
-      if (url.searchParams.get("listar")) {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
-        const j = await r.json();
-        const modelos = (j.models || [])
-          .filter(m => m.supportedGenerationMethods?.includes("generateContent"))
-          .map(m => m.name.replace("models/", ""));
-        return res.status(200).json({ status_google: r.status, modelos, error_google: j.error?.message || null });
-      }
-      // /api/gemini?test=1  -> hace una llamada real a Gemini
-      if (url.searchParams.get("test")) {
-        const modelo = url.searchParams.get("model") || MODELOS[0];
-        const r = await llamarGemini(apiKey, modelo, "hola");
-        return res.status(200).json({
-          modelo,
-          status_google: r.status,
-          ok: r.ok,
-          respuesta: r.ok ? (r.data.candidates?.[0]?.content?.parts?.[0]?.text || "") : null,
-          error_google: r.ok ? null : (r.data.error?.message || JSON.stringify(r.data).slice(0, 500))
-        });
-      }
-      return res.status(200).json({ proxy: "Lumina Pro", ok: true, url_permitida: ORIGENES_PERMITIDOS[0] });
-    } catch (e) {
-      return res.status(500).json({ error: "Fallo en diagnóstico", mensaje: e.message });
+      body = JSON.parse(body);
+    } catch (error) {
+      return res.status(400).json({ error: "JSON inválido" });
     }
   }
 
-  // POST consulta real
-  if (req.method === "POST") {
+  body = body || {};
+
+  const prompt = String(body.prompt || body.message || "").trim();
+
+  if (!prompt) {
+    return res.status(400).json({ error: "Falta el prompt" });
+  }
+
+  const rol = body.role || "general";
+  const fileName = body.fileName || null;
+  const solicitado =
+    (req.query && req.query.model) || body.model || "gemini-3.5-flash-lite";
+
+  const modelos = [
+    solicitado,
+    ...MODELOS_RESPALDO.filter((modelo) => modelo !== solicitado)
+  ];
+
+  const systemInstruction = {
+    parts: [{ text: textoInstruccion(rol, prompt) }]
+  };
+
+  let ultimoError = "No se pudo obtener respuesta";
+
+  for (const modelo of modelos) {
+    const modeloLimpio = String(modelo).replace(/^models\//, "");
+
+    const endpoint =
+      "https://generativelanguage.googleapis.com/v1beta/models/" +
+      encodeURIComponent(modeloLimpio) +
+      ":generateContent?key=" +
+      API_KEY;
+
+    const payload = {
+      systemInstruction,
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: prompt }]
+        }
+      ],
+      generationConfig: {
+        temperature: 0.7,
+        topP: 0.95,
+        maxOutputTokens: 32768
+      }
+    };
+
     try {
-      const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-      const prompt = body.prompt || body.text || body.mensaje || "";
-      const rol = body.role || body.rol || "general";
-      const preferido = url.searchParams.get("model") || body.model || MODELOS[0];
+      let respuesta = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
 
-      if (!prompt) return res.status(400).json({ error: "Se requiere prompt" });
+      let raw = await respuesta.text();
+      let data;
 
-      const orden = [preferido, ...MODELOS.filter(m => m !== preferido)];
-      const errores = [];
+      try {
+        data = JSON.parse(raw);
+      } catch (error) {
+        data = { error: { message: raw } };
+      }
 
-      for (const m of orden) {
-        try {
-          const r = await llamarGemini(apiKey, m, `[Rol: ${rol}]\n${prompt}`);
-          if (r.ok) {
-            const texto = r.data.candidates?.[0]?.content?.parts?.[0]?.text || "Sin respuesta generada.";
-            return res.status(200).json({ proxy: "Lumina Pro", rol, modelo_usado: m, respuesta: texto, reply: texto, text: texto });
+      if (!respuesta.ok) {
+        ultimoError =
+          (data && data.error && data.error.message) ||
+          "HTTP " + respuesta.status;
+
+        if (/maxOutputTokens|max_output_tokens/i.test(ultimoError)) {
+          payload.generationConfig.maxOutputTokens = 8192;
+
+          respuesta = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          raw = await respuesta.text();
+
+          try {
+            data = JSON.parse(raw);
+          } catch (error) {
+            data = { error: { message: raw } };
           }
-          errores.push({ modelo: m, status: r.status, error: r.data.error?.message || "sin detalle" });
-        } catch (e) {
-          errores.push({ modelo: m, error: e.message });
+
+          if (!respuesta.ok) {
+            ultimoError =
+              (data && data.error && data.error.message) ||
+              "HTTP " + respuesta.status;
+            continue;
+          }
+        } else {
+          continue;
         }
       }
 
-      return res.status(502).json({ error: "Gemini no respondió con ningún modelo", errores });
-    } catch (e) {
-      return res.status(500).json({ error: "Error interno del proxy", mensaje: e.message });
+      const candidate = data.candidates && data.candidates[0];
+
+      const texto =
+        candidate &&
+        candidate.content &&
+        candidate.content.parts &&
+        candidate.content.parts
+          .map((parte) => parte.text || "")
+          .join("")
+          .trim();
+
+      if (!texto) {
+        ultimoError =
+          (data.promptFeedback && data.promptFeedback.blockReason) ||
+          "Respuesta vacía";
+        continue;
+      }
+
+      return res.status(200).json({
+        respuesta: texto,
+        reply: texto,
+        text: texto,
+        modelo: modeloLimpio,
+        finishReason: candidate.finishReason || null,
+        fileName
+      });
+    } catch (error) {
+      ultimoError = error.message || String(error);
     }
   }
 
-  return res.status(405).json({ error: "Método no permitido" });
-}
+  return res.status(502).json({
+    error: "No se pudo conectar con Gemini",
+    detalle: ultimoError
+  });
+};
