@@ -1,215 +1,119 @@
-const ORIGENES_PERMITIDOS = new Set([
-  "https://lumina-pro-phi.vercel.app"
-]);
+// ========================================================
+// LUMINA PRO - VERCEL SERVERLESS GEMINI PROXY
+// api/gemini.js
+// ========================================================
 
-const MODELOS_RESPALDO = [
-  "gemini-3.5-flash-lite",
-  "gemini-3.5-flash",
-  "gemini-2.5-flash",
-  "gemini-1.5-flash",
-  "gemini-pro"
-];
+export default async function handler(req, res) {
+    // Configuración de encabezados CORS
+    res.setHeader('Access-Control-Allow-Credentials', true);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
+    res.setHeader(
+        'Access-Control-Allow-Headers',
+        'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
+    );
 
-const INSTRUCCIONES = {
-  general:
-    "Eres Lumina Pro, un asistente de inteligencia artificial en español neutro. Responde de forma clara, útil y profesional.",
-  negocios:
-    "Eres Lumina Pro en modo Negocios. Ayudas con estrategia empresarial, marketing, finanzas, ventas y emprendimiento. Responde en español neutro.",
-  excel:
-    "Eres Lumina Pro en modo Excel. Ayudas con fórmulas, tablas, análisis de datos y automatización de hojas de cálculo. Responde en español neutro.",
-  profesor:
-    "Eres Lumina Pro en modo Profesor. Explicas con claridad, ejemplos y material didáctico. Responde en español neutro.",
-  codigo:
-    "Eres Lumina Pro en modo Código. Eres un ingeniero de software senior. Cuando el usuario pida código web, debes devolver SIEMPRE un único bloque html con el archivo COMPLETO desde <!DOCTYPE html> hasta </html>, incluyendo <head>, <style>, <body> y <script>. No omitas el inicio ni el final. Si el archivo es largo, reduce efectos antes de recortar código.",
-  traductor:
-    "Eres Lumina Pro en modo Traductor. Traduces y adaptas textos entre idiomas manteniendo el significado y el tono. Responde en español neutro."
-};
-
-function textoInstruccion(rol, prompt) {
-  const base = INSTRUCCIONES[rol] || INSTRUCCIONES.general;
-
-  const pideCodigo =
-    rol === "codigo" ||
-    /c[oó]digo|html|css|javascript|script|p[aá]gina|web|crear|árbol|navidad/i.test(prompt);
-
-  const reglaCodigo = pideCodigo
-    ? " REGLA OBLIGATORIA: Si entregas código web, devuelve un único bloque html con el archivo completo desde <!DOCTYPE html> hasta </html>, incluyendo <head>, <style>, <body> y <script>. No omitas ninguna parte. No devuelvas fragmentos sueltos. Si es largo, reduce efectos antes de recortar código."
-    : "";
-
-  return base + reglaCodigo;
-}
-
-module.exports = async (req, res) => {
-  const origen = req.headers.origin;
-
-  if (origen && ORIGENES_PERMITIDOS.has(origen)) {
-    res.setHeader("Access-Control-Allow-Origin", origen);
-  }
-
-  res.setHeader("Vary", "Origin");
-  res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-
-  if (req.method === "OPTIONS") {
-    return res.status(204).end();
-  }
-
-  if (req.method === "GET" && req.query && req.query.test === "1") {
-    return res.status(200).json({ ok: true, respuesta: "Hola!" });
-  }
-
-  if (origen && !ORIGENES_PERMITIDOS.has(origen)) {
-    return res.status(403).json({ error: "Origen no permitido" });
-  }
-
-  const API_KEY = process.env.GEMINI_API_KEY;
-
-  if (!API_KEY) {
-    return res.status(500).json({
-      error: "Falta GEMINI_API_KEY en las variables de entorno de Vercel"
-    });
-  }
-
-  let body = req.body;
-
-  if (typeof body === "string") {
-    try {
-      body = JSON.parse(body);
-    } catch (error) {
-      return res.status(400).json({ error: "JSON inválido" });
+    if (req.method === 'OPTIONS') {
+        res.status(200).end();
+        return;
     }
-  }
 
-  body = body || {};
-
-  const prompt = String(body.prompt || body.message || "").trim();
-
-  if (!prompt) {
-    return res.status(400).json({ error: "Falta el prompt" });
-  }
-
-  const rol = body.role || "general";
-  const fileName = body.fileName || null;
-  const solicitado =
-    (req.query && req.query.model) || body.model || "gemini-3.5-flash-lite";
-
-  const modelos = [
-    solicitado,
-    ...MODELOS_RESPALDO.filter((modelo) => modelo !== solicitado)
-  ];
-
-  const systemInstruction = {
-    parts: [{ text: textoInstruccion(rol, prompt) }]
-  };
-
-  let ultimoError = "No se pudo obtener respuesta";
-
-  for (const modelo of modelos) {
-    const modeloLimpio = String(modelo).replace(/^models\//, "");
-
-    const endpoint =
-      "https://generativelanguage.googleapis.com/v1beta/models/" +
-      encodeURIComponent(modeloLimpio) +
-      ":generateContent?key=" +
-      API_KEY;
-
-    const payload = {
-      systemInstruction,
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: prompt }]
-        }
-      ],
-      generationConfig: {
-        temperature: 0.7,
-        topP: 0.95,
-        maxOutputTokens: 32768
-      }
-    };
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Método no permitido. Solo se acepta POST.' });
+    }
 
     try {
-      let respuesta = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+        const apiKey = process.env.GEMINI_API_KEY;
+        if (!apiKey) {
+            return res.status(500).json({
+                error: 'GEMINI_API_KEY no configurada en las Variables de Entorno de Vercel.'
+            });
+        }
 
-      let raw = await respuesta.text();
-      let data;
+        const {
+            model,
+            systemInstruction,
+            history,
+            prompt,
+            message,
+            parts
+        } = req.body || {};
 
-      try {
-        data = JSON.parse(raw);
-      } catch (error) {
-        data = { error: { message: raw } };
-      }
+        const modeloFinal = model || 'gemini-2.5-flash';
+        let contentsPayload = [];
 
-      if (!respuesta.ok) {
-        ultimoError =
-          (data && data.error && data.error.message) ||
-          "HTTP " + respuesta.status;
-
-        if (/maxOutputTokens|max_output_tokens/i.test(ultimoError)) {
-          payload.generationConfig.maxOutputTokens = 8192;
-
-          respuesta = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-
-          raw = await respuesta.text();
-
-          try {
-            data = JSON.parse(raw);
-          } catch (error) {
-            data = { error: { message: raw } };
-          }
-
-          if (!respuesta.ok) {
-            ultimoError =
-              (data && data.error && data.error.message) ||
-              "HTTP " + respuesta.status;
-            continue;
-          }
+        // 1. Manejo con Memoria Conversacional Multi-Turno
+        if (Array.isArray(history) && history.length > 0) {
+            contentsPayload = history;
         } else {
-          continue;
+            // 2. Fallback para turno individual
+            const contenidoTexto = prompt || message || '';
+            const partesUsuario = [];
+
+            if (Array.isArray(parts) && parts.length > 0) {
+                partesUsuario.push(...parts);
+            } else if (contenidoTexto) {
+                partesUsuario.push({ text: contenidoTexto });
+            }
+
+            if (partesUsuario.length === 0) {
+                return res.status(400).json({ error: 'No se recibió ningún contenido ni prompt para procesar.' });
+            }
+
+            contentsPayload = [{ role: 'user', parts: partesUsuario }];
         }
-      }
 
-      const candidate = data.candidates && data.candidates[0];
+        // Construir cuerpo para la API de Gemini
+        const geminiRequestBody = {
+            contents: contentsPayload
+        };
 
-      const texto =
-        candidate &&
-        candidate.content &&
-        candidate.content.parts &&
-        candidate.content.parts
-          .map((parte) => parte.text || "")
-          .join("")
-          .trim();
+        // Inyectar System Instruction si está presente
+        if (systemInstruction && typeof systemInstruction === 'string' && systemInstruction.trim().length > 0) {
+            geminiRequestBody.systemInstruction = {
+                parts: [{ text: systemInstruction }]
+            };
+        }
 
-      if (!texto) {
-        ultimoError =
-          (data.promptFeedback && data.promptFeedback.blockReason) ||
-          "Respuesta vacía";
-        continue;
-      }
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modeloFinal}:generateContent?key=${apiKey}`;
 
-      return res.status(200).json({
-        respuesta: texto,
-        reply: texto,
-        text: texto,
-        modelo: modeloLimpio,
-        finishReason: candidate.finishReason || null,
-        fileName
-      });
+        const geminiRes = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(geminiRequestBody)
+        });
+
+        const geminiData = await geminiRes.json();
+
+        if (!geminiRes.ok) {
+            const errorMsg = geminiData.error?.message || 'Error en el servicio de Google Gemini.';
+            return res.status(geminiRes.status).json({ error: errorMsg });
+        }
+
+        // Extraer texto devuelto
+        let textoGenerado = '';
+        if (
+            geminiData.candidates &&
+            geminiData.candidates[0] &&
+            geminiData.candidates[0].content &&
+            Array.isArray(geminiData.candidates[0].content.parts)
+        ) {
+            textoGenerado = geminiData.candidates[0].content.parts
+                .map(p => p.text || '')
+                .join('');
+        }
+
+        return res.status(200).json({
+            text: textoGenerado,
+            model: modeloFinal
+        });
+
     } catch (error) {
-      ultimoError = error.message || String(error);
+        console.error('Error interno en api/gemini.js:', error);
+        return res.status(500).json({
+            error: error.message || 'Error interno en el servidor proxy.'
+        });
     }
-  }
-
-  return res.status(502).json({
-    error: "No se pudo conectar con Gemini",
-    detalle: ultimoError
-  });
-};
+}
