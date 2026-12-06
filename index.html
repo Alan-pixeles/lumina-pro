@@ -95,12 +95,14 @@
 </head>
 <body class="h-[100dvh] w-full overflow-hidden">
 
+  <!-- ================= NOTIFICACIÓN TOAST ================= -->
   <div id="toast-msg" class="fixed top-4 left-1/2 z-[120] flex w-[92%] max-w-md -translate-x-1/2 translate-y-[-18px] items-center gap-3 rounded-2xl border border-indigo-500/30 px-4 py-3 text-sm font-medium opacity-0 pointer-events-none transition-all duration-300 glass-modal">
     <div id="toast-icon" class="text-indigo-300"></div>
     <div id="toast-text" class="flex-1 leading-snug text-slate-100"></div>
   </div>
 
   <div class="flex h-[100dvh] flex-col overflow-hidden">
+    <!-- ================= HEADER SUPERIOR ================= -->
     <header class="shrink-0 border-b border-slate-800/80 bg-slate-950/92 px-3 py-2.5 backdrop-blur-md sm:px-6">
       <div class="mx-auto flex max-w-[1500px] items-center justify-between gap-2">
         <div class="flex min-w-0 items-center gap-2.5">
@@ -136,8 +138,10 @@
       </div>
     </header>
 
+    <!-- ================= BARRA DE SELECTORES ================= -->
     <div class="shrink-0 border-b border-slate-800/80 bg-slate-900/55 px-3 py-2 sm:px-6">
       <div class="mx-auto flex max-w-[1500px] gap-2 overflow-x-auto no-scrollbar sm:gap-3">
+        <!-- Selector Modelo -->
         <div class="relative min-w-[168px] flex-1 sm:max-w-[290px] sm:flex-none">
           <button id="btn-selector-modelo" onclick="toggleMenuModelos(event)" class="flex w-full items-center justify-between gap-2 rounded-2xl border border-slate-700/85 bg-slate-950/80 px-3 py-2.5 text-left transition hover:bg-slate-900">
             <div class="flex min-w-0 items-center gap-2.5">
@@ -168,6 +172,7 @@
           </div>
         </div>
 
+        <!-- Selector Rol -->
         <div class="relative min-w-[188px] flex-1 sm:max-w-[330px] sm:flex-none">
           <button id="btn-selector-rol" onclick="toggleMenuRoles(event)" class="flex w-full items-center justify-between gap-2 rounded-2xl border border-slate-700/85 bg-slate-950/80 px-3 py-2.5 text-left transition hover:bg-slate-900">
             <div class="flex min-w-0 items-center gap-2.5">
@@ -185,6 +190,7 @@
           <div id="dropdown-roles" class="absolute left-0 top-[calc(100%+8px)] z-40 hidden max-h-[68vh] w-[330px] overflow-y-auto rounded-2xl p-2 custom-scrollbar glass-modal"></div>
         </div>
 
+        <!-- Botón Ver Sandbox en Header Móvil -->
         <div id="tab-toggle-mobile" class="ml-auto hidden shrink-0 sm:hidden">
           <button onclick="toggleMobileCodeView()" class="flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/18 px-3 py-2.5 text-xs font-bold text-indigo-100">
             <i id="tab-mobile-icon" class="fa-solid fa-code text-[11px]"></i>
@@ -194,7 +200,9 @@
       </div>
     </div>
 
+    <!-- ================= CONTENEDOR PRINCIPAL ================= -->
     <main class="relative flex min-h-0 flex-1 overflow-hidden">
+      <!-- PANEL DEL CHAT -->
       <section id="chat-pane" class="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col border-r border-slate-800/70 bg-[#060913]">
         <div class="flex shrink-0 items-center justify-between border-b border-slate-800/75 px-4 py-2.5">
           <div class="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-slate-300">
@@ -215,13 +223,14 @@
               <div class="min-w-0">
                 <h3 class="text-[15px] font-black text-white">Bienvenido a Lumina Pro</h3>
                 <p class="mt-1 text-[13px] leading-relaxed text-slate-300">
-                  Elige una especialidad, adjunta PDF, Excel, Word, código o imágenes, y escribe tu consulta abajo. En móvil la caja de envío queda fija; no hace falta bajar haciendo scroll.
+                  Elige una especialidad, adjunta PDF, Excel, Word, código o imágenes, y escribe tu consulta abajo. La caja de texto está fija en la parte inferior de tu pantalla para escribir sin hacer scroll.
                 </p>
               </div>
             </div>
           </div>
         </div>
 
+        <!-- Barra Adjuntos -->
         <div id="attachment-preview-bar" class="hidden shrink-0 border-t border-slate-800/80 bg-slate-950/95 px-3 py-2 sm:px-5">
           <div class="mx-auto flex max-w-4xl items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 px-3 py-2.5">
             <div class="flex min-w-0 items-center gap-2 text-xs">
@@ -235,6 +244,7 @@
           </div>
         </div>
 
+        <!-- Formulario Envío Inferior Fijo -->
         <div class="shrink-0 border-t border-slate-800/90 bg-[#060913] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-5">
           <form id="chat-form" onsubmit="enviarMensaje(event)" class="mx-auto max-w-4xl">
             <input id="file-input" type="file" class="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,.js,.mjs,.cjs,.ts,.html,.htm,.css,.py,.json,.xml,.sql,.png,.jpg,.jpeg,.webp" onchange="manejarArchivoSeleccionado(event)">
@@ -253,32 +263,47 @@
             </div>
 
             <div class="mt-2 flex items-center justify-between px-2 font-mono text-[10px] text-slate-500">
-              <span class="truncate pr-3">Enter envía · Shift + Enter hace salto de línea</span>
+              <span class="truncate pr-3">Enter envía · Shift + Enter para salto de línea</span>
               <span id="char-counter">0 caracteres</span>
             </div>
           </form>
         </div>
       </section>
 
+      <!-- ================= PANEL DE CÓDIGO Y PREVIEW ================= -->
       <section id="code-pane" class="absolute inset-0 z-20 hidden min-h-0 flex-col bg-[#060913] md:static md:z-auto md:flex md:w-[48%] md:max-w-[760px] md:border-l md:border-slate-800/75">
-        <div class="flex shrink-0 items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-950/92 px-3 py-2.5">
-          <div class="flex items-center gap-2">
-            <button id="btn-tab-code" onclick="cambiarPestanaSandbox('code')" class="flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/18 px-3 py-2 text-xs font-bold text-indigo-100">
-              <i class="fa-solid fa-code text-[11px]"></i>
-              <span>Código</span>
+        <!-- BARRA SUPERIOR CON BOTÓN DE SALIR / REGRESAR AL CHAT -->
+        <div class="flex shrink-0 items-center justify-between gap-1.5 border-b border-slate-800/80 bg-slate-950/95 px-2.5 py-2 sm:px-4 sm:py-2.5 overflow-x-auto no-scrollbar">
+          
+          <div class="flex items-center gap-1.5">
+            <!-- BOTÓN DESTACADO PARA VOLVER A LA CONVERSACIÓN -->
+            <button onclick="cerrarVistaCodigoMovil()" class="flex items-center gap-1.5 rounded-xl border border-cyan-400/40 bg-cyan-400/15 px-3 py-1.5 text-xs font-black text-cyan-200 transition hover:bg-cyan-400/25 active:scale-95 shadow-sm md:hidden" title="Regresar a la conversación">
+              <i class="fa-solid fa-arrow-left text-[11px] text-cyan-300"></i>
+              <span>Volver al Chat</span>
             </button>
-            <button id="btn-tab-preview" onclick="cambiarPestanaSandbox('preview')" class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 transition hover:bg-slate-900 hover:text-slate-100">
-              <i class="fa-solid fa-play text-[11px]"></i>
-              <span>Vista previa</span>
-            </button>
+
+            <!-- Pestañas Código / Vista Previa -->
+            <div class="flex items-center gap-1">
+              <button id="btn-tab-code" onclick="cambiarPestanaSandbox('code')" class="flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/18 px-3 py-1.5 text-xs font-bold text-indigo-100">
+                <i class="fa-solid fa-code text-[11px]"></i>
+                <span>Código</span>
+              </button>
+              <button id="btn-tab-preview" onclick="cambiarPestanaSandbox('preview')" class="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-400 transition hover:bg-slate-900 hover:text-slate-100">
+                <i class="fa-solid fa-play text-[11px]"></i>
+                <span>Vista previa</span>
+              </button>
+            </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <button onclick="copiarCodigo()" class="rounded-xl bg-slate-900 px-2.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800">
-              <i class="fa-regular fa-copy mr-1 text-[11px]"></i>Copiar
+          <!-- Acciones Copiar y Descargar -->
+          <div class="flex items-center gap-1.5">
+            <button onclick="copiarCodigo()" class="rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 active:scale-95">
+              <i class="fa-regular fa-copy text-[11px]"></i>
+              <span class="hidden sm:inline ml-1">Copiar</span>
             </button>
-            <button onclick="descargarCodigo()" class="rounded-xl bg-slate-900 px-2.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800">
-              <i class="fa-solid fa-download mr-1 text-[11px]"></i>HTML
+            <button onclick="descargarCodigo()" class="rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 active:scale-95">
+              <i class="fa-solid fa-download text-[11px]"></i>
+              <span class="hidden sm:inline ml-1">HTML</span>
             </button>
           </div>
         </div>
@@ -287,13 +312,14 @@
           <pre class="whitespace-pre-wrap break-words font-mono text-[12px] leading-6 text-emerald-300"><code id="code-content">// El código generado aparecerá aquí.</code></pre>
         </div>
 
-        <div id="view-preview" class="hidden min-h-0 flex-1 bg-white">
+        <div id="view-preview" class="hidden min-h-0 flex-1 bg-white relative">
           <iframe id="sandbox-iframe" class="h-full w-full border-0" sandbox="allow-scripts allow-forms allow-modals allow-same-origin"></iframe>
         </div>
       </section>
     </main>
   </div>
 
+  <!-- ================= BOTTOM SHEET MÓVIL MODELOS ================= -->
   <div id="modal-backdrop-modelo" onclick="cerrarMenuModelos()" class="fixed inset-0 z-[70] hidden bg-black/62 backdrop-blur-sm"></div>
   <div id="mobile-sheet-modelos" class="fixed inset-x-0 bottom-0 z-[80] max-h-[84vh] translate-y-full overflow-y-auto rounded-t-[30px] p-5 transition-transform duration-300 ease-out glass-modal sm:hidden custom-scrollbar">
     <div class="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-700"></div>
@@ -320,6 +346,7 @@
     </div>
   </div>
 
+  <!-- ================= BOTTOM SHEET MÓVIL ROLES ================= -->
   <div id="modal-backdrop-rol" onclick="cerrarMenuRoles()" class="fixed inset-0 z-[70] hidden bg-black/62 backdrop-blur-sm"></div>
   <div id="mobile-sheet-roles" class="fixed inset-x-0 bottom-0 z-[80] max-h-[88vh] translate-y-full overflow-y-auto rounded-t-[30px] p-5 transition-transform duration-300 ease-out glass-modal sm:hidden custom-scrollbar">
     <div class="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-700"></div>
@@ -333,6 +360,7 @@
     <div id="mobile-roles-list" class="space-y-2.5"></div>
   </div>
 
+  <!-- ================= MODAL DE PLANES Y CANJE ================= -->
   <div id="modal-planes" class="fixed inset-0 z-[90] hidden overflow-y-auto bg-black/80 p-3 backdrop-blur-md sm:p-5">
     <div class="mx-auto my-auto flex min-h-full max-w-[760px] items-center py-4">
       <div class="relative w-full rounded-[30px] p-5 glass-modal sm:p-7">
@@ -352,6 +380,7 @@
         </div>
 
         <div class="grid gap-4 md:grid-cols-2">
+          <!-- Pase 7 Días -->
           <div class="flex flex-col rounded-[26px] border border-cyan-400/28 bg-slate-950/75 p-5">
             <div class="mb-4 flex items-center justify-between">
               <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/28 bg-cyan-400/10 text-cyan-300"><i class="fa-solid fa-shield-halved"></i></span>
@@ -371,6 +400,7 @@
             </button>
           </div>
 
+          <!-- Pase 30 Días VIP -->
           <div class="relative flex flex-col rounded-[26px] border border-indigo-400/45 bg-gradient-to-b from-indigo-950/85 to-slate-950/88 p-5 shadow-2xl shadow-indigo-900/25">
             <div class="absolute -top-3 right-5 rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-slate-950">Más popular</div>
             <div class="mb-4 flex items-center justify-between">
@@ -392,6 +422,7 @@
           </div>
         </div>
 
+        <!-- Cajón de Clave -->
         <div class="mt-5 rounded-[26px] border border-indigo-400/28 bg-slate-950/88 p-4 sm:p-5">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-[14px] font-black text-white">
@@ -419,6 +450,7 @@
     </div>
   </div>
 
+  <!-- ================= MODAL DE REFERIDOS ================= -->
   <div id="modal-referidos" class="fixed inset-0 z-[90] hidden flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-5">
     <div class="relative w-full max-w-[520px] rounded-[30px] p-5 glass-modal sm:p-6">
       <button onclick="cerrarModalReferidos()" class="absolute right-4 top-4 rounded-xl p-2 text-slate-400 transition hover:bg-slate-900 hover:text-white">
@@ -462,6 +494,7 @@
     </div>
   </div>
 
+  <!-- ================= LÓGICA JAVASCRIPT ================= -->
   <script>
     const SALT_SECRETO = 7391;
     const NUM_WHATSAPP = '50366793318';
@@ -945,8 +978,6 @@
       const nombre = file.name.toLowerCase();
       const esImagen = file.type.startsWith('image/');
       const esPdf = file.type === 'application/pdf' || nombre.endsWith('.pdf');
-      const esTexto = file.type.startsWith('text/') ||
-        ['.txt', '.md', '.csv', '.json', '.xml', '.sql', '.js', '.mjs', '.cjs', '.ts', '.html', '.htm', '.css', '.py'].some(ext => nombre.endsWith(ext));
 
       const reader = new FileReader();
       if (esImagen || esPdf) {
@@ -1180,8 +1211,8 @@
           ${codigoExtraido ? `
             <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3">
               <span class="font-mono text-[12px] text-cyan-200"><i class="fa-solid fa-code mr-2"></i>Código listo para revisar</span>
-              <button onclick="mostrarCodigoEnPanel()" class="rounded-xl bg-indigo-600 px-3 py-2 text-[12px] font-black text-white transition hover:bg-indigo-500">
-                Abrir en Sandbox
+              <button onclick="mostrarCodigoEnPanel()" class="rounded-xl bg-indigo-600 px-3 py-2 text-[12px] font-black text-white transition hover:bg-indigo-500 shadow-md">
+                <i class="fa-solid fa-eye mr-1.5"></i>Abrir en Sandbox
               </button>
             </div>
           ` : ''}
@@ -1201,7 +1232,7 @@
         const codigo = match[1].trim();
         const resto = String(texto).replace(match[0], '').trim();
         return {
-          textoLimpio: resto || 'Generé el archivo completo. Puedes revisarlo y previsualizarlo en el Sandbox.',
+          textoLimpio: resto || 'He generado el código completo para tu aplicación:',
           codigoExtraido: codigo
         };
       }
@@ -1237,8 +1268,8 @@
       const viewPreview = document.getElementById('view-preview');
       const btnCode = document.getElementById('btn-tab-code');
       const btnPreview = document.getElementById('btn-tab-preview');
-      const activo = 'flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/18 px-3 py-2 text-xs font-bold text-indigo-100';
-      const inactivo = 'flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 transition hover:bg-slate-900 hover:text-slate-100';
+      const activo = 'flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/18 px-3 py-1.5 text-xs font-bold text-indigo-100';
+      const inactivo = 'flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-400 transition hover:bg-slate-900 hover:text-slate-100';
 
       if (tab === 'code') {
         viewCode.classList.remove('hidden');
@@ -1270,6 +1301,7 @@
       document.getElementById('code-pane').classList.remove('flex');
       document.getElementById('tab-mobile-txt').textContent = 'Ver Sandbox';
       document.getElementById('tab-mobile-icon').className = 'fa-solid fa-code text-[11px]';
+      scrollAlFondo();
     }
 
     function toggleMobileCodeView() {
