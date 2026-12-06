@@ -88,29 +88,32 @@
     }
     /* Cuadro código compacto tipo VS Code / Apple */
     #copiar-codigo-box { position: relative; margin-top: 1rem; }
-    .editor-bar { display: flex; align-items: center; gap: .35rem; padding: .35rem .7rem;
+    .editor-bar { display: flex; align-items: center; justify-content: space-between; padding: .45rem .8rem;
       background: linear-gradient(90deg, #161b22, #0d1117); border-radius: 10px 10px 0 0; border: 1px solid rgba(255,255,255,0.08);
       border-bottom: none; }
+    .editor-dots { display: flex; align-items: center; gap: .35rem; }
     .dot { width: 9px; height: 9px; border-radius: 50%; }
     .dot-red { background: #ff5f56; box-shadow: 0 0 5px #ff5f5666; }
     .dot-yellow { background: #ffbd2e; box-shadow: 0 0 5px #ffbd2e66; }
     .dot-green { background: #27c93f; box-shadow: 0 0 5px #27c93f66; }
-    /* Caja de código */
-    #bloque-codigo {
+    .editor-filename { font-family: 'Fira Code', monospace; font-size: .72rem; color: var(--muted); letter-spacing: .5px; }
+    
+    /* Contenedor del código con scroll */
+    #pre-codigo-container {
+      margin: 0; padding: .8rem 1rem; overflow-x: auto; overflow-y: auto; max-height: 420px;
+      font-family: 'Fira Code', monospace; font-size: .85rem; line-height: 1.6; color: #c8f0ff;
       background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-top: none; border-radius: 0 0 10px 10px;
-      overflow: hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.35), 0 6px 20px rgba(0,0,0,0.25);
-      max-height: 360px; overflow-y: auto; font-family: 'Fira Code', monospace; font-size: .88rem; line-height: 1.6;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.35); scroll-behavior: smooth;
     }
-    #bloque-codigo pre { margin: 0; padding: .8rem 1rem; background: transparent; border: none; overflow-x: auto; color: #c8f0ff; }
     #bloque-codigo-inner { color: inherit; }
-    /* Botón copiar (esquina superior derecha del bloque) */
+    
+    /* Botón copiar */
     .copy-btn {
-      position: absolute; top: .35rem; right: .6rem; z-index: 5;
       background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #030b14; border: none;
-      padding: .3rem .6rem; border-radius: 6px; font-weight: 700; font-size: .72rem; cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,240,255,0.3); transition: transform .15s ease;
+      padding: .25rem .6rem; border-radius: 6px; font-weight: 700; font-size: .72rem; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,240,255,0.3); transition: transform .15s ease; display: inline-flex; align-items: center; gap: .3rem;
     }
-    .copy-btn:hover { transform: scale(1.06); }
+    .copy-btn:hover { transform: scale(1.05); }
     .badge { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .55rem; border-radius: 999px;
       font-size: .7rem; font-weight: 700; background: linear-gradient(90deg, rgba(0,240,255,0.1), rgba(127,0,255,0.1));
       border: 1px solid rgba(0,240,255,0.25); color: var(--accent);
@@ -202,18 +205,19 @@
         <div id="respuesta"></div>
         <!-- Cuadro código compacto y limpio -->
         <div id="copiar-codigo-box" class="hidden" style="margin-top:1rem;">
-          <div style="position:relative;">
-            <button class="copy-btn" onclick="copiarCodigo()" aria-label="Copiar código">
-              <i class="fa-regular fa-copy" style="margin-right:.25rem;"></i> Copiar
-            </button>
-            <div style="border:1px solid rgba(255,255,255,0.1); border-radius:10px; overflow:hidden; background:#0d1117; box-shadow:inset 0 0 20px rgba(0,0,0,0.35);">
-              <div class="editor-bar">
+          <div style="border:1px solid rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;">
+            <div class="editor-bar">
+              <div class="editor-dots">
                 <span class="dot dot-red"></span>
                 <span class="dot dot-yellow"></span>
                 <span class="dot dot-green"></span>
               </div>
-              <pre style="margin:0; padding:.7rem 1rem; overflow-x:auto; font-family:'Fira Code',monospace; font-size:.85rem; line-height:1.55; color:#c8f0ff;"><code id="bloque-codigo-inner" class="language-auto"></code></pre>
+              <span class="editor-filename" id="editor-filename">codigo.html</span>
+              <button class="copy-btn" onclick="copiarCodigo()" aria-label="Copiar código">
+                <i class="fa-regular fa-copy"></i> Copiar
+              </button>
             </div>
+            <pre id="pre-codigo-container"><code id="bloque-codigo-inner" class="language-auto"></code></pre>
           </div>
         </div>
       </section>
@@ -276,7 +280,7 @@
       document.getElementById("copiar-codigo-box").classList.add("hidden");
     }
 
-    /* Separa el texto explicativo del código para NO duplicarlo */
+    /* Extrae y separa el texto explicativo del código para evitar duplicados */
     function separarTextoYCodigo(texto) {
       if (!texto) return { texto: "", codigo: "" };
       
@@ -287,19 +291,18 @@
         if (codigoInterno && codigoInterno.trim()) {
           codigos.push(codigoInterno.trim());
         }
-        return ""; // Se elimina el código del texto plano superior
+        return ""; // Quita el código del texto superior
       }).trim();
 
-      // Normalizar saltos de línea repetidos
       textoLimpio = textoLimpio.replace(/\n{3,}/g, "\n\n");
 
-      // Si no vinieron triples backticks pero viene HTML completo o estructura de código
+      // Si no usó backticks pero tiene etiquetas HTML
       if (codigos.length === 0) {
         const matchHtml = texto.match(/(<!DOCTYPE[\s\S]*|<\/?[a-z][\s\S]*>)/i);
         if (matchHtml && matchHtml.index !== undefined && matchHtml.index > 0) {
           const antes = texto.substring(0, matchHtml.index).trim();
           const codigo = texto.substring(matchHtml.index).trim();
-          if (codigo.length > 30) {
+          if (codigo.length > 25) {
             return { texto: antes, codigo: codigo };
           }
         }
@@ -322,12 +325,19 @@
       }
       document.getElementById("respuesta-card").classList.remove("hidden");
       document.getElementById("respuesta").textContent = "Consultando a Lumina Pro...";
+      
+      // Instrucción estricta para que el código NUNCA se corte
+      let promptOptimizado = texto;
+      if (rol === "codigo" || /c[oó]digo|html|css|javascript|script|p[aá]gina|web|crear/i.test(texto)) {
+        promptOptimizado = `${texto}\n\n[REGLA DE SALIDA: Si entregas código web, entrega un único archivo HTML 100% COMPLETO y FUNCIONAL de principio a fin, encerrado dentro de un solo bloque \`\`\`html ... \`\`\`. Incluye <!DOCTYPE html>, <head>, <style>, <body> y cierra siempre todas las etiquetas hasta </html> sin dejar partes cortadas ni pendientes.]`;
+      }
+
       try {
         const url = `/api/gemini?model=${encodeURIComponent(modelo)}`;
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: texto, role: rol, fileName: archivo ? archivo.name : null })
+          body: JSON.stringify({ prompt: promptOptimizado, role: rol, fileName: archivo ? archivo.name : null })
         });
         if (!res.ok) {
           const errText = await res.text();
@@ -340,25 +350,33 @@
         else if (data && data.text) reply = data.text;
         else reply = JSON.stringify(data, null, 2);
 
-        // Separar explicación vs código
+        // Separar explicación de código
         const parsed = separarTextoYCodigo(reply);
         const hayCodigo = parsed.codigo && parsed.codigo.length > 0;
         const esRolCodigo = rol === "codigo";
 
-        // Mostrar únicamente la explicación arriba
+        // Mostrar solo texto explicativo arriba
         if (parsed.texto) {
           document.getElementById("respuesta").textContent = parsed.texto;
         } else if (!hayCodigo) {
           document.getElementById("respuesta").textContent = reply;
         } else {
-          document.getElementById("respuesta").textContent = "Aquí tienes el código solicitado:";
+          document.getElementById("respuesta").textContent = "Aquí tienes el código completo solicitado:";
         }
 
-        // Mostrar el código SOLO dentro del cuadro editor oscuro
+        // Mostrar código en el editor negro
         if (hayCodigo || (esRolCodigo && reply.length > 0)) {
           const codigoFinal = hayCodigo ? parsed.codigo : reply.trim();
           const inner = document.getElementById("bloque-codigo-inner");
           inner.textContent = codigoFinal;
+          
+          // Actualizar nombre de archivo en la barra
+          const filename = document.getElementById("editor-filename");
+          if (/<!DOCTYPE|<html/i.test(codigoFinal)) filename.textContent = "index.html";
+          else if (/function|const|let|var/i.test(codigoFinal)) filename.textContent = "script.js";
+          else if (/body\s*\{|\.[\w-]+\s*\{/i.test(codigoFinal)) filename.textContent = "styles.css";
+          else filename.textContent = "codigo.txt";
+
           try {
             inner.className = "language-auto";
             hljs.highlightElement(inner);
@@ -366,7 +384,12 @@
             inner.className = "language-plaintext";
             inner.textContent = codigoFinal;
           }
+
           document.getElementById("copiar-codigo-box").classList.remove("hidden");
+          
+          // Asegurar que el scroll del editor inicie arriba en <!DOCTYPE html>
+          const preContainer = document.getElementById("pre-codigo-container");
+          if (preContainer) preContainer.scrollTop = 0;
         } else {
           document.getElementById("copiar-codigo-box").classList.add("hidden");
         }
@@ -380,7 +403,7 @@
       const inner = document.getElementById("bloque-codigo-inner");
       const texto = inner ? inner.textContent : "";
       if (!texto) return;
-      navigator.clipboard.writeText(texto).then(() => alert("Código copiado"));
+      navigator.clipboard.writeText(texto).then(() => alert("Código copiado al portapapeles"));
     }
 
     document.addEventListener("DOMContentLoaded", () => {
