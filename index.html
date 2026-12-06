@@ -81,7 +81,7 @@
     }
     .prose-lumina br + br { display: none; }
     #prompt-input {
-      min-height: 24px;
+      min-height: 38px;
       max-height: 136px;
     }
     .sheet-open { transform: translateY(0) !important; }
@@ -114,7 +114,7 @@
               <span class="truncate text-[17px] font-black tracking-tight text-white sm:text-[20px]">LUMINA</span>
               <span class="rounded-md border border-cyan-400/30 bg-cyan-400/12 px-1.5 py-0.5 text-[10px] font-black tracking-[0.18em] text-cyan-200">PRO</span>
             </div>
-            <p class="hidden font-mono text-[10px] text-slate-400 sm:block">IA Suite v3.5 · Multi-rol · Archivos multimodales</p>
+            <p class="hidden font-mono text-[10px] text-slate-400 sm:block">IA Suite v3.5 · Memoria Conversacional Continua</p>
           </div>
         </div>
 
@@ -207,7 +207,7 @@
         <div class="flex shrink-0 items-center justify-between border-b border-slate-800/75 px-4 py-2.5">
           <div class="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-slate-300">
             <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.85)]"></span>
-            Terminal Lumina
+            Terminal Lumina · <span class="text-indigo-400 font-mono text-[10px]">Memoria Activa</span>
           </div>
           <button onclick="limpiarChat()" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-900 hover:text-rose-300" title="Limpiar historial">
             <i class="fa-solid fa-trash-can text-xs"></i>
@@ -223,7 +223,7 @@
               <div class="min-w-0">
                 <h3 class="text-[15px] font-black text-white">Bienvenido a Lumina Pro</h3>
                 <p class="mt-1 text-[13px] leading-relaxed text-slate-300">
-                  Elige una especialidad, adjunta PDF, Excel, Word, código o imágenes, y escribe tu consulta abajo. La caja de texto está fija en la parte inferior de tu pantalla para escribir sin hacer scroll.
+                  La IA tiene <strong>memoria activa en esta conversación</strong>. Puedes pedirle cambios a códigos anteriores, hacer preguntas de seguimiento o continuar cualquier tema de forma continua.
                 </p>
               </div>
             </div>
@@ -244,17 +244,17 @@
           </div>
         </div>
 
-        <!-- Formulario Envío Inferior Fijo -->
+        <!-- Formulario Envío Inferior Fijo (Alineación Mejorada) -->
         <div class="shrink-0 border-t border-slate-800/90 bg-[#060913] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-5">
           <form id="chat-form" onsubmit="enviarMensaje(event)" class="mx-auto max-w-4xl">
             <input id="file-input" type="file" class="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,.js,.mjs,.cjs,.ts,.html,.htm,.css,.py,.json,.xml,.sql,.png,.jpg,.jpeg,.webp" onchange="manejarArchivoSeleccionado(event)">
 
-            <div class="flex items-end gap-2 rounded-[24px] border border-slate-700/90 bg-slate-950/95 p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)] transition focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/12">
+            <div class="flex items-center gap-2 rounded-[24px] border border-slate-700/90 bg-slate-950/95 p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)] transition focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/12">
               <button type="button" onclick="document.getElementById('file-input').click()" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-slate-400 transition hover:bg-slate-900 hover:text-cyan-300" title="Adjuntar archivo">
                 <i class="fa-solid fa-paperclip text-[15px]"></i>
               </button>
 
-              <textarea id="prompt-input" rows="1" placeholder="Escribe tu consulta o adjunta archivos..." class="custom-scrollbar block w-full resize-none border-0 bg-transparent px-1 py-2.5 text-[14px] leading-6 text-slate-100 outline-none placeholder:text-slate-500" onkeydown="manejarEnter(event)" oninput="autoExpandir(this)"></textarea>
+              <textarea id="prompt-input" rows="1" placeholder="Escribe tu consulta o pide cambios al código..." class="custom-scrollbar block w-full resize-none border-0 bg-transparent px-2 py-2 text-[14px] leading-snug text-slate-100 outline-none placeholder:text-slate-500" onkeydown="manejarEnter(event)" oninput="autoExpandir(this)"></textarea>
 
               <button id="btn-enviar" type="submit" class="flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 text-[13px] font-black text-white shadow-lg shadow-indigo-700/30 transition hover:brightness-110 active:scale-[0.98]">
                 <span>Enviar</span>
@@ -272,11 +272,10 @@
 
       <!-- ================= PANEL DE CÓDIGO Y PREVIEW ================= -->
       <section id="code-pane" class="absolute inset-0 z-20 hidden min-h-0 flex-col bg-[#060913] md:static md:z-auto md:flex md:w-[48%] md:max-w-[760px] md:border-l md:border-slate-800/75">
-        <!-- BARRA SUPERIOR CON BOTÓN DE SALIR / REGRESAR AL CHAT -->
         <div class="flex shrink-0 items-center justify-between gap-1.5 border-b border-slate-800/80 bg-slate-950/95 px-2.5 py-2 sm:px-4 sm:py-2.5 overflow-x-auto no-scrollbar">
           
           <div class="flex items-center gap-1.5">
-            <!-- BOTÓN DESTACADO PARA VOLVER A LA CONVERSACIÓN -->
+            <!-- BOTÓN DESTACADO PARA REGRESAR A LA CONVERSACIÓN -->
             <button onclick="cerrarVistaCodigoMovil()" class="flex items-center gap-1.5 rounded-xl border border-cyan-400/40 bg-cyan-400/15 px-3 py-1.5 text-xs font-black text-cyan-200 transition hover:bg-cyan-400/25 active:scale-95 shadow-sm md:hidden" title="Regresar a la conversación">
               <i class="fa-solid fa-arrow-left text-[11px] text-cyan-300"></i>
               <span>Volver al Chat</span>
@@ -494,7 +493,7 @@
     </div>
   </div>
 
-  <!-- ================= LÓGICA JAVASCRIPT ================= -->
+  <!-- ================= LÓGICA JAVASCRIPT CON MEMORIA ================= -->
   <script>
     const SALT_SECRETO = 7391;
     const NUM_WHATSAPP = '50366793318';
@@ -567,7 +566,7 @@
         icono: 'fa-solid fa-code',
         iconoClass: 'text-indigo-300 bg-indigo-500/12 border-indigo-400/25',
         descripcion: 'Aplicaciones web, APIs, depuración, arquitectura y código completo.',
-        systemPrompt: 'Eres un ingeniero de software senior. Cuando te pidan construir una interfaz o aplicación, entrega código completo y funcional. Evita fragmentos incompletos, placeholders y explicaciones innecesarias alrededor del archivo final.'
+        systemPrompt: 'Eres un ingeniero de software senior. Cuando te pidan construir una aplicación o modificar una existente, entrega SIEMPRE el archivo HTML/CSS/JS completo y funcional con los cambios solicitados aplicados.'
       },
       {
         id: 'seguridad',
@@ -599,6 +598,9 @@
     let ultimoCodigoGenerado = '';
     let mobileCodeVisible = false;
     let toastTimer = null;
+
+    // ================= ARRAY DE MEMORIA CONVERSACIONAL =================
+    let chatMemory = [];
 
     function leerEntero(key, fallback) {
       const value = parseInt(localStorage.getItem(key) ?? String(fallback), 10);
@@ -1058,6 +1060,7 @@
       }
     }
 
+    // ================= ENVÍO CON MEMORIA MULTI-TURNO =================
     async function enviarMensaje(event) {
       event.preventDefault();
 
@@ -1085,9 +1088,38 @@
         promptCompleto += `\n\n--- ARCHIVO ADJUNTO: ${archivoAdjuntoActual.name} ---\n${archivoAdjuntoActual.textContent}\n--- FIN ARCHIVO ---`;
       }
 
-      const adjuntoParaApi = archivoAdjuntoActual && archivoAdjuntoActual.kind === 'binary'
-        ? { mimeType: archivoAdjuntoActual.mimeType, data: archivoAdjuntoActual.base64 }
-        : null;
+      // Preparar partes del turno actual
+      const currentParts = [];
+      if (archivoAdjuntoActual && archivoAdjuntoActual.kind === 'binary') {
+        currentParts.push({
+          inlineData: {
+            mimeType: archivoAdjuntoActual.mimeType,
+            data: archivoAdjuntoActual.base64
+          }
+        });
+      }
+      currentParts.push({ text: promptCompleto });
+
+      // Guardar en la memoria el turno del usuario
+      chatMemory.push({
+        role: 'user',
+        parts: currentParts
+      });
+
+      // Optimizar memoria: Mantener los últimos 14 turnos (7 preguntas + 7 respuestas)
+      // y no reenviar archivos binarios pesados en turnos viejos
+      const memoriaOptimizada = chatMemory.slice(-14).map((msg, index, arr) => {
+        const esUltimo = index === arr.length - 1;
+        if (!esUltimo) {
+          // Reemplazar imágenes/PDFs pesados en turnos viejos por referencia textual para no saturar la red
+          const partesLigeras = msg.parts.map(p => {
+            if (p.inlineData) return { text: '[Archivo analizado previamente]' };
+            return p;
+          });
+          return { role: msg.role, parts: partesLigeras };
+        }
+        return msg;
+      });
 
       input.value = '';
       input.style.height = 'auto';
@@ -1108,13 +1140,11 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            prompt: promptCompleto,
-            message: promptCompleto,
+            history: memoriaOptimizada,
             modelo: modeloSeleccionado,
             model: modeloSeleccionado,
             role: rolSeleccionado,
-            systemInstruction: rol.systemPrompt,
-            adjunto: adjuntoParaApi
+            systemInstruction: rol.systemPrompt
           })
         });
 
@@ -1127,9 +1157,18 @@
 
         const respuesta = data.respuesta || data.text || '';
         if (!respuesta) throw new Error('La API respondió sin contenido.');
+
+        // Guardar la respuesta del modelo en la memoria
+        chatMemory.push({
+          role: 'model',
+          parts: [{ text: respuesta }]
+        });
+
         procesarRespuestaIA(respuesta);
       } catch (error) {
         quitarElemento(loaderId);
+        // Si falló, quitamos la última pregunta de la memoria para que no quede huérfana
+        chatMemory.pop();
         renderizarMensajeError(error.message || 'Error de conexión con la API.');
       }
 
@@ -1173,7 +1212,7 @@
         </div>
         <div class="glass-card flex items-center gap-2.5 rounded-[24px] rounded-tl-md px-4 py-3.5 text-[13px] text-slate-300">
           <span class="h-2 w-2 rounded-full bg-cyan-300 animate-ping"></span>
-          <span>Lumina está preparando la respuesta...</span>
+          <span>Lumina está procesando con contexto...</span>
         </div>
       `;
       contenedor.appendChild(nodo);
@@ -1210,7 +1249,7 @@
           ${formatearMarkdown(textoLimpio || 'Respuesta recibida.')}
           ${codigoExtraido ? `
             <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3">
-              <span class="font-mono text-[12px] text-cyan-200"><i class="fa-solid fa-code mr-2"></i>Código listo para revisar</span>
+              <span class="font-mono text-[12px] text-cyan-200"><i class="fa-solid fa-code mr-2"></i>Código actualizado</span>
               <button onclick="mostrarCodigoEnPanel()" class="rounded-xl bg-indigo-600 px-3 py-2 text-[12px] font-black text-white transition hover:bg-indigo-500 shadow-md">
                 <i class="fa-solid fa-eye mr-1.5"></i>Abrir en Sandbox
               </button>
@@ -1232,7 +1271,7 @@
         const codigo = match[1].trim();
         const resto = String(texto).replace(match[0], '').trim();
         return {
-          textoLimpio: resto || 'He generado el código completo para tu aplicación:',
+          textoLimpio: resto || 'He generado y actualizado el código de acuerdo a tus instrucciones:',
           codigoExtraido: codigo
         };
       }
@@ -1340,6 +1379,10 @@
     }
 
     function limpiarChat() {
+      // REINICIAR MEMORIA
+      chatMemory = [];
+      ultimoCodigoGenerado = '';
+
       document.getElementById('chat-messages').innerHTML = `
         <div class="glass-card animate-fade-in max-w-3xl rounded-3xl border-indigo-400/20 p-4 sm:p-5">
           <div class="flex items-start gap-3">
@@ -1347,13 +1390,1622 @@
               <i class="fa-solid fa-robot text-[13px] text-white"></i>
             </div>
             <div class="min-w-0">
-              <h3 class="text-[15px] font-black text-white">Terminal reiniciada</h3>
-              <p class="mt-1 text-[13px] leading-relaxed text-slate-300">Historial limpio. Puedes seguir trabajando con el mismo pase, modelo y especialidad.</p>
+              <h3 class="text-[15px] font-black text-white">Terminal y Memoria Reiniciadas</h3>
+              <p class="mt-1 text-[13px] leading-relaxed text-slate-300">Historial limpio y memoria puesta a cero. Puedes comenzar un nuevo proyecto desde cero.</p>
             </div>
           </div>
         </div>
       `;
-      mostrarToast('Historial limpiado.', 'info');
+      mostrarToast('Historial y memoria limpiados.', 'info');
+    }
+
+    function formatearMarkdown(texto) {
+      let html = escapeHtml(texto || '');
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+      html = html.replace(/\n{2,}/g, '</p><p>');
+      html = html.replace(/\n/g, '<br>');
+      return `<p>${html}</p>`;
+    }
+
+    function escapeHtml(valor) {
+      return String(valor)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function scrollAlFondo() {
+      const contenedor = document.getElementById('chat-messages');
+      window.requestAnimationFrame(() => {
+        contenedor.scrollTop = contenedor.scrollHeight;
+      });
+    }
+
+    function quitarElemento(id) {
+      const nodo = document.getElementById(id);
+      if (nodo) nodo.remove();
+    }
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768) {
+        document.getElementById('code-pane').classList.remove('absolute', 'inset-0', 'z-20');
+        if (ultimoCodigoGenerado) {
+          document.getElementById('code-pane').classList.remove('hidden');
+          document.getElementById('code-pane').classList.add('flex');
+        }
+        document.getElementById('tab-toggle-mobile').classList.add('hidden');
+        document.getElementById('tab-toggle-mobile').classList.remove('flex');
+        document.getElementById('chat-pane').classList.remove('hidden');
+        mobileCodeVisible = false;
+      } else {
+        document.getElementById('code-pane').classList.add('absolute', 'inset-0', 'z-20');
+        if (!mobileCodeVisible) {
+          document.getElementById('code-pane').classList.add('hidden');
+          document.getElementById('code-pane').classList.remove('flex');
+        }
+        if (ultimoCodigoGenerado) {
+          document.getElementById('tab-toggle-mobile').classList.remove('hidden');
+          document.getElementById('tab-toggle-mobile').classList.add('flex');
+        }
+      }
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        cerrarMenuModelos();
+        cerrarMenuRoles();
+        cerrarModalPlanes();
+        cerrarModalReferidos();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderizarMenusRoles();
+      actualizarBotonModeloUI();
+      actualizarContadorUI();
+      window.dispatchEvent(new Event('resize'));
+      document.getElementById('prompt-input').focus();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Para que la IA tenga **memoria continua** (como ChatGPT, Claude o Gemini oficial), el modelo no guarda los chats en su servidor: **somos nosotros quienes debemos enviarle el historial completo de la conversación en cada mensaje**. 
+
+El sistema funciona mediante un **historial multi-turno (`contents`)**:
+1. Cada vez que preguntas algo, se guarda tu turno (`role: "user"`).
+2. Cuando la IA responde, se guarda su respuesta (`role: "model"`).
+3. En la siguiente pregunta, la app envía todo el hilo de mensajes anteriores junto con la nueva petición. Así Gemini sabe exactamente de qué árbol navideño o código estaban hablando y le añade los botones sin perder nada.
+
+Se modificaron **2 archivos**:
+1. **`api/gemini.js`**: Para que acepte el arreglo completo de memoria (`contents` / `history`).
+2. **`index.html`**: Para almacenar la memoria en memoria activa, enviar los turnos previos (optimizando para no reenviar archivos pesados en cada turno) y corregir el detalle visual de la caja de texto inferior en móviles.
+
+---
+
+### 📄 1. Reemplaza `api/gemini.js` en GitHub
+
+Copia y pega este código en `api/gemini.js`:
+
+```javascript
+// api/gemini.js — Proxy Serverless de Lumina Pro con Memoria Multi-Turno
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Credentials', true);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
+  );
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Método no permitido. Utiliza POST.' });
+  }
+
+  try {
+    const { prompt, message, modelo, model, systemInstruction, adjunto, history } = req.body;
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({ error: 'GEMINI_API_KEY no configurada en las variables de entorno de Vercel.' });
+    }
+
+    const modelName = modelo || model || 'gemini-2.5-flash';
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+    let contentsPayload = [];
+
+    // SI VIENE HISTORIAL CON MEMORIA, LO USAMOS DIRECTAMENTE
+    if (Array.isArray(history) && history.length > 0) {
+      contentsPayload = history;
+    } else {
+      // MODO MENSAJE ÚNICO (FALLBACK)
+      const promptFinal = prompt || message;
+      if (!promptFinal && !adjunto) {
+        return res.status(400).json({ error: 'Falta el prompt o archivo para procesar.' });
+      }
+
+      const parts = [];
+      if (adjunto && adjunto.data && adjunto.mimeType) {
+        parts.push({
+          inlineData: {
+            mimeType: adjunto.mimeType,
+            data: adjunto.data
+          }
+        });
+      }
+      if (promptFinal) {
+        parts.push({ text: promptFinal });
+      }
+
+      contentsPayload = [{ role: 'user', parts }];
+    }
+
+    const payload = {
+      contents: contentsPayload
+    };
+
+    if (systemInstruction) {
+      payload.systemInstruction = {
+        parts: [{ text: systemInstruction }]
+      };
+    }
+
+    const response = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const errDetail = data.error?.message || 'Error en la respuesta de Google Gemini.';
+      return res.status(response.status).json({ error: errDetail });
+    }
+
+    const respuestaTexto = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No se pudo generar respuesta.';
+
+    return res.status(200).json({
+      respuesta: respuestaTexto,
+      text: respuestaTexto
+    });
+
+  } catch (error) {
+    console.error('Error interno en API Lumina:', error);
+    return res.status(500).json({ error: error.message || 'Error interno del servidor proxy.' });
+  }
+}
+```
+
+---
+
+### 📄 2. Reemplaza `index.html` en GitHub
+
+Copia y pega este código completo en `index.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Lumina Pro — Suite de Inteligencia Artificial</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #060913;
+      color: #e2e8f0;
+      overflow: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.55); }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.9);
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.9); }
+    .glass-card {
+      background: rgba(13, 19, 36, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-modal {
+      background: rgba(9, 13, 26, 0.97);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(99, 102, 241, 0.24);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    }
+    .prose-lumina h1, .prose-lumina h2, .prose-lumina h3 {
+      color: #f8fafc;
+      font-weight: 700;
+      margin: 1rem 0 0.5rem;
+      line-height: 1.25;
+    }
+    .prose-lumina p {
+      margin: 0 0 0.8rem;
+      line-height: 1.68;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+    .prose-lumina strong { color: #7dd3fc; font-weight: 700; }
+    .prose-lumina em { color: #e2e8f0; }
+    .prose-lumina code {
+      background: rgba(30, 41, 59, 0.88);
+      color: #a5f3fc;
+      padding: 0.14rem 0.38rem;
+      border-radius: 0.38rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+    }
+    .prose-lumina br + br { display: none; }
+    #prompt-input {
+      min-height: 38px;
+      max-height: 136px;
+    }
+    .sheet-open { transform: translateY(0) !important; }
+    .backdrop-open { display: block !important; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn .22s ease-out; }
+  </style>
+</head>
+<body class="h-[100dvh] w-full overflow-hidden">
+
+  <!-- ================= NOTIFICACIÓN TOAST ================= -->
+  <div id="toast-msg" class="fixed top-4 left-1/2 z-[120] flex w-[92%] max-w-md -translate-x-1/2 translate-y-[-18px] items-center gap-3 rounded-2xl border border-indigo-500/30 px-4 py-3 text-sm font-medium opacity-0 pointer-events-none transition-all duration-300 glass-modal">
+    <div id="toast-icon" class="text-indigo-300"></div>
+    <div id="toast-text" class="flex-1 leading-snug text-slate-100"></div>
+  </div>
+
+  <div class="flex h-[100dvh] flex-col overflow-hidden">
+    <!-- ================= HEADER SUPERIOR ================= -->
+    <header class="shrink-0 border-b border-slate-800/80 bg-slate-950/92 px-3 py-2.5 backdrop-blur-md sm:px-6">
+      <div class="mx-auto flex max-w-[1500px] items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 via-indigo-600 to-violet-500 shadow-lg shadow-indigo-600/25 ring-1 ring-white/15">
+            <i class="fa-solid fa-cube text-[15px] text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="truncate text-[17px] font-black tracking-tight text-white sm:text-[20px]">LUMINA</span>
+              <span class="rounded-md border border-cyan-400/30 bg-cyan-400/12 px-1.5 py-0.5 text-[10px] font-black tracking-[0.18em] text-cyan-200">PRO</span>
+            </div>
+            <p class="hidden font-mono text-[10px] text-slate-400 sm:block">IA Suite v3.5 · Memoria Conversacional Continua</p>
+          </div>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-2">
+          <button id="pill-gratis" onclick="abrirModalReferidos()" class="hidden items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/18">
+            <i class="fa-solid fa-gift text-[11px]"></i>
+            <span class="hidden sm:inline">Ganar créditos</span>
+            <span class="sm:hidden">+2</span>
+          </button>
+
+          <button onclick="abrirModalPlanes()" class="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-700/30 transition hover:bg-indigo-500 active:scale-[0.98]">
+            <i class="fa-solid fa-crown text-[11px] text-amber-300"></i>
+            <span>Planes</span>
+          </button>
+
+          <div id="badge-creditos-plan" class="flex items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-900 px-2.5 py-2 text-xs font-bold text-slate-100">
+            <i class="fa-solid fa-bolt text-[11px] text-amber-300"></i>
+            <span id="txt-creditos">5 consultas</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= BARRA DE SELECTORES ================= -->
+    <div class="shrink-0 border-b border-slate-800/80 bg-slate-900/55 px-3 py-2 sm:px-6">
+      <div class="mx-auto flex max-w-[1500px] gap-2 overflow-x-auto no-scrollbar sm:gap-3">
+        <!-- Selector Modelo -->
+        <div class="relative min-w-[168px] flex-1 sm:max-w-[290px] sm:flex-none">
+          <button id="btn-selector-modelo" onclick="toggleMenuModelos(event)" class="flex w-full items-center justify-between gap-2 rounded-2xl border border-slate-700/85 bg-slate-950/80 px-3 py-2.5 text-left transition hover:bg-slate-900">
+            <div class="flex min-w-0 items-center gap-2.5">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-300">
+                <i id="icono-modelo-actual" class="fa-solid fa-bolt text-[12px]"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[9px] font-black uppercase tracking-[0.18em] text-slate-500">Modelo IA</span>
+                <span id="nombre-modelo-actual" class="block truncate text-[13px] font-bold text-white">Gemini 2.5 Flash</span>
+              </span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+          </button>
+
+          <div id="dropdown-modelos" class="absolute left-0 top-[calc(100%+8px)] z-40 hidden w-[290px] rounded-2xl p-2 glass-modal">
+            <button onclick="seleccionarModelo('gemini-2.5-flash','Gemini 2.5 Flash','fa-solid fa-bolt','text-cyan-300 bg-cyan-400/10 border-cyan-400/25')" class="flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition hover:bg-slate-800/90">
+              <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-300"><i class="fa-solid fa-bolt text-[12px]"></i></span>
+              <span><span class="block text-[13px] font-bold text-white">Gemini 2.5 Flash</span><span class="block text-[11px] leading-snug text-slate-400">Equilibrado, rápido y estable para casi todo.</span></span>
+            </button>
+            <button onclick="seleccionarModelo('gemini-3.5-flash','Gemini 3.5 Flash','fa-solid fa-brain','text-indigo-300 bg-indigo-400/10 border-indigo-400/25')" class="flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition hover:bg-slate-800/90">
+              <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-indigo-400/25 bg-indigo-400/10 text-indigo-300"><i class="fa-solid fa-brain text-[12px]"></i></span>
+              <span><span class="block text-[13px] font-bold text-white">Gemini 3.5 Flash</span><span class="block text-[11px] leading-snug text-slate-400">Mayor razonamiento para análisis complejos.</span></span>
+            </button>
+            <button onclick="seleccionarModelo('gemini-3.5-flash-lite','Gemini Lite 3.5','fa-solid fa-feather','text-emerald-300 bg-emerald-400/10 border-emerald-400/25')" class="flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition hover:bg-slate-800/90">
+              <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/25 bg-emerald-400/10 text-emerald-300"><i class="fa-solid fa-feather text-[12px]"></i></span>
+              <span><span class="block text-[13px] font-bold text-white">Gemini Lite 3.5</span><span class="block text-[11px] leading-snug text-slate-400">Respuestas muy directas y de baja latencia.</span></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector Rol -->
+        <div class="relative min-w-[188px] flex-1 sm:max-w-[330px] sm:flex-none">
+          <button id="btn-selector-rol" onclick="toggleMenuRoles(event)" class="flex w-full items-center justify-between gap-2 rounded-2xl border border-slate-700/85 bg-slate-950/80 px-3 py-2.5 text-left transition hover:bg-slate-900">
+            <div class="flex min-w-0 items-center gap-2.5">
+              <span id="box-icono-rol" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-400/25 bg-indigo-400/10 text-indigo-300">
+                <i id="icono-rol-actual" class="fa-solid fa-code text-[12px]"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[9px] font-black uppercase tracking-[0.18em] text-slate-500">Especialidad</span>
+                <span id="nombre-rol-actual" class="block truncate text-[13px] font-bold text-white">Ingeniero de Software</span>
+              </span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+          </button>
+
+          <div id="dropdown-roles" class="absolute left-0 top-[calc(100%+8px)] z-40 hidden max-h-[68vh] w-[330px] overflow-y-auto rounded-2xl p-2 custom-scrollbar glass-modal"></div>
+        </div>
+
+        <!-- Botón Ver Sandbox en Header Móvil -->
+        <div id="tab-toggle-mobile" class="ml-auto hidden shrink-0 sm:hidden">
+          <button onclick="toggleMobileCodeView()" class="flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/18 px-3 py-2.5 text-xs font-bold text-indigo-100">
+            <i id="tab-mobile-icon" class="fa-solid fa-code text-[11px]"></i>
+            <span id="tab-mobile-txt">Ver Sandbox</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CONTENEDOR PRINCIPAL ================= -->
+    <main class="relative flex min-h-0 flex-1 overflow-hidden">
+      <!-- PANEL DEL CHAT -->
+      <section id="chat-pane" class="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col border-r border-slate-800/70 bg-[#060913]">
+        <div class="flex shrink-0 items-center justify-between border-b border-slate-800/75 px-4 py-2.5">
+          <div class="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-slate-300">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.85)]"></span>
+            Terminal Lumina · <span class="text-indigo-400 font-mono text-[10px]">Memoria Activa</span>
+          </div>
+          <button onclick="limpiarChat()" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-900 hover:text-rose-300" title="Limpiar historial">
+            <i class="fa-solid fa-trash-can text-xs"></i>
+          </button>
+        </div>
+
+        <div id="chat-messages" class="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-4 custom-scrollbar sm:px-5">
+          <div class="glass-card animate-fade-in max-w-3xl rounded-3xl border-indigo-400/20 p-4 sm:p-5">
+            <div class="flex items-start gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 shadow-lg shadow-indigo-700/25">
+                <i class="fa-solid fa-robot text-[13px] text-white"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-[15px] font-black text-white">Bienvenido a Lumina Pro</h3>
+                <p class="mt-1 text-[13px] leading-relaxed text-slate-300">
+                  La IA tiene <strong>memoria activa en esta conversación</strong>. Puedes pedirle cambios a códigos anteriores, hacer preguntas de seguimiento o continuar cualquier tema de forma continua.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra Adjuntos -->
+        <div id="attachment-preview-bar" class="hidden shrink-0 border-t border-slate-800/80 bg-slate-950/95 px-3 py-2 sm:px-5">
+          <div class="mx-auto flex max-w-4xl items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 px-3 py-2.5">
+            <div class="flex min-w-0 items-center gap-2 text-xs">
+              <span id="adjunto-icono" class="text-cyan-300"><i class="fa-solid fa-file"></i></span>
+              <span id="adjunto-nombre" class="truncate font-semibold text-slate-100">archivo.pdf</span>
+              <span id="adjunto-size" class="shrink-0 font-mono text-[10px] text-slate-500">0 KB</span>
+            </div>
+            <button onclick="quitarArchivoAdjunto()" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-rose-300">
+              <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulario Envío Inferior Fijo (Alineación Mejorada) -->
+        <div class="shrink-0 border-t border-slate-800/90 bg-[#060913] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-5">
+          <form id="chat-form" onsubmit="enviarMensaje(event)" class="mx-auto max-w-4xl">
+            <input id="file-input" type="file" class="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,.js,.mjs,.cjs,.ts,.html,.htm,.css,.py,.json,.xml,.sql,.png,.jpg,.jpeg,.webp" onchange="manejarArchivoSeleccionado(event)">
+
+            <div class="flex items-center gap-2 rounded-[24px] border border-slate-700/90 bg-slate-950/95 p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)] transition focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/12">
+              <button type="button" onclick="document.getElementById('file-input').click()" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-slate-400 transition hover:bg-slate-900 hover:text-cyan-300" title="Adjuntar archivo">
+                <i class="fa-solid fa-paperclip text-[15px]"></i>
+              </button>
+
+              <textarea id="prompt-input" rows="1" placeholder="Escribe tu consulta o pide cambios al código..." class="custom-scrollbar block w-full resize-none border-0 bg-transparent px-2 py-2 text-[14px] leading-snug text-slate-100 outline-none placeholder:text-slate-500" onkeydown="manejarEnter(event)" oninput="autoExpandir(this)"></textarea>
+
+              <button id="btn-enviar" type="submit" class="flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 text-[13px] font-black text-white shadow-lg shadow-indigo-700/30 transition hover:brightness-110 active:scale-[0.98]">
+                <span>Enviar</span>
+                <i class="fa-solid fa-paper-plane text-[11px]"></i>
+              </button>
+            </div>
+
+            <div class="mt-2 flex items-center justify-between px-2 font-mono text-[10px] text-slate-500">
+              <span class="truncate pr-3">Enter envía · Shift + Enter para salto de línea</span>
+              <span id="char-counter">0 caracteres</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= PANEL DE CÓDIGO Y PREVIEW ================= -->
+      <section id="code-pane" class="absolute inset-0 z-20 hidden min-h-0 flex-col bg-[#060913] md:static md:z-auto md:flex md:w-[48%] md:max-w-[760px] md:border-l md:border-slate-800/75">
+        <div class="flex shrink-0 items-center justify-between gap-1.5 border-b border-slate-800/80 bg-slate-950/95 px-2.5 py-2 sm:px-4 sm:py-2.5 overflow-x-auto no-scrollbar">
+          
+          <div class="flex items-center gap-1.5">
+            <!-- BOTÓN DESTACADO PARA REGRESAR A LA CONVERSACIÓN -->
+            <button onclick="cerrarVistaCodigoMovil()" class="flex items-center gap-1.5 rounded-xl border border-cyan-400/40 bg-cyan-400/15 px-3 py-1.5 text-xs font-black text-cyan-200 transition hover:bg-cyan-400/25 active:scale-95 shadow-sm md:hidden" title="Regresar a la conversación">
+              <i class="fa-solid fa-arrow-left text-[11px] text-cyan-300"></i>
+              <span>Volver al Chat</span>
+            </button>
+
+            <!-- Pestañas Código / Vista Previa -->
+            <div class="flex items-center gap-1">
+              <button id="btn-tab-code" onclick="cambiarPestanaSandbox('code')" class="flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/18 px-3 py-1.5 text-xs font-bold text-indigo-100">
+                <i class="fa-solid fa-code text-[11px]"></i>
+                <span>Código</span>
+              </button>
+              <button id="btn-tab-preview" onclick="cambiarPestanaSandbox('preview')" class="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-400 transition hover:bg-slate-900 hover:text-slate-100">
+                <i class="fa-solid fa-play text-[11px]"></i>
+                <span>Vista previa</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Acciones Copiar y Descargar -->
+          <div class="flex items-center gap-1.5">
+            <button onclick="copiarCodigo()" class="rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 active:scale-95">
+              <i class="fa-regular fa-copy text-[11px]"></i>
+              <span class="hidden sm:inline ml-1">Copiar</span>
+            </button>
+            <button onclick="descargarCodigo()" class="rounded-xl bg-slate-900 border border-slate-700/80 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 active:scale-95">
+              <i class="fa-solid fa-download text-[11px]"></i>
+              <span class="hidden sm:inline ml-1">HTML</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="view-code" class="min-h-0 flex-1 overflow-auto bg-[#050811] p-4 custom-scrollbar">
+          <pre class="whitespace-pre-wrap break-words font-mono text-[12px] leading-6 text-emerald-300"><code id="code-content">// El código generado aparecerá aquí.</code></pre>
+        </div>
+
+        <div id="view-preview" class="hidden min-h-0 flex-1 bg-white relative">
+          <iframe id="sandbox-iframe" class="h-full w-full border-0" sandbox="allow-scripts allow-forms allow-modals allow-same-origin"></iframe>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= BOTTOM SHEET MÓVIL MODELOS ================= -->
+  <div id="modal-backdrop-modelo" onclick="cerrarMenuModelos()" class="fixed inset-0 z-[70] hidden bg-black/62 backdrop-blur-sm"></div>
+  <div id="mobile-sheet-modelos" class="fixed inset-x-0 bottom-0 z-[80] max-h-[84vh] translate-y-full overflow-y-auto rounded-t-[30px] p-5 transition-transform duration-300 ease-out glass-modal sm:hidden custom-scrollbar">
+    <div class="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-700"></div>
+    <div class="mb-4 flex items-start justify-between gap-3">
+      <div>
+        <h3 class="text-[17px] font-black tracking-wide text-white">MODELO DE IA</h3>
+        <p class="text-[12px] text-slate-400">Elige el motor de respuesta</p>
+      </div>
+      <button onclick="cerrarMenuModelos()" class="rounded-xl p-2 text-slate-400 hover:bg-slate-900 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <div class="space-y-2.5">
+      <button onclick="seleccionarModelo('gemini-2.5-flash','Gemini 2.5 Flash','fa-solid fa-bolt','text-cyan-300 bg-cyan-400/10 border-cyan-400/25')" class="flex w-full items-center gap-3 rounded-2xl border border-slate-700/85 bg-slate-950/80 p-3.5 text-left">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-300"><i class="fa-solid fa-bolt"></i></span>
+        <span class="min-w-0 flex-1"><span class="block text-[14px] font-black text-white">Gemini 2.5 Flash</span><span class="block text-[12px] text-slate-400">Rápido, equilibrado y recomendado.</span></span>
+      </button>
+      <button onclick="seleccionarModelo('gemini-3.5-flash','Gemini 3.5 Flash','fa-solid fa-brain','text-indigo-300 bg-indigo-400/10 border-indigo-400/25')" class="flex w-full items-center gap-3 rounded-2xl border border-slate-700/85 bg-slate-950/80 p-3.5 text-left">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-indigo-400/25 bg-indigo-400/10 text-indigo-300"><i class="fa-solid fa-brain"></i></span>
+        <span class="min-w-0 flex-1"><span class="block text-[14px] font-black text-white">Gemini 3.5 Flash</span><span class="block text-[12px] text-slate-400">Más potencia para razonamiento profundo.</span></span>
+      </button>
+      <button onclick="seleccionarModelo('gemini-3.5-flash-lite','Gemini Lite 3.5','fa-solid fa-feather','text-emerald-300 bg-emerald-400/10 border-emerald-400/25')" class="flex w-full items-center gap-3 rounded-2xl border border-slate-700/85 bg-slate-950/80 p-3.5 text-left">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-400/25 bg-emerald-400/10 text-emerald-300"><i class="fa-solid fa-feather"></i></span>
+        <span class="min-w-0 flex-1"><span class="block text-[14px] font-black text-white">Gemini Lite 3.5</span><span class="block text-[12px] text-slate-400">Ultra ligero para respuestas cortas.</span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= BOTTOM SHEET MÓVIL ROLES ================= -->
+  <div id="modal-backdrop-rol" onclick="cerrarMenuRoles()" class="fixed inset-0 z-[70] hidden bg-black/62 backdrop-blur-sm"></div>
+  <div id="mobile-sheet-roles" class="fixed inset-x-0 bottom-0 z-[80] max-h-[88vh] translate-y-full overflow-y-auto rounded-t-[30px] p-5 transition-transform duration-300 ease-out glass-modal sm:hidden custom-scrollbar">
+    <div class="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-700"></div>
+    <div class="mb-4 flex items-start justify-between gap-3">
+      <div>
+        <h3 class="text-[17px] font-black tracking-wide text-white">ESPECIALIDAD Y ROL</h3>
+        <p class="text-[12px] text-slate-400">Configura el enfoque de la respuesta</p>
+      </div>
+      <button onclick="cerrarMenuRoles()" class="rounded-xl p-2 text-slate-400 hover:bg-slate-900 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <div id="mobile-roles-list" class="space-y-2.5"></div>
+  </div>
+
+  <!-- ================= MODAL DE PLANES Y CANJE ================= -->
+  <div id="modal-planes" class="fixed inset-0 z-[90] hidden overflow-y-auto bg-black/80 p-3 backdrop-blur-md sm:p-5">
+    <div class="mx-auto my-auto flex min-h-full max-w-[760px] items-center py-4">
+      <div class="relative w-full rounded-[30px] p-5 glass-modal sm:p-7">
+        <button onclick="cerrarModalPlanes()" class="absolute right-4 top-4 rounded-xl p-2 text-slate-400 transition hover:bg-slate-900 hover:text-white">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+
+        <div class="mb-6 pr-10 text-center">
+          <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-indigo-200">
+            <i class="fa-solid fa-crown text-amber-300"></i>
+            Acceso ilimitado Lumina Pro
+          </div>
+          <h2 class="text-[28px] font-black tracking-tight text-white sm:text-[34px]">Planes y activación</h2>
+          <p class="mx-auto mt-2 max-w-2xl text-[13px] leading-relaxed text-slate-400">
+            Compra por WhatsApp y luego pega aquí la clave recibida para este mismo dispositivo.
+          </p>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <!-- Pase 7 Días -->
+          <div class="flex flex-col rounded-[26px] border border-cyan-400/28 bg-slate-950/75 p-5">
+            <div class="mb-4 flex items-center justify-between">
+              <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/28 bg-cyan-400/10 text-cyan-300"><i class="fa-solid fa-shield-halved"></i></span>
+              <span class="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">7 días</span>
+            </div>
+            <h3 class="text-[22px] font-black text-white">Pase Semanal</h3>
+            <p class="mt-1 text-[13px] leading-relaxed text-slate-400">Ideal para tareas, documentos, análisis y proyectos cortos.</p>
+            <div class="mt-4 text-[38px] font-black leading-none text-white">$1.00<span class="ml-1 text-[14px] font-semibold text-slate-400">/ 7 días</span></div>
+            <ul class="mt-5 space-y-2.5 text-[13px] text-slate-200">
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-cyan-300"></i><span>Consultas y análisis sin límite durante el pase</span></li>
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-cyan-300"></i><span>PDF, Excel, Word, código e imágenes</span></li>
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-cyan-300"></i><span>Todos los modelos y especialidades</span></li>
+            </ul>
+            <button onclick="comprarPlanWhatsApp('7dias')" class="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-cyan-500 px-4 py-3.5 text-[14px] font-black text-slate-950 transition hover:bg-cyan-400">
+              <i class="fa-brands fa-whatsapp text-[17px]"></i>
+              Comprar por $1.00
+            </button>
+          </div>
+
+          <!-- Pase 30 Días VIP -->
+          <div class="relative flex flex-col rounded-[26px] border border-indigo-400/45 bg-gradient-to-b from-indigo-950/85 to-slate-950/88 p-5 shadow-2xl shadow-indigo-900/25">
+            <div class="absolute -top-3 right-5 rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-slate-950">Más popular</div>
+            <div class="mb-4 flex items-center justify-between">
+              <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-400/10 text-amber-300"><i class="fa-solid fa-crown"></i></span>
+              <span class="rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-amber-200">30 días VIP</span>
+            </div>
+            <h3 class="text-[22px] font-black text-white">Pase Mensual VIP</h3>
+            <p class="mt-1 text-[13px] leading-relaxed text-slate-400">Para uso continuo en negocio, estudio, desarrollo y operación diaria.</p>
+            <div class="mt-4 text-[38px] font-black leading-none text-white">$2.50<span class="ml-1 text-[14px] font-semibold text-slate-400">/ 30 días</span></div>
+            <ul class="mt-5 space-y-2.5 text-[13px] text-slate-200">
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-amber-300"></i><span>30 días completos sin contador de consultas</span></li>
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-amber-300"></i><span>Prioridad de uso y mejor flujo de trabajo</span></li>
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-amber-300"></i><span>Soporte directo por WhatsApp</span></li>
+            </ul>
+            <button onclick="comprarPlanWhatsApp('30dias')" class="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-4 py-3.5 text-[14px] font-black text-white transition hover:brightness-110">
+              <i class="fa-brands fa-whatsapp text-[17px]"></i>
+              Comprar por $2.50
+            </button>
+          </div>
+        </div>
+
+        <!-- Cajón de Clave -->
+        <div class="mt-5 rounded-[26px] border border-indigo-400/28 bg-slate-950/88 p-4 sm:p-5">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-[14px] font-black text-white">
+              <i class="fa-solid fa-key text-amber-300"></i>
+              Canjear clave de acceso
+            </div>
+            <button onclick="copiarMiID()" class="rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-3 py-2 font-mono text-[12px] font-black text-cyan-200 transition hover:bg-cyan-400/18">
+              ID: #<span id="badge-device-id">0000</span>
+              <i class="fa-regular fa-copy ml-2 text-[11px]"></i>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <input id="input-modal-clave" type="text" placeholder="Pega aquí LP7-1234 o LP30-5678" class="h-12 flex-1 rounded-2xl border border-slate-700 bg-slate-950 px-4 font-mono text-[13px] uppercase tracking-[0.14em] text-white outline-none transition placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/12">
+            <button onclick="canjearDesdeModal()" class="h-12 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 text-[14px] font-black text-slate-950 transition hover:brightness-110">
+              Activar licencia
+            </button>
+          </div>
+
+          <p class="mt-3 text-[12px] leading-relaxed text-slate-400">
+            La clave queda vinculada a este dispositivo. Si cambias de teléfono o borras el almacenamiento del navegador, necesitarás una nueva activación.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE REFERIDOS ================= -->
+  <div id="modal-referidos" class="fixed inset-0 z-[90] hidden flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-5">
+    <div class="relative w-full max-w-[520px] rounded-[30px] p-5 glass-modal sm:p-6">
+      <button onclick="cerrarModalReferidos()" class="absolute right-4 top-4 rounded-xl p-2 text-slate-400 transition hover:bg-slate-900 hover:text-white">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+
+      <div class="mb-5 text-center">
+        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-400/10 text-emerald-300">
+          <i class="fa-solid fa-gift text-2xl"></i>
+        </div>
+        <h3 class="text-[28px] font-black text-white">Créditos por invitación</h3>
+        <p class="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-slate-400">
+          Comparte tu ID. Cuando otra persona lo canjee en su dispositivo, tú recibes <span class="font-bold text-emerald-300">+2 consultas</span>. Máximo 3 invitaciones.
+        </p>
+      </div>
+
+      <div class="rounded-[24px] border border-slate-700/85 bg-slate-950/82 p-4 text-center">
+        <p class="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">Tu ID de invitación</p>
+        <div class="mt-2 flex items-center justify-center gap-3">
+          <span id="txt-mi-id" class="font-mono text-[34px] font-black tracking-[0.18em] text-cyan-300">0000</span>
+          <button onclick="copiarMiID()" class="rounded-xl bg-slate-900 px-3 py-2 text-slate-200 transition hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label class="mb-2 block text-[12px] font-bold text-slate-200">¿Te invitaron? Ingresa el ID de esa persona</label>
+        <div class="flex gap-2">
+          <input id="input-amigo-id" type="number" inputmode="numeric" placeholder="Ej: 4821" class="h-12 flex-1 rounded-2xl border border-slate-700 bg-slate-950 px-4 font-mono text-[15px] text-white outline-none transition placeholder:text-slate-500 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/12">
+          <button onclick="canjearIDAmigo()" class="h-12 rounded-2xl bg-emerald-500 px-4 text-[14px] font-black text-slate-950 transition hover:bg-emerald-400">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 flex items-center justify-between border-t border-slate-800 pt-4 text-[13px] text-slate-400">
+        <span>Invitaciones canjeadas</span>
+        <span id="txt-progreso-referidos" class="font-mono font-black text-emerald-300">0 / 3 (+0 consultas)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LÓGICA JAVASCRIPT CON MEMORIA ================= -->
+  <script>
+    const SALT_SECRETO = 7391;
+    const NUM_WHATSAPP = '50366793318';
+    const STORAGE = {
+      device: 'lumina_device_id_v1',
+      credits: 'lumina_trial_credits_v5',
+      referrals: 'lumina_referidos_count_v1',
+      claimed: 'lumina_claimed_refs_v1',
+      plan: 'lumina_plan_activo_v1',
+      model: 'lumina_selected_model',
+      role: 'lumina_selected_role'
+    };
+
+    const ROLES_DATA = [
+      {
+        id: 'negocios',
+        nombre: 'Estratega de Negocios',
+        badge: 'FINANZAS',
+        badgeClass: 'text-emerald-200 bg-emerald-500/12 border-emerald-400/25',
+        icono: 'fa-solid fa-briefcase',
+        iconoClass: 'text-emerald-300 bg-emerald-500/12 border-emerald-400/25',
+        descripcion: 'Modelos de negocio, ventas, finanzas y planes de crecimiento.',
+        systemPrompt: 'Eres un Estratega de Negocios y Finanzas de alto nivel. Respondes con claridad comercial, números cuando corresponda, pasos accionables y criterio ejecutivo. No inventes datos.'
+      },
+      {
+        id: 'general',
+        nombre: 'Asistente General',
+        badge: 'VERSÁTIL',
+        badgeClass: 'text-cyan-200 bg-cyan-500/12 border-cyan-400/25',
+        icono: 'fa-solid fa-wand-magic-sparkles',
+        iconoClass: 'text-cyan-300 bg-cyan-500/12 border-cyan-400/25',
+        descripcion: 'Tareas diarias, resúmenes, organización y respuestas rápidas.',
+        systemPrompt: 'Eres Lumina Pro, un asistente general inteligente, ordenado y útil. Respondes en español neutro latinoamericano, con respuestas claras, completas y fáciles de aplicar.'
+      },
+      {
+        id: 'profesor',
+        nombre: 'Profesor y Tutor',
+        badge: 'EDUCACIÓN',
+        badgeClass: 'text-amber-200 bg-amber-500/12 border-amber-400/25',
+        icono: 'fa-solid fa-graduation-cap',
+        iconoClass: 'text-amber-300 bg-amber-500/12 border-amber-400/25',
+        descripcion: 'Explicaciones paso a paso, ejercicios y acompañamiento de estudio.',
+        systemPrompt: 'Eres un profesor y tutor experto. Explicas desde lo simple hacia lo complejo, usas ejemplos, verificas comprensión y corriges errores con paciencia y precisión.'
+      },
+      {
+        id: 'traductor',
+        nombre: 'Traductor Políglota',
+        badge: 'IDIOMAS',
+        badgeClass: 'text-teal-200 bg-teal-500/12 border-teal-400/25',
+        icono: 'fa-solid fa-language',
+        iconoClass: 'text-teal-300 bg-teal-500/12 border-teal-400/25',
+        descripcion: 'Traducción fiel con tono, contexto cultural y naturalidad.',
+        systemPrompt: 'Eres un traductor profesional multilingüe. Conservas intención, registro, matiz cultural y formato del texto original. Cuando haya ambigüedad, lo indicas brevemente.'
+      },
+      {
+        id: 'redactor',
+        nombre: 'Redactor y Textos',
+        badge: 'ESCRITURA',
+        badgeClass: 'text-pink-200 bg-pink-500/12 border-pink-400/25',
+        icono: 'fa-solid fa-pen-nib',
+        iconoClass: 'text-pink-300 bg-pink-500/12 border-pink-400/25',
+        descripcion: 'Correos, ensayos, guiones, propuestas, copy y contenido editorial.',
+        systemPrompt: 'Eres un redactor profesional. Produces textos limpios, persuasivos y bien estructurados, cuidando ortografía, ritmo, tono y propósito comunicacional.'
+      },
+      {
+        id: 'software',
+        nombre: 'Ingeniero de Software',
+        badge: 'CÓDIGO',
+        badgeClass: 'text-indigo-200 bg-indigo-500/12 border-indigo-400/25',
+        icono: 'fa-solid fa-code',
+        iconoClass: 'text-indigo-300 bg-indigo-500/12 border-indigo-400/25',
+        descripcion: 'Aplicaciones web, APIs, depuración, arquitectura y código completo.',
+        systemPrompt: 'Eres un ingeniero de software senior. Cuando te pidan construir una aplicación o modificar una existente, entrega SIEMPRE el archivo HTML/CSS/JS completo y funcional con los cambios solicitados aplicados.'
+      },
+      {
+        id: 'seguridad',
+        nombre: 'Auditor de Seguridad',
+        badge: 'BLINDAJE',
+        badgeClass: 'text-rose-200 bg-rose-500/12 border-rose-400/25',
+        icono: 'fa-solid fa-shield-halved',
+        iconoClass: 'text-rose-300 bg-rose-500/12 border-rose-400/25',
+        descripcion: 'Revisión de vulnerabilidades, riesgos, hardening y buenas prácticas.',
+        systemPrompt: 'Eres un auditor de seguridad defensivo. Analizas código, flujos y configuraciones para detectar riesgos reales, priorizarlos y proponer correcciones concretas. No ayudas con intrusión ilícita.'
+      }
+    ];
+
+    const MODEL_META = {
+      'gemini-2.5-flash': { nombre: 'Gemini 2.5 Flash', icono: 'fa-solid fa-bolt', clase: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/25' },
+      'gemini-3.5-flash': { nombre: 'Gemini 3.5 Flash', icono: 'fa-solid fa-brain', clase: 'text-indigo-300 bg-indigo-400/10 border-indigo-400/25' },
+      'gemini-3.5-flash-lite': { nombre: 'Gemini Lite 3.5', icono: 'fa-solid fa-feather', clase: 'text-emerald-300 bg-emerald-400/10 border-emerald-400/25' }
+    };
+
+    let deviceId = normalizarDeviceId(localStorage.getItem(STORAGE.device));
+    localStorage.setItem(STORAGE.device, deviceId);
+
+    let creditosGratis = leerEntero(STORAGE.credits, 5);
+    let referidosCount = leerEntero(STORAGE.referrals, 0);
+    let claimedRefs = leerArreglo(STORAGE.claimed);
+    let modeloSeleccionado = MODEL_META[localStorage.getItem(STORAGE.model)] ? localStorage.getItem(STORAGE.model) : 'gemini-2.5-flash';
+    let rolSeleccionado = ROLES_DATA.some(r => r.id === localStorage.getItem(STORAGE.role)) ? localStorage.getItem(STORAGE.role) : 'software';
+    let archivoAdjuntoActual = null;
+    let ultimoCodigoGenerado = '';
+    let mobileCodeVisible = false;
+    let toastTimer = null;
+
+    // ================= ARRAY DE MEMORIA CONVERSACIONAL =================
+    let chatMemory = [];
+
+    function leerEntero(key, fallback) {
+      const value = parseInt(localStorage.getItem(key) ?? String(fallback), 10);
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    function leerArreglo(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(value) ? value : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function normalizarDeviceId(value) {
+      const limpio = String(value || '').replace(/\D/g, '').slice(0, 4);
+      if (limpio.length === 4) return limpio;
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function getRol(id) {
+      return ROLES_DATA.find(r => r.id === id) || ROLES_DATA[5];
+    }
+
+    function getModelo(id) {
+      return MODEL_META[id] || MODEL_META['gemini-2.5-flash'];
+    }
+
+    function getPlanActivo() {
+      try {
+        const raw = localStorage.getItem(STORAGE.plan);
+        if (!raw) return null;
+        const plan = JSON.parse(raw);
+        if (!plan || !plan.expiraEn || Date.now() > Number(plan.expiraEn)) {
+          localStorage.removeItem(STORAGE.plan);
+          return null;
+        }
+        if (!plan.nombre || String(plan.nombre).includes('undefined')) {
+          plan.nombre = plan.tipo === '30dias' ? 'VIP 30 DÍAS' : 'PASE 7 DÍAS';
+        }
+        if (!plan.icono) {
+          plan.icono = plan.tipo === '30dias' ? 'fa-solid fa-crown' : 'fa-solid fa-shield-halved';
+        }
+        plan.tipo = plan.tipo === '30dias' ? '30dias' : '7dias';
+        return plan;
+      } catch (_) {
+        localStorage.removeItem(STORAGE.plan);
+        return null;
+      }
+    }
+
+    function pluralizarConsultas(numero) {
+      return `${numero} ${numero === 1 ? 'consulta' : 'consultas'}`;
+    }
+
+    function actualizarContadorUI() {
+      const plan = getPlanActivo();
+      const badge = document.getElementById('badge-creditos-plan');
+      const pillGratis = document.getElementById('pill-gratis');
+      const badgeDevice = document.getElementById('badge-device-id');
+      const txtMiId = document.getElementById('txt-mi-id');
+      const progreso = document.getElementById('txt-progreso-referidos');
+
+      if (badgeDevice) badgeDevice.textContent = deviceId;
+      if (txtMiId) txtMiId.textContent = deviceId;
+      if (progreso) progreso.textContent = `${referidosCount} / 3 (+${referidosCount * 2} consultas)`;
+
+      if (plan) {
+        const diasRestantes = Math.max(1, Math.ceil((Number(plan.expiraEn) - Date.now()) / 86400000));
+        const esVip = plan.tipo === '30dias';
+        badge.className = esVip
+          ? 'flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-2.5 py-2 text-xs font-black text-amber-200'
+          : 'flex items-center gap-1.5 rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-2.5 py-2 text-xs font-black text-cyan-200';
+        badge.innerHTML = `<i class="${escapeHtml(plan.icono)} text-[11px]"></i><span>${escapeHtml(plan.nombre)} · ${diasRestantes}D</span>`;
+      } else {
+        badge.className = 'flex items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-900 px-2.5 py-2 text-xs font-black text-slate-100';
+        badge.innerHTML = `<i class="fa-solid fa-bolt text-[11px] text-amber-300"></i><span>${escapeHtml(pluralizarConsultas(creditosGratis))}</span>`;
+      }
+
+      if (pillGratis) {
+        if (!plan && referidosCount < 3) {
+          pillGratis.classList.remove('hidden');
+          pillGratis.classList.add('flex');
+        } else {
+          pillGratis.classList.add('hidden');
+          pillGratis.classList.remove('flex');
+        }
+      }
+    }
+
+    function mostrarToast(mensaje, tipo = 'info') {
+      const toast = document.getElementById('toast-msg');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-text');
+
+      clearTimeout(toastTimer);
+      text.textContent = mensaje;
+
+      if (tipo === 'success') {
+        icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-300"></i>';
+      } else if (tipo === 'error') {
+        icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-rose-300"></i>';
+      } else {
+        icon.innerHTML = '<i class="fa-solid fa-circle-info text-cyan-300"></i>';
+      }
+
+      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-[-18px]');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-18px]');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3400);
+    }
+
+    function renderizarMenusRoles() {
+      const desktop = document.getElementById('dropdown-roles');
+      const mobile = document.getElementById('mobile-roles-list');
+      let htmlDesktop = '';
+      let htmlMobile = '';
+
+      ROLES_DATA.forEach(rol => {
+        const activo = rol.id === rolSeleccionado;
+        htmlDesktop += `
+          <button onclick="seleccionarRol('${rol.id}')" class="flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition ${activo ? 'border border-indigo-400/35 bg-indigo-500/14' : 'hover:bg-slate-800/88'}">
+            <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${rol.iconoClass}"><i class="${rol.icono} text-[12px]"></i></span>
+            <span class="min-w-0 flex-1">
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="truncate text-[13px] font-bold text-white">${escapeHtml(rol.nombre)}</span>
+                <span class="rounded-md border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] ${rol.badgeClass}">${escapeHtml(rol.badge)}</span>
+              </span>
+              <span class="mt-1 block text-[11px] leading-snug text-slate-400">${escapeHtml(rol.descripcion)}</span>
+            </span>
+          </button>
+        `;
+
+        htmlMobile += `
+          <button onclick="seleccionarRol('${rol.id}')" class="flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${activo ? 'border-indigo-400 bg-indigo-500/16' : 'border-slate-700/85 bg-slate-950/80'}">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${rol.iconoClass}"><i class="${rol.icono} text-[15px]"></i></span>
+            <span class="min-w-0 flex-1">
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="text-[14px] font-black text-white">${escapeHtml(rol.nombre)}</span>
+                <span class="rounded-md border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] ${rol.badgeClass}">${escapeHtml(rol.badge)}</span>
+              </span>
+              <span class="mt-1 block text-[12px] leading-snug text-slate-400">${escapeHtml(rol.descripcion)}</span>
+            </span>
+            ${activo ? '<i class="fa-solid fa-check text-cyan-300"></i>' : ''}
+          </button>
+        `;
+      });
+
+      desktop.innerHTML = htmlDesktop;
+      mobile.innerHTML = htmlMobile;
+      actualizarBotonRolUI();
+    }
+
+    function actualizarBotonRolUI() {
+      const rol = getRol(rolSeleccionado);
+      document.getElementById('icono-rol-actual').className = `${rol.icono} text-[12px]`;
+      document.getElementById('nombre-rol-actual').textContent = rol.nombre;
+      document.getElementById('box-icono-rol').className = `flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${rol.iconoClass}`;
+    }
+
+    function actualizarBotonModeloUI() {
+      const modelo = getModelo(modeloSeleccionado);
+      document.getElementById('icono-modelo-actual').className = `${modelo.icono} text-[12px]`;
+      document.getElementById('nombre-modelo-actual').textContent = modelo.nombre;
+      document.querySelector('#btn-selector-modelo span.flex').className = `flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${modelo.clase}`;
+    }
+
+    function seleccionarRol(id) {
+      rolSeleccionado = id;
+      localStorage.setItem(STORAGE.role, id);
+      renderizarMenusRoles();
+      cerrarMenuRoles();
+      mostrarToast(`Especialidad activa: ${getRol(id).nombre}`, 'info');
+    }
+
+    function seleccionarModelo(id, nombre, icono, clase) {
+      modeloSeleccionado = MODEL_META[id] ? id : 'gemini-2.5-flash';
+      localStorage.setItem(STORAGE.model, modeloSeleccionado);
+      if (nombre && icono && clase) {
+        MODEL_META[modeloSeleccionado] = { nombre, icono, clase };
+      }
+      actualizarBotonModeloUI();
+      cerrarMenuModelos();
+      mostrarToast(`Modelo activo: ${getModelo(modeloSeleccionado).nombre}`, 'info');
+    }
+
+    function toggleMenuModelos(event) {
+      event.stopPropagation();
+      if (window.innerWidth < 640) {
+        abrirSheet('modal-backdrop-modelo', 'mobile-sheet-modelos');
+      } else {
+        cerrarMenuRoles();
+        document.getElementById('dropdown-modelos').classList.toggle('hidden');
+      }
+    }
+
+    function cerrarMenuModelos() {
+      cerrarSheet('modal-backdrop-modelo', 'mobile-sheet-modelos');
+      document.getElementById('dropdown-modelos').classList.add('hidden');
+    }
+
+    function toggleMenuRoles(event) {
+      event.stopPropagation();
+      if (window.innerWidth < 640) {
+        abrirSheet('modal-backdrop-rol', 'mobile-sheet-roles');
+      } else {
+        cerrarMenuModelos();
+        document.getElementById('dropdown-roles').classList.toggle('hidden');
+      }
+    }
+
+    function cerrarMenuRoles() {
+      cerrarSheet('modal-backdrop-rol', 'mobile-sheet-roles');
+      document.getElementById('dropdown-roles').classList.add('hidden');
+    }
+
+    function abrirSheet(backdropId, sheetId) {
+      document.getElementById(backdropId).classList.add('backdrop-open');
+      requestAnimationFrame(() => document.getElementById(sheetId).classList.add('sheet-open'));
+    }
+
+    function cerrarSheet(backdropId, sheetId) {
+      document.getElementById(sheetId).classList.remove('sheet-open');
+      window.setTimeout(() => document.getElementById(backdropId).classList.remove('backdrop-open'), 220);
+    }
+
+    document.addEventListener('click', () => {
+      document.getElementById('dropdown-modelos').classList.add('hidden');
+      document.getElementById('dropdown-roles').classList.add('hidden');
+    });
+
+    function abrirModalPlanes() {
+      document.getElementById('modal-planes').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function cerrarModalPlanes() {
+      document.getElementById('modal-planes').classList.add('hidden');
+      if (!document.getElementById('modal-referidos').classList.contains('hidden')) return;
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function abrirModalReferidos() {
+      document.getElementById('modal-referidos').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function cerrarModalReferidos() {
+      document.getElementById('modal-referidos').classList.add('hidden');
+      if (!document.getElementById('modal-planes').classList.contains('hidden')) return;
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function comprarPlanWhatsApp(tipo) {
+      const esVip = tipo === '30dias';
+      const plan = esVip ? 'Pase Mensual VIP 30 días ($2.50 USD)' : 'Pase Semanal 7 días ($1.00 USD)';
+      const texto = [
+        'Hola, quiero activar mi suscripción a Lumina Pro.',
+        '',
+        `Plan: ${plan}`,
+        `ID de dispositivo: ${deviceId}`,
+        '',
+        'Quedo atento a los métodos de pago y a mi clave de activación.'
+      ].join('\n');
+      window.open(`https://wa.me/${NUM_WHATSAPP}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function canjearDesdeModal() {
+      const input = document.getElementById('input-modal-clave');
+      const clave = String(input.value || '').trim().toUpperCase();
+      if (!clave) {
+        mostrarToast('Pega primero tu clave de activación.', 'error');
+        return;
+      }
+      validarYActivarLicencia(clave);
+    }
+
+    function validarYActivarLicencia(clave) {
+      const idNum = parseInt(deviceId, 10);
+      const codigo7Esperado = `LP7-${((idNum * 19 + SALT_SECRETO) % 8999) + 1000}`;
+      const codigo30Esperado = `LP30-${((idNum * 37 + SALT_SECRETO + 105) % 8999) + 1000}`;
+
+      let plan = null;
+      if (clave === codigo7Esperado) {
+        plan = {
+          tipo: '7dias',
+          nombre: 'PASE 7 DÍAS',
+          icono: 'fa-solid fa-shield-halved',
+          clave,
+          activadoEn: Date.now(),
+          expiraEn: Date.now() + (7 * 24 * 60 * 60 * 1000)
+        };
+      } else if (clave === codigo30Esperado) {
+        plan = {
+          tipo: '30dias',
+          nombre: 'VIP 30 DÍAS',
+          icono: 'fa-solid fa-crown',
+          clave,
+          activadoEn: Date.now(),
+          expiraEn: Date.now() + (30 * 24 * 60 * 60 * 1000)
+        };
+      } else {
+        mostrarToast('La clave no es válida para este dispositivo.', 'error');
+        return;
+      }
+
+      localStorage.setItem(STORAGE.plan, JSON.stringify(plan));
+      document.getElementById('input-modal-clave').value = '';
+      actualizarContadorUI();
+      cerrarModalPlanes();
+      mostrarToast(`${plan.nombre} activado correctamente.`, 'success');
+    }
+
+    async function copiarMiID() {
+      try {
+        await navigator.clipboard.writeText(deviceId);
+        mostrarToast(`ID #${deviceId} copiado.`, 'success');
+      } catch (_) {
+        mostrarToast(`Tu ID es #${deviceId}.`, 'info');
+      }
+    }
+
+    function canjearIDAmigo() {
+      const input = document.getElementById('input-amigo-id');
+      const amigoId = normalizarDeviceId(input.value);
+
+      if (input.value && String(input.value).replace(/\D/g, '').length !== 4) {
+        mostrarToast('El ID invitado debe tener 4 dígitos.', 'error');
+        return;
+      }
+      if (amigoId === deviceId) {
+        mostrarToast('No puedes canjear tu propio ID.', 'error');
+        return;
+      }
+      if (getPlanActivo()) {
+        mostrarToast('Con un pase activo no necesitas créditos de invitación.', 'info');
+        return;
+      }
+      if (referidosCount >= 3) {
+        mostrarToast('Ya alcanzaste el máximo de 3 invitaciones.', 'error');
+        return;
+      }
+      if (claimedRefs.includes(amigoId)) {
+        mostrarToast('Ese ID ya fue canjeado en este dispositivo.', 'error');
+        return;
+      }
+
+      claimedRefs.push(amigoId);
+      referidosCount += 1;
+      creditosGratis += 2;
+
+      localStorage.setItem(STORAGE.claimed, JSON.stringify(claimedRefs));
+      localStorage.setItem(STORAGE.referrals, String(referidosCount));
+      localStorage.setItem(STORAGE.credits, String(creditosGratis));
+
+      input.value = '';
+      actualizarContadorUI();
+      cerrarModalReferidos();
+      mostrarToast('Listo. Recibiste +2 consultas.', 'success');
+    }
+
+    function manejarArchivoSeleccionado(event) {
+      const file = event.target.files && event.target.files[0];
+      if (file) procesarArchivo(file);
+    }
+
+    function procesarArchivo(file) {
+      if (file.size > 15 * 1024 * 1024) {
+        mostrarToast('El archivo supera el límite de 15 MB.', 'error');
+        return;
+      }
+
+      const nombre = file.name.toLowerCase();
+      const esImagen = file.type.startsWith('image/');
+      const esPdf = file.type === 'application/pdf' || nombre.endsWith('.pdf');
+
+      const reader = new FileReader();
+      if (esImagen || esPdf) {
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.includes(',') ? result.split(',')[1] : '';
+          archivoAdjuntoActual = {
+            kind: 'binary',
+            base64,
+            mimeType: file.type || (esPdf ? 'application/pdf' : 'image/png'),
+            name: file.name,
+            size: formatearBytes(file.size)
+          };
+          mostrarBarraAdjunto(file.name, archivoAdjuntoActual.size, esPdf ? 'fa-solid fa-file-pdf text-rose-300' : 'fa-solid fa-file-image text-cyan-300');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        reader.onload = () => {
+          archivoAdjuntoActual = {
+            kind: 'text',
+            textContent: String(reader.result || ''),
+            name: file.name,
+            size: formatearBytes(file.size)
+          };
+          mostrarBarraAdjunto(file.name, archivoAdjuntoActual.size, 'fa-solid fa-file-lines text-emerald-300');
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    function mostrarBarraAdjunto(nombre, tamano, iconoClase) {
+      document.getElementById('adjunto-nombre').textContent = nombre;
+      document.getElementById('adjunto-size').textContent = tamano;
+      document.getElementById('adjunto-icono').innerHTML = `<i class="${iconoClase}"></i>`;
+      document.getElementById('attachment-preview-bar').classList.remove('hidden');
+    }
+
+    function quitarArchivoAdjunto() {
+      archivoAdjuntoActual = null;
+      document.getElementById('file-input').value = '';
+      document.getElementById('attachment-preview-bar').classList.add('hidden');
+    }
+
+    function formatearBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    const chatPane = document.getElementById('chat-pane');
+    ['dragenter', 'dragover'].forEach(eventName => {
+      chatPane.addEventListener(eventName, event => {
+        event.preventDefault();
+        chatPane.classList.add('ring-2', 'ring-inset', 'ring-indigo-500/45');
+      });
+    });
+    ['dragleave', 'drop'].forEach(eventName => {
+      chatPane.addEventListener(eventName, event => {
+        event.preventDefault();
+        chatPane.classList.remove('ring-2', 'ring-inset', 'ring-indigo-500/45');
+      });
+    });
+    chatPane.addEventListener('drop', event => {
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) procesarArchivo(file);
+    });
+
+    function autoExpandir(textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 136)}px`;
+      document.getElementById('char-counter').textContent = `${textarea.value.length} caracteres`;
+    }
+
+    function manejarEnter(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        document.getElementById('chat-form').requestSubmit();
+      }
+    }
+
+    // ================= ENVÍO CON MEMORIA MULTI-TURNO =================
+    async function enviarMensaje(event) {
+      event.preventDefault();
+
+      const input = document.getElementById('prompt-input');
+      const textoUsuario = input.value.trim();
+      if (!textoUsuario && !archivoAdjuntoActual) {
+        mostrarToast('Escribe una consulta o adjunta un archivo.', 'info');
+        input.focus();
+        return;
+      }
+
+      const planActivo = getPlanActivo();
+      if (!planActivo && creditosGratis <= 0) {
+        abrirModalPlanes();
+        mostrarToast('Tus 5 consultas de prueba terminaron. Activa un pase para seguir.', 'error');
+        return;
+      }
+
+      const rol = getRol(rolSeleccionado);
+      const adjuntoVisible = archivoAdjuntoActual ? { ...archivoAdjuntoActual } : null;
+      renderizarMensajeUsuario(textoUsuario, adjuntoVisible);
+
+      let promptCompleto = textoUsuario || 'Analiza el archivo adjunto con tu especialidad.';
+      if (archivoAdjuntoActual && archivoAdjuntoActual.kind === 'text') {
+        promptCompleto += `\n\n--- ARCHIVO ADJUNTO: ${archivoAdjuntoActual.name} ---\n${archivoAdjuntoActual.textContent}\n--- FIN ARCHIVO ---`;
+      }
+
+      // Preparar partes del turno actual
+      const currentParts = [];
+      if (archivoAdjuntoActual && archivoAdjuntoActual.kind === 'binary') {
+        currentParts.push({
+          inlineData: {
+            mimeType: archivoAdjuntoActual.mimeType,
+            data: archivoAdjuntoActual.base64
+          }
+        });
+      }
+      currentParts.push({ text: promptCompleto });
+
+      // Guardar en la memoria el turno del usuario
+      chatMemory.push({
+        role: 'user',
+        parts: currentParts
+      });
+
+      // Optimizar memoria: Mantener los últimos 14 turnos (7 preguntas + 7 respuestas)
+      // y no reenviar archivos binarios pesados en turnos viejos
+      const memoriaOptimizada = chatMemory.slice(-14).map((msg, index, arr) => {
+        const esUltimo = index === arr.length - 1;
+        if (!esUltimo) {
+          // Reemplazar imágenes/PDFs pesados en turnos viejos por referencia textual para no saturar la red
+          const partesLigeras = msg.parts.map(p => {
+            if (p.inlineData) return { text: '[Archivo analizado previamente]' };
+            return p;
+          });
+          return { role: msg.role, parts: partesLigeras };
+        }
+        return msg;
+      });
+
+      input.value = '';
+      input.style.height = 'auto';
+      document.getElementById('char-counter').textContent = '0 caracteres';
+      quitarArchivoAdjunto();
+
+      if (!planActivo) {
+        creditosGratis -= 1;
+        localStorage.setItem(STORAGE.credits, String(creditosGratis));
+        actualizarContadorUI();
+      }
+
+      const loaderId = renderizarLoader();
+      scrollAlFondo();
+
+      try {
+        const response = await fetch('/api/gemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            history: memoriaOptimizada,
+            modelo: modeloSeleccionado,
+            model: modeloSeleccionado,
+            role: rolSeleccionado,
+            systemInstruction: rol.systemPrompt
+          })
+        });
+
+        const data = await response.json().catch(() => ({}));
+        quitarElemento(loaderId);
+
+        if (!response.ok) {
+          throw new Error(data.error || 'No se pudo completar la solicitud.');
+        }
+
+        const respuesta = data.respuesta || data.text || '';
+        if (!respuesta) throw new Error('La API respondió sin contenido.');
+
+        // Guardar la respuesta del modelo en la memoria
+        chatMemory.push({
+          role: 'model',
+          parts: [{ text: respuesta }]
+        });
+
+        procesarRespuestaIA(respuesta);
+      } catch (error) {
+        quitarElemento(loaderId);
+        // Si falló, quitamos la última pregunta de la memoria para que no quede huérfana
+        chatMemory.pop();
+        renderizarMensajeError(error.message || 'Error de conexión con la API.');
+      }
+
+      scrollAlFondo();
+    }
+
+    function renderizarMensajeUsuario(texto, adjunto) {
+      const contenedor = document.getElementById('chat-messages');
+      const nodo = document.createElement('div');
+      nodo.className = 'ml-auto flex max-w-[920px] animate-fade-in items-start justify-end gap-3';
+
+      const adjuntoHtml = adjunto ? `
+        <div class="mb-2 flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-950/70 px-2.5 py-2 text-[12px] text-cyan-200">
+          <i class="fa-solid fa-paperclip text-[11px]"></i>
+          <span class="truncate font-mono">${escapeHtml(adjunto.name)}</span>
+          <span class="shrink-0 font-mono text-[10px] text-slate-500">${escapeHtml(adjunto.size)}</span>
+        </div>
+      ` : '';
+
+      nodo.innerHTML = `
+        <div class="min-w-0 flex-1 rounded-[24px] rounded-tr-md border border-indigo-400/28 bg-gradient-to-br from-slate-950 via-indigo-950/55 to-slate-950 px-4 py-3.5 text-[14px] leading-7 text-slate-100 shadow-xl">
+          ${adjuntoHtml}
+          <div class="whitespace-pre-wrap break-words">${escapeHtml(texto || (adjunto ? 'Analiza el archivo adjunto.' : ''))}</div>
+        </div>
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-200">
+          <i class="fa-solid fa-user text-[12px]"></i>
+        </div>
+      `;
+      contenedor.appendChild(nodo);
+    }
+
+    function renderizarLoader() {
+      const contenedor = document.getElementById('chat-messages');
+      const id = `loader-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      const nodo = document.createElement('div');
+      nodo.id = id;
+      nodo.className = 'flex max-w-[920px] animate-fade-in items-start gap-3';
+      nodo.innerHTML = `
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 shadow-lg shadow-indigo-700/25">
+          <i class="fa-solid fa-robot text-[13px] text-white"></i>
+        </div>
+        <div class="glass-card flex items-center gap-2.5 rounded-[24px] rounded-tl-md px-4 py-3.5 text-[13px] text-slate-300">
+          <span class="h-2 w-2 rounded-full bg-cyan-300 animate-ping"></span>
+          <span>Lumina está procesando con contexto...</span>
+        </div>
+      `;
+      contenedor.appendChild(nodo);
+      return id;
+    }
+
+    function renderizarMensajeError(mensaje) {
+      const contenedor = document.getElementById('chat-messages');
+      const nodo = document.createElement('div');
+      nodo.className = 'flex max-w-[920px] animate-fade-in items-start gap-3';
+      nodo.innerHTML = `
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-rose-400/30 bg-rose-500/12 text-rose-200">
+          <i class="fa-solid fa-triangle-exclamation text-[12px]"></i>
+        </div>
+        <div class="rounded-[24px] rounded-tl-md border border-rose-400/28 bg-rose-950/45 px-4 py-3.5 text-[14px] leading-7 text-rose-100">
+          <span class="font-black">No se pudo completar la solicitud.</span>
+          <div class="mt-1 text-[13px] text-rose-100/88">${escapeHtml(mensaje)}</div>
+        </div>
+      `;
+      contenedor.appendChild(nodo);
+    }
+
+    function procesarRespuestaIA(textoRaw) {
+      const contenedor = document.getElementById('chat-messages');
+      const { textoLimpio, codigoExtraido } = separarTextoYCodigo(textoRaw);
+      const nodo = document.createElement('div');
+      nodo.className = 'flex max-w-[980px] animate-fade-in items-start gap-3';
+
+      nodo.innerHTML = `
+        <div class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 shadow-lg shadow-indigo-700/25">
+          <i class="fa-solid fa-robot text-[13px] text-white"></i>
+        </div>
+        <div class="glass-card prose-lumina min-w-0 flex-1 rounded-[24px] rounded-tl-md px-4 py-4 text-[14px] shadow-xl sm:px-5">
+          ${formatearMarkdown(textoLimpio || 'Respuesta recibida.')}
+          ${codigoExtraido ? `
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3">
+              <span class="font-mono text-[12px] text-cyan-200"><i class="fa-solid fa-code mr-2"></i>Código actualizado</span>
+              <button onclick="mostrarCodigoEnPanel()" class="rounded-xl bg-indigo-600 px-3 py-2 text-[12px] font-black text-white transition hover:bg-indigo-500 shadow-md">
+                <i class="fa-solid fa-eye mr-1.5"></i>Abrir en Sandbox
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      contenedor.appendChild(nodo);
+
+      if (codigoExtraido) {
+        ultimoCodigoGenerado = codigoExtraido;
+        cargarCodigoEnSandbox(codigoExtraido);
+      }
+    }
+
+    function separarTextoYCodigo(texto) {
+      const match = String(texto || '').match(/```(?:html|htm|xml)?\s*([\s\S]*?)```/i);
+      if (match && match[1] && /<!doctype html|<html[\s>]/i.test(match[1])) {
+        const codigo = match[1].trim();
+        const resto = String(texto).replace(match[0], '').trim();
+        return {
+          textoLimpio: resto || 'He generado y actualizado el código de acuerdo a tus instrucciones:',
+          codigoExtraido: codigo
+        };
+      }
+      return { textoLimpio: String(texto || ''), codigoExtraido: null };
+    }
+
+    function cargarCodigoEnSandbox(codigo) {
+      document.getElementById('code-content').textContent = codigo;
+      document.getElementById('sandbox-iframe').srcdoc = codigo;
+
+      if (window.innerWidth >= 768) {
+        document.getElementById('code-pane').classList.remove('hidden');
+        document.getElementById('code-pane').classList.add('flex');
+      } else {
+        document.getElementById('tab-toggle-mobile').classList.remove('hidden');
+        document.getElementById('tab-toggle-mobile').classList.add('flex');
+      }
+      cambiarPestanaSandbox('preview');
+    }
+
+    function mostrarCodigoEnPanel() {
+      if (window.innerWidth < 768) {
+        abrirVistaCodigoMovil();
+      } else {
+        document.getElementById('code-pane').classList.remove('hidden');
+        document.getElementById('code-pane').classList.add('flex');
+        cambiarPestanaSandbox('preview');
+      }
+    }
+
+    function cambiarPestanaSandbox(tab) {
+      const viewCode = document.getElementById('view-code');
+      const viewPreview = document.getElementById('view-preview');
+      const btnCode = document.getElementById('btn-tab-code');
+      const btnPreview = document.getElementById('btn-tab-preview');
+      const activo = 'flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/18 px-3 py-1.5 text-xs font-bold text-indigo-100';
+      const inactivo = 'flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-400 transition hover:bg-slate-900 hover:text-slate-100';
+
+      if (tab === 'code') {
+        viewCode.classList.remove('hidden');
+        viewPreview.classList.add('hidden');
+        btnCode.className = activo;
+        btnPreview.className = inactivo;
+      } else {
+        viewCode.classList.add('hidden');
+        viewPreview.classList.remove('hidden');
+        btnCode.className = inactivo;
+        btnPreview.className = activo;
+      }
+    }
+
+    function abrirVistaCodigoMovil() {
+      mobileCodeVisible = true;
+      document.getElementById('chat-pane').classList.add('hidden');
+      document.getElementById('code-pane').classList.remove('hidden');
+      document.getElementById('code-pane').classList.add('flex');
+      document.getElementById('tab-mobile-txt').textContent = 'Ver Chat';
+      document.getElementById('tab-mobile-icon').className = 'fa-solid fa-comments text-[11px]';
+      cambiarPestanaSandbox('preview');
+    }
+
+    function cerrarVistaCodigoMovil() {
+      mobileCodeVisible = false;
+      document.getElementById('chat-pane').classList.remove('hidden');
+      document.getElementById('code-pane').classList.add('hidden');
+      document.getElementById('code-pane').classList.remove('flex');
+      document.getElementById('tab-mobile-txt').textContent = 'Ver Sandbox';
+      document.getElementById('tab-mobile-icon').className = 'fa-solid fa-code text-[11px]';
+      scrollAlFondo();
+    }
+
+    function toggleMobileCodeView() {
+      if (mobileCodeVisible) cerrarVistaCodigoMovil();
+      else abrirVistaCodigoMovil();
+    }
+
+    async function copiarCodigo() {
+      if (!ultimoCodigoGenerado) {
+        mostrarToast('Todavía no hay código para copiar.', 'info');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(ultimoCodigoGenerado);
+        mostrarToast('Código copiado al portapapeles.', 'success');
+      } catch (_) {
+        mostrarToast('No se pudo copiar automáticamente.', 'error');
+      }
+    }
+
+    function descargarCodigo() {
+      if (!ultimoCodigoGenerado) {
+        mostrarToast('Todavía no hay código para descargar.', 'info');
+        return;
+      }
+      const blob = new Blob([ultimoCodigoGenerado], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = 'lumina-app.html';
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      URL.revokeObjectURL(url);
+      mostrarToast('Descarga iniciada.', 'success');
+    }
+
+    function limpiarChat() {
+      // REINICIAR MEMORIA
+      chatMemory = [];
+      ultimoCodigoGenerado = '';
+
+      document.getElementById('chat-messages').innerHTML = `
+        <div class="glass-card animate-fade-in max-w-3xl rounded-3xl border-indigo-400/20 p-4 sm:p-5">
+          <div class="flex items-start gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 shadow-lg shadow-indigo-700/25">
+              <i class="fa-solid fa-robot text-[13px] text-white"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-[15px] font-black text-white">Terminal y Memoria Reiniciadas</h3>
+              <p class="mt-1 text-[13px] leading-relaxed text-slate-300">Historial limpio y memoria puesta a cero. Puedes comenzar un nuevo proyecto desde cero.</p>
+            </div>
+          </div>
+        </div>
+      `;
+      mostrarToast('Historial y memoria limpiados.', 'info');
     }
 
     function formatearMarkdown(texto) {
