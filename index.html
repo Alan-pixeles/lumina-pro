@@ -78,7 +78,7 @@
       box-shadow: 0 0 15px -3px rgba(245, 158, 11, 0.25);
     }
 
-    /* Selectores Flotantes SaaS (Escritorio) */
+    /* Trigger de Selectores */
     .custom-select-trigger {
       display: flex;
       align-items: center;
@@ -97,9 +97,10 @@
     .custom-select-trigger:hover {
       background: rgba(30, 41, 59, 0.95);
       border-color: rgba(56, 189, 248, 0.5);
-      transform: translateY(-1px);
     }
-    .custom-select-menu {
+
+    /* Popover para Escritorio (Oculto en Móvil) */
+    .custom-select-menu-desktop {
       position: absolute;
       top: calc(100% + 0.45rem);
       right: 0;
@@ -118,33 +119,13 @@
       transform: translateY(-8px) scale(0.98);
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .custom-select-menu.open {
+    .custom-select-menu-desktop.open {
       opacity: 1;
       visibility: visible;
       transform: translateY(0) scale(1);
     }
 
-    /* FIX CRÍTICO MÓVIL: En pantallas pequeñas el menú se centra como Modal sin salirse del margen izquierdo */
-    @media (max-width: 640px) {
-      .custom-select-menu {
-        position: fixed !important;
-        top: 50% !important;
-        left: 50% !important;
-        right: auto !important;
-        transform: translate(-50%, -46%) scale(0.95) !important;
-        width: calc(100vw - 2rem) !important;
-        max-width: 360px !important;
-        max-height: 80vh !important;
-        box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 0 100vmax rgba(0, 0, 0, 0.65) !important;
-        z-index: 100 !important;
-      }
-      .custom-select-menu.open {
-        opacity: 1 !important;
-        visibility: visible !important;
-        transform: translate(-50%, -50%) scale(1) !important;
-      }
-    }
-
+    /* Opciones Reutilizables */
     .custom-select-option {
       display: flex;
       align-items: flex-start;
@@ -164,12 +145,13 @@
       border-color: rgba(56, 189, 248, 0.4);
     }
 
+    /* Zona de arrastre activa */
     .drag-over {
       border-color: #38bdf8 !important;
       background-color: rgba(56, 189, 248, 0.08) !important;
     }
 
-    /* Modal Animation */
+    /* Modales Estándar */
     .modal-backdrop {
       background: rgba(4, 7, 15, 0.85);
       backdrop-filter: blur(12px);
@@ -192,7 +174,7 @@
 <body class="bg-[#090d16] text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
 
   <!-- ================= TOP HEADER BAR ================= -->
-  <header class="border-b border-slate-800/80 bg-[#0c1322]/95 backdrop-blur-md sticky top-0 z-40 px-3.5 py-2.5">
+  <header class="border-b border-slate-800/80 bg-[#0c1322] sticky top-0 z-40 px-3.5 py-2.5">
     <div class="max-w-[1750px] mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
       
       <!-- Top Row on Mobile: Brand, ID, Planes & Status -->
@@ -210,7 +192,7 @@
           </div>
         </a>
 
-        <!-- Device ID Micro-Pill (Click para copiar) -->
+        <!-- Device ID Micro-Pill -->
         <button onclick="copiarIDDispositivo()" title="Clic para copiar ID de Dispositivo" class="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-800/60 border border-slate-700/60 text-slate-300 hover:text-white hover:border-slate-600 text-[11px] font-mono transition-all">
           <i class="fa-solid fa-fingerprint text-cyan-400 text-[11px]"></i>
           <span>ID: <strong id="lbl-device-id" class="text-cyan-300">----</strong></span>
@@ -237,9 +219,9 @@
       <!-- Second Row on Mobile / Right Cluster on Desktop: Model & Role Dropdowns -->
       <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
 
-        <!-- 1. Custom Model Selector Popover -->
+        <!-- 1. Trigger Selector Modelo IA -->
         <div class="relative w-full sm:w-auto" id="container-model-popover">
-          <button type="button" id="btn-model-trigger" onclick="toggleSelectorMenu('menu-model')" class="custom-select-trigger">
+          <button type="button" id="btn-model-trigger" onclick="abrirSelectorModelo()" class="custom-select-trigger">
             <div class="flex items-center gap-1.5 min-w-0">
               <div id="trigger-model-icon-wrap" class="w-5 h-5 rounded bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-[10px] shrink-0">
                 <i class="fa-solid fa-bolt-lightning" id="trigger-model-icon"></i>
@@ -252,63 +234,19 @@
             <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform shrink-0" id="chevron-model"></i>
           </button>
 
-          <!-- Model Menu Dropdown -->
-          <div id="menu-model" class="custom-select-menu">
+          <!-- Desktop Popover (Hidden on screens < 640px) -->
+          <div id="menu-model-desktop" class="custom-select-menu-desktop hidden sm:block">
             <div class="px-2.5 py-1.5 mb-1 border-b border-slate-800/80 flex items-center justify-between">
               <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Motor de Inteligencia</span>
               <span class="text-[9px] font-mono text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded">Google Gemini</span>
             </div>
-            
-            <!-- Gemini 2.5 Flash -->
-            <div class="custom-select-option selected" data-value="gemini-2.5-flash" onclick="seleccionarModelo('gemini-2.5-flash', 'Gemini 2.5 Flash', 'fa-bolt-lightning', 'text-cyan-400', 'bg-cyan-500/10')">
-              <div class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-bolt-lightning text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Gemini 2.5 Flash</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-300">Ultrarrápido</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Respuestas ágiles, análisis de archivos y código al instante.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon"></i>
-            </div>
-
-            <!-- Gemini 2.0 Pro -->
-            <div class="custom-select-option" data-value="gemini-3.5-flash" onclick="seleccionarModelo('gemini-3.5-flash', 'Gemini 2.0 Pro', 'fa-wand-magic-sparkles', 'text-purple-400', 'bg-purple-500/10')">
-              <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Gemini 2.0 Pro</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-purple-500/20 text-purple-300">Recomendado</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Lógica avanzada, resolución de problemas y razonamiento.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
-            </div>
-
-            <!-- Gemini 1.5 Pro Ultra -->
-            <div class="custom-select-option" data-value="gemini-3.5-flash-lite" onclick="seleccionarModelo('gemini-3.5-flash-lite', 'Gemini 1.5 Pro Ultra', 'fa-brain', 'text-rose-400', 'bg-rose-500/10')">
-              <div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-brain text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Gemini 1.5 Pro Ultra</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300">Alta Precisión</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Documentos extensos y análisis contextual profundo.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
-            </div>
+            <div id="options-model-desktop" class="space-y-1"></div>
           </div>
         </div>
 
-        <!-- 2. Custom Universal Role Selector Popover -->
+        <!-- 2. Trigger Selector Especialidad / Rol -->
         <div class="relative w-full sm:w-auto" id="container-role-popover">
-          <button type="button" id="btn-role-trigger" onclick="toggleSelectorMenu('menu-role')" class="custom-select-trigger">
+          <button type="button" id="btn-role-trigger" onclick="abrirSelectorRol()" class="custom-select-trigger">
             <div class="flex items-center gap-1.5 min-w-0">
               <div id="trigger-role-icon-wrap" class="w-5 h-5 rounded bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-[10px] shrink-0">
                 <i class="fa-solid fa-briefcase" id="trigger-role-icon"></i>
@@ -321,117 +259,13 @@
             <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform shrink-0" id="chevron-role"></i>
           </button>
 
-          <!-- Universal Role Menu Dropdown -->
-          <div id="menu-role" class="custom-select-menu">
+          <!-- Desktop Popover (Hidden on screens < 640px) -->
+          <div id="menu-role-desktop" class="custom-select-menu-desktop hidden sm:block">
             <div class="px-2.5 py-1.5 mb-1 border-b border-slate-800/80 flex items-center justify-between">
               <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Selecciona el Perfil</span>
               <span class="text-[9px] font-mono text-brand-400 bg-brand-500/10 px-1.5 py-0.5 rounded">Personalidad IA</span>
             </div>
-
-            <!-- Role: Negocios & Emprendimiento -->
-            <div class="custom-select-option selected" data-value="negocios" onclick="seleccionarRol('negocios', 'Estratega de Negocios', 'fa-briefcase', 'text-emerald-400', 'bg-emerald-500/10')">
-              <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-briefcase text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Estratega de Negocios</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300">Finanzas & SaaS</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Monetización, análisis financiero, planes de negocio y ventas.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon"></i>
-            </div>
-
-            <!-- Role: Asistente General -->
-            <div class="custom-select-option" data-value="general" onclick="seleccionarRol('general', 'Asistente General', 'fa-sparkles', 'text-cyan-400', 'bg-cyan-500/10')">
-              <div class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-sparkles text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Asistente General</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-300">Versátil</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Preguntas generales, tareas diarias, resúmenes y productividad.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
-            </div>
-
-            <!-- Role: Profesor & Tutor Académico -->
-            <div class="custom-select-option" data-value="profesor" onclick="seleccionarRol('profesor', 'Profesor & Tutor', 'fa-graduation-cap', 'text-amber-400', 'bg-amber-500/10')">
-              <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-graduation-cap text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Profesor & Tutor</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300">Educativo</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Explicaciones paso a paso, ejercicios matemáticos y estudio.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
-            </div>
-
-            <!-- Role: Traductor Políglota -->
-            <div class="custom-select-option" data-value="traductor" onclick="seleccionarRol('traductor', 'Traductor Políglota', 'fa-language', 'text-teal-400', 'bg-teal-500/10')">
-              <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-language text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Traductor Políglota</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-teal-500/20 text-teal-300">Idiomas</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Traducción fiel de documentos con contexto cultural y gramatical.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
-            </div>
-
-            <!-- Role: Redactor & Creador de Contenido -->
-            <div class="custom-select-option" data-value="redactor" onclick="seleccionarRol('redactor', 'Redactor & Textos', 'fa-pen-nib', 'text-pink-400', 'bg-pink-500/10')">
-              <div class="w-7 h-7 rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-pen-nib text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Redactor & Textos</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-pink-500/20 text-pink-300">Escritura</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Cartas formales, ensayos, correos, artículos y copywriting.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
-            </div>
-
-            <!-- Role: Desarrollador & Programador Full Stack -->
-            <div class="custom-select-option" data-value="fullstack" onclick="seleccionarRol('fullstack', 'Ingeniero de Software', 'fa-code', 'text-indigo-400', 'bg-indigo-500/10')">
-              <div class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-code text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Ingeniero de Software</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-indigo-500/20 text-indigo-300">Código</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Generación de aplicaciones web completas, HTML/JS y APIs.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
-            </div>
-
-            <!-- Role: Ciberseguridad & Auditoría -->
-            <div class="custom-select-option" data-value="seguridad" onclick="seleccionarRol('seguridad', 'Auditor de Seguridad', 'fa-shield-halved', 'text-rose-400', 'bg-rose-500/10')">
-              <div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-shield-halved text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Auditor de Seguridad</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300">Blindaje</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Análisis de vulnerabilidades, blindaje lógico y buenas prácticas.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
-            </div>
+            <div id="options-role-desktop" class="space-y-1"></div>
           </div>
         </div>
 
@@ -478,8 +312,8 @@
         </button>
       </div>
 
-      <!-- Messages Log Container -->
-      <div id="chat-messages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4">
+      <!-- Messages Log Container (Limpio y Elegante) -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3.5">
         
         <!-- Welcome Message -->
         <div class="flex items-start gap-3 bg-slate-900/70 border border-slate-800/80 p-3.5 rounded-2xl">
@@ -578,6 +412,44 @@
     </section>
 
   </main>
+
+  <!-- ================= NATIVE MOBILE BOTTOM SHEETS ================= -->
+  <!-- Backdrop Compartido para Móviles -->
+  <div id="mobile-sheet-backdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden transition-opacity duration-300 opacity-0" onclick="cerrarMobileSheets()"></div>
+
+  <!-- Mobile Bottom Sheet 1: Selector Modelo IA -->
+  <div id="mobile-sheet-model" class="fixed bottom-0 left-0 right-0 z-50 bg-[#0d1424] border-t border-slate-700/80 rounded-t-3xl p-5 shadow-2xl transform translate-y-full transition-transform duration-300 ease-out hidden max-h-[85vh] overflow-y-auto">
+    <!-- Drag Handle Indicator -->
+    <div class="w-12 h-1.5 bg-slate-700 rounded-full mx-auto mb-4"></div>
+    <div class="flex items-center justify-between mb-3 border-b border-slate-800/80 pb-3">
+      <div>
+        <h4 class="text-sm font-bold text-white uppercase tracking-wider font-['Orbitron']">Modelo de IA</h4>
+        <p class="text-[11px] text-slate-400">Selecciona el motor de procesamiento</p>
+      </div>
+      <button onclick="cerrarMobileSheets()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+    <!-- Options Container -->
+    <div id="options-model-mobile" class="space-y-1.5"></div>
+  </div>
+
+  <!-- Mobile Bottom Sheet 2: Selector Rol / Especialidad -->
+  <div id="mobile-sheet-role" class="fixed bottom-0 left-0 right-0 z-50 bg-[#0d1424] border-t border-slate-700/80 rounded-t-3xl p-5 shadow-2xl transform translate-y-full transition-transform duration-300 ease-out hidden max-h-[85vh] overflow-y-auto">
+    <!-- Drag Handle Indicator -->
+    <div class="w-12 h-1.5 bg-slate-700 rounded-full mx-auto mb-4"></div>
+    <div class="flex items-center justify-between mb-3 border-b border-slate-800/80 pb-3">
+      <div>
+        <h4 class="text-sm font-bold text-white uppercase tracking-wider font-['Orbitron']">Especialidad & Rol</h4>
+        <p class="text-[11px] text-slate-400">Configura la personalidad y enfoque de respuesta</p>
+      </div>
+      <button onclick="cerrarMobileSheets()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+    <!-- Options Container -->
+    <div id="options-role-mobile" class="space-y-1.5"></div>
+  </div>
 
   <!-- ================= MODALS SECTION ================= -->
 
@@ -730,7 +602,7 @@
   <!-- ================= JAVASCRIPT CORE ================= -->
   <script>
     /* ==========================================================
-       1. VARIABLES GLOBALES & ESTADO DE LA APLICACIÓN
+       1. VARIABLES GLOBALES & DEFINICIÓN DE OPCIONES
        ========================================================== */
     const WHATSAPP_NUMBER = "50366793318";
     const SALT_SECRETO = 7391; // Sincronizado exactamente con ADMIN_IA.html
@@ -741,23 +613,113 @@
     let currentGeneratedCode = "";
     let attachedFilesList = [];
 
-    // Mapeo amigable para badges de chat
-    const METADATA_MAP = {
-      modelos: {
-        'gemini-2.5-flash': { nombre: 'Gemini 2.5 Flash', icono: 'fa-bolt-lightning', color: 'text-cyan-400' },
-        'gemini-3.5-flash': { nombre: 'Gemini 2.0 Pro', icono: 'fa-wand-magic-sparkles', color: 'text-purple-400' },
-        'gemini-3.5-flash-lite': { nombre: 'Gemini 1.5 Pro Ultra', icono: 'fa-brain', color: 'text-rose-400' }
+    // Catálogo Maestro de Modelos
+    const MODELOS_DATA = [
+      {
+        id: 'gemini-2.5-flash',
+        nombre: 'Gemini 2.5 Flash',
+        badge: 'Ultrarrápido',
+        badgeColor: 'bg-cyan-500/20 text-cyan-300',
+        icono: 'fa-bolt-lightning',
+        iconoColor: 'text-cyan-400',
+        iconoBg: 'bg-cyan-500/10',
+        desc: 'Respuestas ágiles, análisis de archivos y código al instante.'
       },
-      roles: {
-        'negocios': { nombre: 'Estratega de Negocios', icono: 'fa-briefcase', color: 'text-emerald-400' },
-        'general': { nombre: 'Asistente General', icono: 'fa-sparkles', color: 'text-cyan-400' },
-        'profesor': { nombre: 'Profesor & Tutor', icono: 'fa-graduation-cap', color: 'text-amber-400' },
-        'traductor': { nombre: 'Traductor Políglota', icono: 'fa-language', color: 'text-teal-400' },
-        'redactor': { nombre: 'Redactor & Textos', icono: 'fa-pen-nib', color: 'text-pink-400' },
-        'fullstack': { nombre: 'Ingeniero de Software', icono: 'fa-code', color: 'text-indigo-400' },
-        'seguridad': { nombre: 'Auditor de Seguridad', icono: 'fa-shield-halved', color: 'text-rose-400' }
+      {
+        id: 'gemini-3.5-flash',
+        nombre: 'Gemini 2.0 Pro',
+        badge: 'Recomendado',
+        badgeColor: 'bg-purple-500/20 text-purple-300',
+        icono: 'fa-wand-magic-sparkles',
+        iconoColor: 'text-purple-400',
+        iconoBg: 'bg-purple-500/10',
+        desc: 'Lógica avanzada, resolución de problemas y razonamiento.'
+      },
+      {
+        id: 'gemini-3.5-flash-lite',
+        nombre: 'Gemini 1.5 Pro Ultra',
+        badge: 'Alta Precisión',
+        badgeColor: 'bg-rose-500/20 text-rose-300',
+        icono: 'fa-brain',
+        iconoColor: 'text-rose-400',
+        iconoBg: 'bg-rose-500/10',
+        desc: 'Documentos extensos y análisis contextual profundo.'
       }
-    };
+    ];
+
+    // Catálogo Maestro de Roles
+    const ROLES_DATA = [
+      {
+        id: 'negocios',
+        nombre: 'Estratega de Negocios',
+        badge: 'Finanzas & SaaS',
+        badgeColor: 'bg-emerald-500/20 text-emerald-300',
+        icono: 'fa-briefcase',
+        iconoColor: 'text-emerald-400',
+        iconoBg: 'bg-emerald-500/10',
+        desc: 'Monetización, análisis financiero, planes de negocio y ventas.'
+      },
+      {
+        id: 'general',
+        nombre: 'Asistente General',
+        badge: 'Versátil',
+        badgeColor: 'bg-cyan-500/20 text-cyan-300',
+        icono: 'fa-sparkles',
+        iconoColor: 'text-cyan-400',
+        iconoBg: 'bg-cyan-500/10',
+        desc: 'Preguntas generales, tareas diarias, resúmenes y productividad.'
+      },
+      {
+        id: 'profesor',
+        nombre: 'Profesor & Tutor',
+        badge: 'Educativo',
+        badgeColor: 'bg-amber-500/20 text-amber-300',
+        icono: 'fa-graduation-cap',
+        iconoColor: 'text-amber-400',
+        iconoBg: 'bg-amber-500/10',
+        desc: 'Explicaciones paso a paso, ejercicios matemáticos y estudio.'
+      },
+      {
+        id: 'traductor',
+        nombre: 'Traductor Políglota',
+        badge: 'Idiomas',
+        badgeColor: 'bg-teal-500/20 text-teal-300',
+        icono: 'fa-language',
+        iconoColor: 'text-teal-400',
+        iconoBg: 'bg-teal-500/10',
+        desc: 'Traducción fiel de documentos con contexto cultural y gramatical.'
+      },
+      {
+        id: 'redactor',
+        nombre: 'Redactor & Textos',
+        badge: 'Escritura',
+        badgeColor: 'bg-pink-500/20 text-pink-300',
+        icono: 'fa-pen-nib',
+        iconoColor: 'text-pink-400',
+        iconoBg: 'bg-pink-500/10',
+        desc: 'Cartas formales, ensayos, correos, artículos y copywriting.'
+      },
+      {
+        id: 'fullstack',
+        nombre: 'Ingeniero de Software',
+        badge: 'Código',
+        badgeColor: 'bg-indigo-500/20 text-indigo-300',
+        icono: 'fa-code',
+        iconoColor: 'text-indigo-400',
+        iconoBg: 'bg-indigo-500/10',
+        desc: 'Generación de aplicaciones web completas, HTML/JS y APIs.'
+      },
+      {
+        id: 'seguridad',
+        nombre: 'Auditor de Seguridad',
+        badge: 'Blindaje',
+        badgeColor: 'bg-rose-500/20 text-rose-300',
+        icono: 'fa-shield-halved',
+        iconoColor: 'text-rose-400',
+        iconoBg: 'bg-rose-500/10',
+        desc: 'Análisis de vulnerabilidades, blindaje lógico y buenas prácticas.'
+      }
+    ];
 
     /* ==========================================================
        2. INICIALIZACIÓN DEL SISTEMA
@@ -768,19 +730,22 @@
       verificarEnlaceReferido();
       actualizarContadorUI();
       actualizarEnlacesWhatsApp();
-      sincronizarSelectoresGuardados();
+      
+      // Renderizar opciones en escritorio y en el bottom-sheet móvil
+      renderizarListasSelectores();
+      aplicarSeleccionActualUI();
       configurarDragAndDrop();
       
-      // Cerrar menús al hacer click afuera
+      // Cerrar popovers de escritorio al hacer click afuera
       document.addEventListener('click', (e) => {
         const modelPop = document.getElementById('container-model-popover');
         const rolePop = document.getElementById('container-role-popover');
         
         if (modelPop && !modelPop.contains(e.target)) {
-          cerrarSelectorMenu('menu-model', 'chevron-model');
+          cerrarDesktopMenu('menu-model-desktop', 'chevron-model');
         }
         if (rolePop && !rolePop.contains(e.target)) {
-          cerrarSelectorMenu('menu-role', 'chevron-role');
+          cerrarDesktopMenu('menu-role-desktop', 'chevron-role');
         }
       });
 
@@ -795,17 +760,76 @@
     });
 
     /* ==========================================================
-       3. SELECTORES POPOVER SAAS (RESPONSIVE)
+       3. SISTEMA DE SELECTORES (DESKTOP POPOVER & MOBILE BOTTOM SHEET)
        ========================================================== */
-    function toggleSelectorMenu(menuId) {
-      const menu = document.getElementById(menuId);
-      const isModel = menuId === 'menu-model';
-      const chevron = document.getElementById(isModel ? 'chevron-model' : 'chevron-role');
-      
-      if (isModel) {
-        cerrarSelectorMenu('menu-role', 'chevron-role');
+    function renderizarListasSelectores() {
+      // 1. Modelos
+      const htmlModelos = MODELOS_DATA.map(m => `
+        <div class="custom-select-option ${m.id === selectedModel ? 'selected' : ''}" data-value="${m.id}" onclick="ejecutarSeleccionModelo('${m.id}')">
+          <div class="w-8 h-8 rounded-lg ${m.iconoBg} ${m.iconoColor} flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid ${m.icono} text-xs"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-semibold text-slate-100">${m.nombre}</span>
+              <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full ${m.badgeColor}">${m.badge}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${m.desc}</p>
+          </div>
+          <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-mark ${m.id === selectedModel ? '' : 'hidden'}"></i>
+        </div>
+      `).join('');
+
+      document.getElementById('options-model-desktop').innerHTML = htmlModelos;
+      document.getElementById('options-model-mobile').innerHTML = htmlModelos;
+
+      // 2. Roles
+      const htmlRoles = ROLES_DATA.map(r => `
+        <div class="custom-select-option ${r.id === selectedRole ? 'selected' : ''}" data-value="${r.id}" onclick="ejecutarSeleccionRol('${r.id}')">
+          <div class="w-8 h-8 rounded-lg ${r.iconoBg} ${r.iconoColor} flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid ${r.icono} text-xs"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-semibold text-slate-100">${r.nombre}</span>
+              <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full ${r.badgeColor}">${r.badge}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${r.desc}</p>
+          </div>
+          <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-mark ${r.id === selectedRole ? '' : 'hidden'}"></i>
+        </div>
+      `).join('');
+
+      document.getElementById('options-role-desktop').innerHTML = htmlRoles;
+      document.getElementById('options-role-mobile').innerHTML = htmlRoles;
+    }
+
+    function abrirSelectorModelo() {
+      if (window.innerWidth < 640) {
+        abrirMobileSheet('mobile-sheet-model');
       } else {
-        cerrarSelectorMenu('menu-model', 'chevron-model');
+        toggleDesktopMenu('menu-model-desktop', 'chevron-model');
+      }
+    }
+
+    function abrirSelectorRol() {
+      if (window.innerWidth < 640) {
+        abrirMobileSheet('mobile-sheet-role');
+      } else {
+        toggleDesktopMenu('menu-role-desktop', 'chevron-role');
+      }
+    }
+
+    function toggleDesktopMenu(menuId, chevronId) {
+      const menu = document.getElementById(menuId);
+      const isModel = menuId === 'menu-model-desktop';
+      const chevron = document.getElementById(chevronId);
+
+      // Cerrar el opuesto
+      if (isModel) {
+        cerrarDesktopMenu('menu-role-desktop', 'chevron-role');
+      } else {
+        cerrarDesktopMenu('menu-model-desktop', 'chevron-model');
       }
 
       if (menu.classList.contains('open')) {
@@ -817,7 +841,7 @@
       }
     }
 
-    function cerrarSelectorMenu(menuId, chevronId) {
+    function cerrarDesktopMenu(menuId, chevronId) {
       const menu = document.getElementById(menuId);
       const chevron = document.getElementById(chevronId);
       if (menu && menu.classList.contains('open')) {
@@ -826,63 +850,92 @@
       }
     }
 
-    function seleccionarModelo(val, label, iconClass, colorClass, bgClass) {
+    /* Manejo del Cajón Móvil (Bottom Sheet) */
+    function abrirMobileSheet(id) {
+      const backdrop = document.getElementById('mobile-sheet-backdrop');
+      const sheet = document.getElementById(id);
+      if (!sheet) return;
+
+      backdrop.classList.remove('hidden');
+      sheet.classList.remove('hidden');
+
+      setTimeout(() => {
+        backdrop.classList.add('opacity-100');
+        backdrop.classList.remove('opacity-0');
+        sheet.classList.remove('translate-y-full');
+        sheet.classList.add('translate-y-0');
+      }, 10);
+    }
+
+    function cerrarMobileSheets() {
+      const backdrop = document.getElementById('mobile-sheet-backdrop');
+      const sheets = [document.getElementById('mobile-sheet-model'), document.getElementById('mobile-sheet-role')];
+
+      backdrop.classList.remove('opacity-100');
+      backdrop.classList.add('opacity-0');
+
+      sheets.forEach(s => {
+        if (s) {
+          s.classList.remove('translate-y-0');
+          s.classList.add('translate-y-full');
+        }
+      });
+
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        sheets.forEach(s => { if (s) s.classList.add('hidden'); });
+      }, 280);
+    }
+
+    function ejecutarSeleccionModelo(val) {
       selectedModel = val;
       localStorage.setItem('lumina_selected_model', val);
+      aplicarSeleccionActualUI();
+      cerrarDesktopMenu('menu-model-desktop', 'chevron-model');
+      cerrarMobileSheets();
 
-      document.getElementById('trigger-model-label').textContent = label;
-      const iconEl = document.getElementById('trigger-model-icon');
-      iconEl.className = `fa-solid ${iconClass}`;
-      
-      const wrapEl = document.getElementById('trigger-model-icon-wrap');
-      wrapEl.className = `w-5 h-5 rounded ${bgClass} ${colorClass} flex items-center justify-center text-[10px] shrink-0`;
-
-      const options = document.querySelectorAll('#menu-model .custom-select-option');
-      options.forEach(opt => {
-        const isMatch = opt.getAttribute('data-value') === val;
-        opt.classList.toggle('selected', isMatch);
-        const check = opt.querySelector('.check-icon');
-        if (check) check.classList.toggle('hidden', !isMatch);
-      });
-
-      cerrarSelectorMenu('menu-model', 'chevron-model');
-      mostrarToast(`Modelo: ${label}`);
+      const m = MODELOS_DATA.find(x => x.id === val);
+      if (m) mostrarToast(`Modelo activo: ${m.nombre}`);
     }
 
-    function seleccionarRol(val, label, iconClass, colorClass, bgClass) {
+    function ejecutarSeleccionRol(val) {
       selectedRole = val;
       localStorage.setItem('lumina_selected_role', val);
+      aplicarSeleccionActualUI();
+      cerrarDesktopMenu('menu-role-desktop', 'chevron-role');
+      cerrarMobileSheets();
 
-      document.getElementById('trigger-role-label').textContent = label;
-      const iconEl = document.getElementById('trigger-role-icon');
-      iconEl.className = `fa-solid ${iconClass}`;
-
-      const wrapEl = document.getElementById('trigger-role-icon-wrap');
-      wrapEl.className = `w-5 h-5 rounded ${bgClass} ${colorClass} flex items-center justify-center text-[10px] shrink-0`;
-
-      const options = document.querySelectorAll('#menu-role .custom-select-option');
-      options.forEach(opt => {
-        const isMatch = opt.getAttribute('data-value') === val;
-        opt.classList.toggle('selected', isMatch);
-        const check = opt.querySelector('.check-icon');
-        if (check) check.classList.toggle('hidden', !isMatch);
-      });
-
-      cerrarSelectorMenu('menu-role', 'chevron-role');
-      mostrarToast(`Perfil: ${label}`);
+      const r = ROLES_DATA.find(x => x.id === val);
+      if (r) mostrarToast(`Especialidad: ${r.nombre}`);
     }
 
-    function sincronizarSelectoresGuardados() {
-      const optModel = document.querySelector(`#menu-model .custom-select-option[data-value="${selectedModel}"]`);
-      if (optModel) optModel.click();
+    function aplicarSeleccionActualUI() {
+      // 1. Modelo Trigger
+      const m = MODELOS_DATA.find(x => x.id === selectedModel) || MODELOS_DATA[0];
+      document.getElementById('trigger-model-label').textContent = m.nombre;
+      document.getElementById('trigger-model-icon').className = `fa-solid ${m.icono}`;
+      document.getElementById('trigger-model-icon-wrap').className = `w-5 h-5 rounded ${m.iconoBg} ${m.iconoColor} flex items-center justify-center text-[10px] shrink-0`;
 
-      const optRole = document.querySelector(`#menu-role .custom-select-option[data-value="${selectedRole}"]`);
-      if (optRole) {
-        optRole.click();
-      } else {
-        const optDefault = document.querySelector(`#menu-role .custom-select-option[data-value="negocios"]`);
-        if (optDefault) optDefault.click();
-      }
+      // 2. Rol Trigger
+      const r = ROLES_DATA.find(x => x.id === selectedRole) || ROLES_DATA[0];
+      document.getElementById('trigger-role-label').textContent = r.nombre;
+      document.getElementById('trigger-role-icon').className = `fa-solid ${r.icono}`;
+      document.getElementById('trigger-role-icon-wrap').className = `w-5 h-5 rounded ${r.iconoBg} ${r.iconoColor} flex items-center justify-center text-[10px] shrink-0`;
+
+      // 3. Sincronizar clases seleccionadas en listas
+      document.querySelectorAll('#options-model-desktop .custom-select-option, #options-model-mobile .custom-select-option').forEach(el => {
+        const match = el.getAttribute('data-value') === selectedModel;
+        el.classList.toggle('selected', match);
+        const chk = el.querySelector('.check-mark');
+        if (chk) chk.classList.toggle('hidden', !match);
+      });
+
+      document.querySelectorAll('#options-role-desktop .custom-select-option, #options-role-mobile .custom-select-option').forEach(el => {
+        const match = el.getAttribute('data-value') === selectedRole;
+        el.classList.toggle('selected', match);
+        const chk = el.querySelector('.check-mark');
+        if (chk) chk.classList.toggle('hidden', !match);
+      });
     }
 
     /* ==========================================================
@@ -1230,7 +1283,7 @@
     }
 
     /* ==========================================================
-       7. INTERACCIÓN DE CHAT, MOTOR IA Y BADGES PROFESIONALES
+       7. INTERACCIÓN DE CHAT & MOTOR IA
        ========================================================== */
     function construirSystemPrompt(rol) {
       let promptBase = "Eres Lumina Pro, una suite de Inteligencia Artificial avanzada de alta precisión. Responde con un tono respetuoso, directo, analítico y profesional en español neutro.\n";
@@ -1303,13 +1356,7 @@
       btnEnviar.disabled = true;
       btnEnviar.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Pensando...</span>`;
 
-      // Capturamos metadata exacta del modelo y rol actual
-      const metaActual = {
-        modelo: METADATA_MAP.modelos[selectedModel] || { nombre: 'Gemini', icono: 'fa-robot', color: 'text-cyan-400' },
-        rol: METADATA_MAP.roles[selectedRole] || { nombre: 'General', icono: 'fa-sparkles', color: 'text-emerald-400' }
-      };
-
-      const idCarga = agregarMensajeChat('assistant', 'Lumina Pro está analizando la información...', metaActual);
+      const idCarga = agregarMensajeChat('assistant', 'Lumina Pro está analizando la información...');
 
       try {
         const partsPayload = [];
@@ -1401,60 +1448,29 @@
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     }
 
-    /* RENDERIZADOR PROFESIONAL DE MENSAJES CON MICRO-BADGES */
-    function agregarMensajeChat(sender, text, metadata = null) {
+    /* RENDERIZADOR LIMPIO Y PROFESIONAL DEL CHAT (ESTILO CHATGPT / CLAUDE) */
+    function agregarMensajeChat(sender, text) {
       const chatContainer = document.getElementById('chat-messages');
       const msgId = 'msg-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4);
       
       const div = document.createElement('div');
       div.id = msgId;
-      div.className = `flex flex-col p-3 sm:p-3.5 rounded-2xl ${
+      div.className = `flex items-start gap-3 p-3.5 rounded-2xl ${
         sender === 'user' 
-          ? 'bg-slate-800/80 border border-slate-700/80 ml-6 sm:ml-10 text-slate-100 self-end' 
-          : 'bg-slate-900/80 border border-slate-800/90 mr-4 sm:mr-10 text-slate-300'
+          ? 'bg-slate-800/80 border border-slate-700/80 ml-5 sm:ml-8 text-slate-100' 
+          : 'bg-slate-900/70 border border-slate-800/80 mr-4 sm:mr-8 text-slate-300'
       }`;
 
-      if (sender === 'user') {
-        div.innerHTML = `
-          <div class="flex items-start gap-2.5">
-            <div class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0 text-[11px] mt-0.5">
-              <i class="fa-solid fa-user"></i>
-            </div>
-            <div class="flex-1 text-xs leading-relaxed msg-body">
-              ${text}
-            </div>
-          </div>
-        `;
-      } else {
-        // Asistente Lumina Pro con Encabezado de Insignias Oficiales
-        const modeloTag = metadata ? metadata.modelo : (METADATA_MAP.modelos[selectedModel] || { nombre: 'Gemini', icono: 'fa-bolt', color: 'text-cyan-400' });
-        const rolTag = metadata ? metadata.rol : (METADATA_MAP.roles[selectedRole] || { nombre: 'Especialista', icono: 'fa-briefcase', color: 'text-emerald-400' });
+      const icon = sender === 'user'
+        ? `<div class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0 text-xs mt-0.5"><i class="fa-solid fa-user"></i></div>`
+        : `<div class="w-7 h-7 rounded-xl bg-brand-600/20 border border-brand-500/40 text-brand-400 flex items-center justify-center shrink-0 text-xs mt-0.5"><i class="fa-solid fa-robot"></i></div>`;
 
-        div.innerHTML = `
-          <!-- Meta Header Profesional Lumina Pro -->
-          <div class="flex items-center justify-between border-b border-slate-800/80 pb-2 mb-2 flex-wrap gap-1.5 text-[10px]">
-            <div class="flex items-center gap-1.5 font-bold text-white tracking-wide">
-              <i class="fa-solid fa-cube text-cyan-400 text-xs"></i>
-              <span>Lumina Pro</span>
-            </div>
-            <div class="flex items-center gap-1.5 font-mono">
-              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700/80 ${modeloTag.color}">
-                <i class="fa-solid ${modeloTag.icono} text-[9px]"></i>
-                <span class="text-[9px] font-medium">${modeloTag.nombre}</span>
-              </span>
-              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700/80 ${rolTag.color}">
-                <i class="fa-solid ${rolTag.icono} text-[9px]"></i>
-                <span class="text-[9px] font-medium">${rolTag.nombre}</span>
-              </span>
-            </div>
-          </div>
-
-          <!-- Mensaje Principal -->
-          <div class="text-xs leading-relaxed msg-body">
-            ${text}
-          </div>
-        `;
-      }
+      div.innerHTML = `
+        ${icon}
+        <div class="flex-1 text-xs leading-relaxed msg-body overflow-x-auto space-y-1.5">
+          ${text}
+        </div>
+      `;
 
       chatContainer.appendChild(div);
       chatContainer.scrollTop = chatContainer.scrollHeight;
