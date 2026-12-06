@@ -42,7 +42,7 @@
     }
     .subtitle { color: var(--muted); font-weight: 300; font-size: .9rem; letter-spacing: .6px; text-transform: uppercase; }
 
-    /* ====== BARRA ESTILO EXACTA A LA IMAGEN ====== */
+    /* ====== BARRA ESTILO EXACTA A TU CAPTURA ====== */
     .credits-widget-bar {
       display: flex;
       align-items: center;
@@ -178,10 +178,6 @@
       box-shadow: 0 2px 8px rgba(0,240,255,0.3); transition: transform .15s ease; display: inline-flex; align-items: center; gap: .3rem;
     }
     .copy-btn:hover { transform: scale(1.05); }
-    .badge { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .55rem; border-radius: 999px;
-      font-size: .7rem; font-weight: 700; background: linear-gradient(90deg, rgba(0,240,255,0.1), rgba(127,0,255,0.1));
-      border: 1px solid rgba(0,240,255,0.25); color: var(--accent);
-    }
     .hidden { display: none; }
     footer { text-align: center; padding: 1.5rem .5rem; font-size: .72rem; color: var(--muted); opacity: .8;
       border-top: 1px solid rgba(255,255,255,0.06); margin-top: 1.5rem;
@@ -197,7 +193,7 @@
       <p class="subtitle">Inteligencia artificial multi-rol · Español neutro · Internacional</p>
     </header>
 
-    <!-- BARRA DE CRÉDITOS EXACTA A TU IMAGEN -->
+    <!-- BARRA DE CRÉDITOS -->
     <div class="credits-widget-bar">
       <div class="pill-gratis" onclick="abrirModalGratis()" title="Toca para ver tus créditos y enlace de referidos">
         <span>🎁</span> +5 Gratis
@@ -312,18 +308,6 @@
           <i class="fa-brands fa-whatsapp"></i> 503 6679 3318
         </a>
         <p style="font-size:.82rem;color:var(--muted);margin-top:.4rem;">PayPal · Binance USDT · Tarjetas · Transferencia local</p>
-      </section>
-
-      <!-- Sincronización -->
-      <section class="card" aria-label="Estado sincronizado">
-        <h2><i class="fa-solid fa-database" style="color:#38bdf8;"></i> Estado sincronizado</h2>
-        <p>Datos vinculados con Firebase <code>lumina-pro-1188f-default-rtdb.firebaseio.com</code>.</p>
-        <div style="margin-top:.4rem;">
-          <span class="badge">Internacional</span>
-          <span class="badge">Latinoamérica</span>
-          <span class="badge">EE. UU.</span>
-          <span class="badge">España</span>
-        </div>
       </section>
     </main>
 
