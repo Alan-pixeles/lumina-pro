@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lumina Pro — Suite de Ingeniería & Desarrollo de Software con IA</title>
+  <title>Lumina Pro — Suite Integral de Inteligencia Artificial & Negocios</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -49,12 +49,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <!-- Highlight.js for Code Highlighting -->
+  <!-- Highlight.js para Sintaxis de Código -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 
   <style>
-    /* Scrollbar personalizada */
+    /* Scrollbars Modernas */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -70,26 +70,23 @@
       background: #334155;
     }
 
-    /* Brillos y Neumorfismo SaaS */
+    /* Brillos Neón SaaS */
     .glow-cyan-sm {
       box-shadow: 0 0 15px -3px rgba(56, 189, 248, 0.25);
-    }
-    .glow-purple-sm {
-      box-shadow: 0 0 15px -3px rgba(168, 85, 247, 0.25);
     }
     .glow-amber-sm {
       box-shadow: 0 0 15px -3px rgba(245, 158, 11, 0.25);
     }
 
-    /* Estilos de los Selectores Personalizados SaaS */
+    /* Selectores Flotantes SaaS */
     .custom-select-trigger {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.65rem;
+      gap: 0.6rem;
       padding: 0.4rem 0.75rem;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(51, 65, 85, 0.7);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.8);
       border-radius: 0.75rem;
       backdrop-filter: blur(12px);
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -97,25 +94,27 @@
       user-select: none;
     }
     .custom-select-trigger:hover {
-      background: rgba(30, 41, 59, 0.9);
-      border-color: rgba(56, 189, 248, 0.4);
+      background: rgba(30, 41, 59, 0.95);
+      border-color: rgba(56, 189, 248, 0.5);
       transform: translateY(-1px);
     }
     .custom-select-trigger.active {
       border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
     }
     .custom-select-menu {
       position: absolute;
       top: calc(100% + 0.45rem);
       right: 0;
-      width: 310px;
-      background: rgba(11, 17, 32, 0.96);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(51, 65, 85, 0.85);
+      width: 325px;
+      max-height: 420px;
+      overflow-y: auto;
+      background: rgba(11, 17, 32, 0.98);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(51, 65, 85, 0.9);
       border-radius: 1rem;
       padding: 0.4rem;
-      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.05);
       z-index: 60;
       opacity: 0;
       visibility: hidden;
@@ -130,25 +129,31 @@
     .custom-select-option {
       display: flex;
       align-items: flex-start;
-      gap: 0.75rem;
-      padding: 0.6rem 0.75rem;
+      gap: 0.7rem;
+      padding: 0.55rem 0.7rem;
       border-radius: 0.75rem;
       cursor: pointer;
       transition: all 0.15s ease;
       border: 1px solid transparent;
     }
     .custom-select-option:hover {
-      background: rgba(30, 41, 59, 0.8);
+      background: rgba(30, 41, 59, 0.85);
       border-color: rgba(51, 65, 85, 0.6);
     }
     .custom-select-option.selected {
-      background: rgba(56, 189, 248, 0.08);
-      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    /* Zona de arrastre activa */
+    .drag-over {
+      border-color: #38bdf8 !important;
+      background-color: rgba(56, 189, 248, 0.08) !important;
     }
 
     /* Modal Animation */
     .modal-backdrop {
-      background: rgba(4, 7, 15, 0.82);
+      background: rgba(4, 7, 15, 0.85);
       backdrop-filter: blur(12px);
     }
     .modal-card {
@@ -169,10 +174,10 @@
 <body class="bg-[#090d16] text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
 
   <!-- ================= TOP HEADER BAR ================= -->
-  <header class="border-b border-slate-800/80 bg-[#0c1322]/90 backdrop-blur-md sticky top-0 z-40 px-4 py-2.5">
-    <div class="max-w-[1750px] mx-auto flex items-center justify-between gap-3">
+  <header class="border-b border-slate-800/80 bg-[#0c1322]/95 backdrop-blur-md sticky top-0 z-40 px-3.5 py-2.5">
+    <div class="max-w-[1750px] mx-auto flex items-center justify-between gap-2.5 flex-wrap">
       
-      <!-- Left: Brand Logo & Device ID Pill -->
+      <!-- Left: Logo & Device ID -->
       <div class="flex items-center gap-3">
         <a href="#" class="flex items-center gap-2.5 group">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 via-cyan-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform">
@@ -195,8 +200,8 @@
         </button>
       </div>
 
-      <!-- Right: Model Selector, Role Selector, Referral, Pricing & Status -->
-      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-end">
+      <!-- Right: Model Selector, Universal Role Selector, Pricing & Credits -->
+      <div class="flex items-center gap-2 flex-wrap justify-end">
 
         <!-- 1. Custom Model Selector Popover -->
         <div class="relative" id="container-model-popover">
@@ -216,7 +221,7 @@
           <!-- Model Menu Dropdown -->
           <div id="menu-model" class="custom-select-menu">
             <div class="px-2.5 py-1.5 mb-1 border-b border-slate-800/80 flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Motor de Razonamiento</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Motor de Inteligencia</span>
               <span class="text-[9px] font-mono text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded">Google Gemini</span>
             </div>
             
@@ -230,7 +235,7 @@
                   <span class="text-xs font-semibold text-slate-100">Gemini 2.5 Flash</span>
                   <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-300">Ultrarrápido</span>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Generación instantánea de código y refactorización ágil.</p>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Respuestas ágiles, análisis de archivos y código al instante.</p>
               </div>
               <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon"></i>
             </div>
@@ -245,7 +250,7 @@
                   <span class="text-xs font-semibold text-slate-100">Gemini 2.0 Pro</span>
                   <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-purple-500/20 text-purple-300">Recomendado</span>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Lógica avanzada, resolución de algoritmos y debugging.</p>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Lógica avanzada, resolución de problemas y razonamiento.</p>
               </div>
               <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
             </div>
@@ -260,125 +265,155 @@
                   <span class="text-xs font-semibold text-slate-100">Gemini 1.5 Pro Ultra</span>
                   <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300">Alta Precisión</span>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Arquitecturas extensas y análisis profundo de software.</p>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Documentos extensos y análisis contextual profundo.</p>
               </div>
               <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
             </div>
           </div>
         </div>
 
-        <!-- 2. Custom Role Selector Popover -->
+        <!-- 2. Custom Universal Role Selector Popover -->
         <div class="relative" id="container-role-popover">
           <button type="button" id="btn-role-trigger" onclick="toggleSelectorMenu('menu-role')" class="custom-select-trigger">
             <div class="flex items-center gap-2">
-              <div id="trigger-role-icon-wrap" class="w-6 h-6 rounded-md bg-purple-500/10 text-purple-400 flex items-center justify-center text-xs">
-                <i class="fa-solid fa-layer-group" id="trigger-role-icon"></i>
+              <div id="trigger-role-icon-wrap" class="w-6 h-6 rounded-md bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-sparkles" id="trigger-role-icon"></i>
               </div>
               <div class="flex flex-col text-left">
-                <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider leading-none">Especialidad</span>
-                <span class="text-xs font-semibold text-slate-200 leading-tight mt-0.5" id="trigger-role-label">Arquitecto Full Stack</span>
+                <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider leading-none">Rol / Especialidad</span>
+                <span class="text-xs font-semibold text-slate-200 leading-tight mt-0.5" id="trigger-role-label">Asistente General</span>
               </div>
             </div>
             <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform" id="chevron-role"></i>
           </button>
 
-          <!-- Role Menu Dropdown -->
-          <div id="menu-role" class="custom-select-menu" style="width: 330px;">
+          <!-- Universal Role Menu Dropdown -->
+          <div id="menu-role" class="custom-select-menu" style="width: 340px;">
             <div class="px-2.5 py-1.5 mb-1 border-b border-slate-800/80 flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rol & Comportamiento</span>
-              <span class="text-[9px] font-mono text-purple-400 bg-purple-500/10 px-1.5 py-0.5 rounded">Prompt Inyectado</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Selecciona el Perfil</span>
+              <span class="text-[9px] font-mono text-brand-400 bg-brand-500/10 px-1.5 py-0.5 rounded">Personalidad IA</span>
             </div>
 
-            <!-- Role: Fullstack -->
-            <div class="custom-select-option selected" data-value="fullstack" onclick="seleccionarRol('fullstack', 'Arquitecto Full Stack', 'fa-layer-group', 'text-purple-400', 'bg-purple-500/10')">
-              <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-layer-group text-xs"></i>
+            <!-- Role 1: Asistente General -->
+            <div class="custom-select-option selected" data-value="general" onclick="seleccionarRol('general', 'Asistente General', 'fa-sparkles', 'text-cyan-400', 'bg-cyan-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-sparkles text-xs"></i>
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Arquitecto Full Stack</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-purple-500/20 text-purple-300">General</span>
+                  <span class="text-xs font-semibold text-slate-100">Asistente General</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-300">Versátil</span>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Frontend, backend, bases de datos y arquitectura global.</p>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Preguntas generales, tareas diarias, resúmenes y productividad.</p>
               </div>
               <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon"></i>
             </div>
 
-            <!-- Role: Frontend UI/UX -->
-            <div class="custom-select-option" data-value="frontend" onclick="seleccionarRol('frontend', 'Especialista Frontend & UI', 'fa-palette', 'text-pink-400', 'bg-pink-500/10')">
-              <div class="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-palette text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Especialista Frontend & UI</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-pink-500/20 text-pink-300">Diseño</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Interfaces con Tailwind, CSS, animaciones y React moderno.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
-            </div>
-
-            <!-- Role: Backend & APIs -->
-            <div class="custom-select-option" data-value="backend" onclick="seleccionarRol('backend', 'Ingeniero Backend & APIs', 'fa-server', 'text-emerald-400', 'bg-emerald-500/10')">
+            <!-- Role 2: Negocios & Emprendimiento (NUEVO) -->
+            <div class="custom-select-option" data-value="negocios" onclick="seleccionarRol('negocios', 'Estratega de Negocios', 'fa-briefcase', 'text-emerald-400', 'bg-emerald-500/10')">
               <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-server text-xs"></i>
+                <i class="fa-solid fa-briefcase text-xs"></i>
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Ingeniero Backend & APIs</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300">Sistemas</span>
+                  <span class="text-xs font-semibold text-slate-100">Estratega de Negocios</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300">Finanzas & SaaS</span>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Servidores, APIs RESTful, bases de datos y microservicios.</p>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Monetización, análisis financiero, KPIs, ventas y modelos de negocio.</p>
               </div>
               <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
             </div>
 
-            <!-- Role: Cybersecurity Auditor -->
-            <div class="custom-select-option" data-value="security" onclick="seleccionarRol('security', 'Auditor de Ciberseguridad', 'fa-shield-halved', 'text-amber-400', 'bg-amber-500/10')">
+            <!-- Role 3: Profesor & Tutor Académico -->
+            <div class="custom-select-option" data-value="profesor" onclick="seleccionarRol('profesor', 'Profesor & Tutor', 'fa-graduation-cap', 'text-amber-400', 'bg-amber-500/10')">
               <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-graduation-cap text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">Profesor & Tutor</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300">Educativo</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Explicaciones paso a paso, procedimientos matemáticos y estudio.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
+            </div>
+
+            <!-- Role 4: Traductor Políglota -->
+            <div class="custom-select-option" data-value="traductor" onclick="seleccionarRol('traductor', 'Traductor Políglota', 'fa-language', 'text-teal-400', 'bg-teal-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-language text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">Traductor Políglota</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-teal-500/20 text-teal-300">Idiomas</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Traducción fiel de documentos con contexto cultural y gramatical.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
+            </div>
+
+            <!-- Role 5: Redactor & Creador de Contenido -->
+            <div class="custom-select-option" data-value="redactor" onclick="seleccionarRol('redactor', 'Redactor & Textos', 'fa-pen-nib', 'text-pink-400', 'bg-pink-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-pen-nib text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">Redactor & Textos</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-pink-500/20 text-pink-300">Escritura</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Cartas formales, ensayos, correos, artículos y copywriting.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
+            </div>
+
+            <!-- Role 6: Desarrollador & Programador Full Stack -->
+            <div class="custom-select-option" data-value="fullstack" onclick="seleccionarRol('fullstack', 'Ingeniero de Software', 'fa-code', 'text-indigo-400', 'bg-indigo-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-code text-xs"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold text-slate-100">Ingeniero de Software</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-indigo-500/20 text-indigo-300">Código</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Generación de aplicaciones web completas, HTML/JS y APIs.</p>
+              </div>
+              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
+            </div>
+
+            <!-- Role 7: Ciberseguridad & Auditoría -->
+            <div class="custom-select-option" data-value="seguridad" onclick="seleccionarRol('seguridad', 'Auditor de Seguridad', 'fa-shield-halved', 'text-rose-400', 'bg-rose-500/10')">
+              <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
                 <i class="fa-solid fa-shield-halved text-xs"></i>
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">Auditor Ciberseguridad</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300">OWASP</span>
+                  <span class="text-xs font-semibold text-slate-100">Auditor de Seguridad</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300">Blindaje</span>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Auditoría, prevención de inyecciones y blindaje criptográfico.</p>
-              </div>
-              <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
-            </div>
-
-            <!-- Role: DevOps & Cloud -->
-            <div class="custom-select-option" data-value="devops" onclick="seleccionarRol('devops', 'Especialista DevOps & Cloud', 'fa-cloud-bolt', 'text-blue-400', 'bg-blue-500/10')">
-              <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-cloud-bolt text-xs"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-slate-100">DevOps & Cloud</span>
-                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-blue-500/20 text-blue-300">CI/CD</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Docker, Vercel, pipelines de despliegue e infraestructura.</p>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Análisis de vulnerabilidades, blindaje lógico y buenas prácticas.</p>
               </div>
               <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-icon hidden"></i>
             </div>
           </div>
         </div>
 
-        <!-- 3. Dynamic Referral Gift Pill (+2 Créditos) -->
-        <button id="pill-gratis" onclick="abrirModalReferidos()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 text-amber-300 hover:text-white hover:border-amber-400 hover:scale-105 transition-all text-xs font-bold glow-amber-sm">
+        <!-- 3. Dynamic Referral Gift Pill (+2 Gratis) -->
+        <button id="pill-gratis" onclick="abrirModalReferidos()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 text-amber-300 hover:text-white hover:border-amber-400 transition-all text-xs font-bold glow-amber-sm">
           <i class="fa-solid fa-gift text-amber-400 animate-bounce"></i>
           <span>+2 Gratis</span>
         </button>
 
         <!-- 4. Pricing Plans Button (SaaS Modal) -->
-        <button onclick="abrirModalPlanes()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-brand-600/30 to-purple-600/30 border border-brand-500/40 text-brand-300 hover:text-white hover:border-brand-400 hover:scale-105 transition-all text-xs font-bold glow-cyan-sm">
+        <button onclick="abrirModalPlanes()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-brand-600/30 to-purple-600/30 border border-brand-500/40 text-brand-300 hover:text-white hover:border-brand-400 transition-all text-xs font-bold glow-cyan-sm">
           <i class="fa-solid fa-crown text-brand-400"></i>
           <span>Planes</span>
         </button>
 
-        <!-- 5. Status / Credits Pill -->
+        <!-- 5. Status / Plan Active Pill -->
         <div id="pill-status" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs font-mono font-bold text-slate-200">
           <i class="fa-solid fa-bolt text-yellow-400" id="icon-status"></i>
           <span id="txt-status-label">5 Créditos</span>
@@ -415,18 +450,31 @@
             <i class="fa-solid fa-robot text-sm"></i>
           </div>
           <div class="flex-1 text-xs space-y-1.5 leading-relaxed text-slate-300">
-            <p class="font-semibold text-white">¡Bienvenido a Lumina Pro AI!</p>
-            <p>Selecciona tu especialidad arriba y describe tu requerimiento o aplicación. Generaré el código completo, limpio y listo para producción sin duplicaciones.</p>
+            <p class="font-semibold text-white">¡Hola! Bienvenido a Lumina Pro</p>
+            <p>Selecciona tu especialidad arriba y adjunta archivos (PDF, Excel, Word, Código o Imágenes) usando el icono <strong>📎</strong> o arrastrándolos aquí para analizarlos con IA.</p>
           </div>
         </div>
 
       </div>
 
-      <!-- Chat Input Area -->
-      <div class="p-3 border-t border-slate-800 bg-[#090d16]/90">
+      <!-- Chat Input Area with Multimodal Attachment Support -->
+      <div class="p-3 border-t border-slate-800 bg-[#090d16]/90 relative" id="drop-zone">
+        
+        <!-- Attached Files Preview Drawer -->
+        <div id="attached-files-container" class="hidden flex-wrap gap-2 mb-2 p-2 rounded-xl bg-slate-950/80 border border-slate-800/90 max-h-24 overflow-y-auto"></div>
+
+        <!-- Hidden Native File Input -->
+        <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.json,.js,.py,.html,.css,.md,.png,.jpg,.jpeg,.webp" class="hidden" onchange="manejarArchivosSeleccionados(event)">
+
         <form id="chat-form" onsubmit="event.preventDefault(); enviarMensajeIA();" class="relative">
-          <textarea id="prompt-input" rows="2" placeholder="Describe tu aplicación, arquitectura o función..." class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 text-slate-100 placeholder-slate-500 text-xs rounded-xl p-3 pr-20 resize-none transition-all outline-none font-sans"></textarea>
+          <textarea id="prompt-input" rows="2" placeholder="Escribe tu consulta o adjunta archivos (PDF, Excel, Word...)..." class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 text-slate-100 placeholder-slate-500 text-xs rounded-xl p-3 pl-10 pr-20 resize-none transition-all outline-none font-sans"></textarea>
           
+          <!-- Attachment Clip Button -->
+          <button type="button" onclick="document.getElementById('file-input').click()" title="Adjuntar PDF, Excel, Word, Imágenes o Código" class="absolute left-2.5 bottom-3 text-slate-400 hover:text-cyan-400 p-1 rounded-lg hover:bg-slate-800 transition-colors">
+            <i class="fa-solid fa-paperclip text-sm"></i>
+          </button>
+
+          <!-- Submit Button -->
           <div class="absolute right-2.5 bottom-2.5 flex items-center gap-1.5">
             <button type="submit" id="btn-enviar" class="px-3 py-2 rounded-lg bg-gradient-to-r from-brand-600 to-cyan-600 hover:from-brand-500 hover:to-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-brand-600/30">
               <span>Enviar</span>
@@ -434,8 +482,9 @@
             </button>
           </div>
         </form>
+
         <div class="flex items-center justify-between mt-2 px-1 text-[10px] text-slate-500">
-          <span>Presiona Enter para enviar</span>
+          <span>Arrastra archivos o presiona Enter para enviar</span>
           <span id="char-counter">0 carácteres</span>
         </div>
       </div>
@@ -479,7 +528,7 @@
         
         <!-- Tab 1: Code View (Syntax Highlighted) -->
         <div id="view-code" class="absolute inset-0 overflow-auto p-4">
-          <pre class="m-0 font-mono text-xs leading-relaxed"><code id="code-output" class="language-html">/* El código generado por Lumina Pro se desplegará aquí con resaltado de sintaxis */</code></pre>
+          <pre class="m-0 font-mono text-xs leading-relaxed"><code id="code-output" class="language-html">/* Cuando solicites código o aplicaciones interactivas, se desplegarán aquí en tiempo real */</code></pre>
         </div>
 
         <!-- Tab 2: Live Sandbox Preview (Iframe) -->
@@ -511,7 +560,7 @@
           <span>Planes de Acceso Ilimitado</span>
         </div>
         <h3 class="text-2xl font-black text-white font-['Orbitron']">Elige tu Nivel de Potencia</h3>
-        <p class="text-xs text-slate-400 max-w-md mx-auto mt-1">Generaciones ilimitadas con modelos avanzados de Gemini sin límites de créditos.</p>
+        <p class="text-xs text-slate-400 max-w-md mx-auto mt-1">Generaciones y análisis de archivos ilimitados con modelos avanzados de Gemini sin límites de créditos.</p>
       </div>
 
       <!-- Pricing Cards Grid (2 Tiers) -->
@@ -527,7 +576,7 @@
               <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">7 DÍAS</span>
             </div>
             <h4 class="font-bold text-white text-base">Pase Semanal</h4>
-            <p class="text-[11px] text-slate-400 mt-0.5">Ideal para proyectos y sprints rápidos.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Ideal para tareas, finanzas, documentos y proyectos.</p>
             
             <div class="my-4 flex items-baseline gap-1">
               <span class="text-3xl font-black text-white font-['Orbitron']">$1.00</span>
@@ -535,9 +584,9 @@
             </div>
 
             <ul class="text-xs text-slate-300 space-y-2 mb-4">
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Consultas ilimitadas</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Acceso a todos los modelos</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Soporte de código completo</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Consultas y análisis ilimitados</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Subida de PDF, Excel, Word e imágenes</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Todos los modelos y perfiles incluidos</li>
             </ul>
           </div>
 
@@ -561,7 +610,7 @@
               <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/40">30 DÍAS VIP</span>
             </div>
             <h4 class="font-bold text-white text-base">Pase Mensual VIP</h4>
-            <p class="text-[11px] text-slate-400 mt-0.5">Potencia continua para desarrolladores activos.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Potencia continua para negocios, estudiantes y devs.</p>
             
             <div class="my-4 flex items-baseline gap-1">
               <span class="text-3xl font-black text-white font-['Orbitron']">$2.50</span>
@@ -569,8 +618,8 @@
             </div>
 
             <ul class="text-xs text-slate-300 space-y-2 mb-4">
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-400 text-xs"></i> 30 Días de acceso total</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-400 text-xs"></i> Máxima velocidad de respuesta</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-400 text-xs"></i> 30 Días de acceso total sin límites</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-400 text-xs"></i> Máxima velocidad de procesamiento</li>
               <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-400 text-xs"></i> Soporte prioritario WhatsApp</li>
             </ul>
           </div>
@@ -630,7 +679,7 @@
         </button>
       </div>
 
-      <p class="text-[10px] text-center text-slate-500">Tus créditos se añadirán instantáneamente cuando un colega abra tu enlace.</p>
+      <p class="text-[10px] text-center text-slate-500">Tus créditos se sumarán automáticamente cuando un colega abra tu enlace.</p>
 
     </div>
   </div>
@@ -650,9 +699,10 @@
     const SALT_SECRETO = 7391; // Sincronizado exactamente con ADMIN_IA.html
 
     let selectedModel = localStorage.getItem('lumina_selected_model') || 'gemini-2.5-flash';
-    let selectedRole = localStorage.getItem('lumina_selected_role') || 'fullstack';
+    let selectedRole = localStorage.getItem('lumina_selected_role') || 'general';
     let chatHistory = [];
     let currentGeneratedCode = "";
+    let attachedFilesList = []; // Lista de archivos adjuntos
 
     /* ==========================================================
        2. INICIALIZACIÓN DEL SISTEMA
@@ -664,6 +714,7 @@
       actualizarContadorUI();
       actualizarEnlacesWhatsApp();
       sincronizarSelectoresGuardados();
+      configurarDragAndDrop();
       
       // Cerrar menús al hacer click afuera
       document.addEventListener('click', (e) => {
@@ -689,14 +740,13 @@
     });
 
     /* ==========================================================
-       3. CUSTOM SELECTORS LOGIC (POPOVERS MODERNOS)
+       3. SELECTORES POPOVER SAAS
        ========================================================== */
     function toggleSelectorMenu(menuId) {
       const menu = document.getElementById(menuId);
       const isModel = menuId === 'menu-model';
       const chevron = document.getElementById(isModel ? 'chevron-model' : 'chevron-role');
       
-      // Cerrar el otro si está abierto
       if (isModel) {
         cerrarSelectorMenu('menu-role', 'chevron-role');
       } else {
@@ -725,7 +775,6 @@
       selectedModel = val;
       localStorage.setItem('lumina_selected_model', val);
 
-      // Actualizar Trigger UI
       document.getElementById('trigger-model-label').textContent = label;
       const iconEl = document.getElementById('trigger-model-icon');
       iconEl.className = `fa-solid ${iconClass}`;
@@ -733,7 +782,6 @@
       const wrapEl = document.getElementById('trigger-model-icon-wrap');
       wrapEl.className = `w-6 h-6 rounded-md ${bgClass} ${colorClass} flex items-center justify-center text-xs`;
 
-      // Actualizar Checkmarks en el menú
       const options = document.querySelectorAll('#menu-model .custom-select-option');
       options.forEach(opt => {
         const isMatch = opt.getAttribute('data-value') === val;
@@ -743,14 +791,13 @@
       });
 
       cerrarSelectorMenu('menu-model', 'chevron-model');
-      mostrarToast(`Modelo cambiado a ${label}`);
+      mostrarToast(`Modelo: ${label}`);
     }
 
     function seleccionarRol(val, label, iconClass, colorClass, bgClass) {
       selectedRole = val;
       localStorage.setItem('lumina_selected_role', val);
 
-      // Actualizar Trigger UI
       document.getElementById('trigger-role-label').textContent = label;
       const iconEl = document.getElementById('trigger-role-icon');
       iconEl.className = `fa-solid ${iconClass}`;
@@ -758,7 +805,6 @@
       const wrapEl = document.getElementById('trigger-role-icon-wrap');
       wrapEl.className = `w-6 h-6 rounded-md ${bgClass} ${colorClass} flex items-center justify-center text-xs`;
 
-      // Actualizar Checkmarks en el menú
       const options = document.querySelectorAll('#menu-role .custom-select-option');
       options.forEach(opt => {
         const isMatch = opt.getAttribute('data-value') === val;
@@ -768,21 +814,185 @@
       });
 
       cerrarSelectorMenu('menu-role', 'chevron-role');
-      mostrarToast(`Especialidad: ${label}`);
+      mostrarToast(`Perfil activo: ${label}`);
     }
 
     function sincronizarSelectoresGuardados() {
-      // Re-sincronizar modelo
       const optModel = document.querySelector(`#menu-model .custom-select-option[data-value="${selectedModel}"]`);
       if (optModel) optModel.click();
 
-      // Re-sincronizar rol
       const optRole = document.querySelector(`#menu-role .custom-select-option[data-value="${selectedRole}"]`);
-      if (optRole) optRole.click();
+      if (optRole) {
+        optRole.click();
+      } else {
+        const optDefault = document.querySelector(`#menu-role .custom-select-option[data-value="general"]`);
+        if (optDefault) optDefault.click();
+      }
     }
 
     /* ==========================================================
-       4. GESTIÓN DE DISPOSITIVO & LICENCIAS CRIPTOGRÁFICAS
+       4. GESTIÓN PROFESIONAL DE ARCHIVOS (PDF, EXCEL, WORD, IMG)
+       ========================================================== */
+    function configurarDragAndDrop() {
+      const dropZone = document.getElementById('drop-zone');
+      if (!dropZone) return;
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('drag-over');
+        }, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('drag-over');
+        }, false);
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        procesarListaArchivos(files);
+      }, false);
+    }
+
+    function manejarArchivosSeleccionados(event) {
+      const files = event.target.files;
+      if (files && files.length > 0) {
+        procesarListaArchivos(files);
+      }
+      event.target.value = ""; // Reset
+    }
+
+    function obtenerIconoYColorPorTipo(nombre, tipoMime) {
+      const ext = nombre.split('.').pop().toLowerCase();
+      
+      if (ext === 'pdf') {
+        return { icono: 'fa-solid fa-file-pdf', color: 'text-rose-400', bg: 'bg-rose-500/10' };
+      } else if (['xlsx', 'xls', 'csv'].includes(ext)) {
+        return { icono: 'fa-solid fa-file-excel', color: 'text-emerald-400', bg: 'bg-emerald-500/10' };
+      } else if (['docx', 'doc'].includes(ext)) {
+        return { icono: 'fa-solid fa-file-word', color: 'text-blue-400', bg: 'bg-blue-500/10' };
+      } else if (['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+        return { icono: 'fa-solid fa-file-image', color: 'text-purple-400', bg: 'bg-purple-500/10' };
+      } else if (['js', 'ts', 'html', 'css', 'py', 'json', 'sql'].includes(ext)) {
+        return { icono: 'fa-solid fa-file-code', color: 'text-amber-400', bg: 'bg-amber-500/10' };
+      }
+      return { icono: 'fa-solid fa-file-lines', color: 'text-slate-400', bg: 'bg-slate-500/10' };
+    }
+
+    function formatearTamanoArchivo(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    async function procesarListaArchivos(files) {
+      for (const file of Array.from(files)) {
+        if (file.size > 20 * 1024 * 1024) { // Max 20MB
+          mostrarToast(`El archivo "${file.name}" excede los 20MB máximos.`, 'error');
+          continue;
+        }
+
+        const ext = file.name.split('.').pop().toLowerCase();
+        let mime = file.type || 'application/octet-stream';
+        
+        // Asignación de mimes manual si el SO no lo detecta
+        if (ext === 'pdf') mime = 'application/pdf';
+        if (['png', 'jpg', 'jpeg', 'webp'].includes(ext)) mime = `image/${ext === 'jpg' ? 'jpeg' : ext}`;
+        if (['csv', 'txt', 'json', 'js', 'py', 'html', 'css', 'md'].includes(ext)) mime = 'text/plain';
+
+        try {
+          const fileObj = {
+            id: 'file-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
+            nombre: file.name,
+            tamano: formatearTamanoArchivo(file.size),
+            mimeType: mime,
+            extension: ext,
+            esBinario: ['pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(ext),
+            dataBase64: null,
+            textoPlano: null
+          };
+
+          if (fileObj.esBinario) {
+            fileObj.dataBase64 = await leerArchivoComoBase64(file);
+          } else {
+            fileObj.textoPlano = await leerArchivoComoTexto(file);
+          }
+
+          attachedFilesList.push(fileObj);
+          mostrarToast(`Archivo adjunto: ${file.name}`);
+        } catch (err) {
+          console.error("Error al leer archivo:", err);
+          mostrarToast(`No se pudo leer el archivo ${file.name}`, 'error');
+        }
+      }
+
+      renderizarListaAdjuntosUI();
+    }
+
+    function leerArchivoComoBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64String = reader.result.split(',')[1];
+          resolve(base64String);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function leerArchivoComoTexto(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsText(file);
+      });
+    }
+
+    function eliminarArchivoAdjunto(id) {
+      attachedFilesList = attachedFilesList.filter(f => f.id !== id);
+      renderizarListaAdjuntosUI();
+    }
+
+    function renderizarListaAdjuntosUI() {
+      const container = document.getElementById('attached-files-container');
+      if (!container) return;
+
+      if (attachedFilesList.length === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = "";
+        return;
+      }
+
+      container.classList.remove('hidden');
+      container.innerHTML = attachedFilesList.map(file => {
+        const estilo = obtenerIconoYColorPorTipo(file.nombre, file.mimeType);
+        return `
+          <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-xs font-mono text-slate-200">
+            <div class="w-5 h-5 rounded ${estilo.bg} ${estilo.color} flex items-center justify-center text-[10px]">
+              <i class="${estilo.icono}"></i>
+            </div>
+            <span class="max-w-[130px] truncate font-sans text-xs" title="${file.nombre}">${file.nombre}</span>
+            <span class="text-[10px] text-slate-500">${file.tamano}</span>
+            <button type="button" onclick="eliminarArchivoAdjunto('${file.id}')" class="text-slate-400 hover:text-rose-400 transition-colors ml-1">
+              <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================
+       5. GESTIÓN DE DISPOSITIVO & LICENCIAS CRIPTOGRÁFICAS
        ========================================================== */
     function inicializarDispositivo() {
       let devId = localStorage.getItem('lumina_device_id_v1');
@@ -793,7 +1003,6 @@
       const lbl = document.getElementById('lbl-device-id');
       if (lbl) lbl.textContent = devId;
 
-      // Actualizar link de referidos
       const refLinkInput = document.getElementById('input-referral-link');
       if (refLinkInput) {
         const currentUrl = window.location.origin + window.location.pathname;
@@ -819,6 +1028,12 @@
           localStorage.removeItem('lumina_plan_activo_v1');
           return null;
         }
+        if (!plan.nombre || plan.nombre.includes('undefined')) {
+          plan.nombre = plan.tipo === '30dias' ? 'VIP 30 DÍAS' : 'PASE 7 DÍAS';
+        }
+        if (!plan.icono) {
+          plan.icono = plan.tipo === '30dias' ? 'fa-solid fa-crown' : 'fa-solid fa-shield-halved';
+        }
         return plan;
       } catch (e) {
         return null;
@@ -835,8 +1050,11 @@
 
       if (plan) {
         const diasRestantes = Math.max(1, Math.ceil((plan.expiraEn - Date.now()) / (1000 * 60 * 60 * 24)));
-        statusLabel.textContent = `${plan.nombre} (${diasRestantes}D)`;
-        statusIcon.className = `${plan.icono} text-emerald-400`;
+        const nombreLimpio = plan.nombre || (plan.tipo === '30dias' ? 'VIP 30 DÍAS' : 'PASE 7 DÍAS');
+        const iconoLimpio = plan.icono || (plan.tipo === '30dias' ? 'fa-solid fa-crown' : 'fa-solid fa-shield-halved');
+
+        statusLabel.textContent = `${nombreLimpio} (${diasRestantes}D)`;
+        statusIcon.className = `${iconoLimpio} text-emerald-400`;
         pillStatus.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300";
       } else {
         const credits = parseInt(localStorage.getItem('lumina_trial_credits_v5') || '0');
@@ -845,7 +1063,6 @@
         pillStatus.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs font-mono font-bold text-slate-200";
       }
 
-      // Ocultar botón +2 Gratis si tiene plan o ya alcanzó 3 referidos
       if (pillGratis) {
         if (plan || referidosCount >= 3) {
           pillGratis.style.display = 'none';
@@ -854,7 +1071,6 @@
         }
       }
 
-      // Actualizar modal referidos progreso
       const lblRef = document.getElementById('lbl-referidos-count');
       const barRef = document.getElementById('bar-referidos-progress');
       if (lblRef) lblRef.textContent = `${referidosCount} / 3`;
@@ -884,7 +1100,6 @@
         return;
       }
 
-      // Fórmulas sincronizadas con ADMIN_IA.html
       const codigo7Esperado = ((idNum * 19 + SALT_SECRETO) % 8999) + 1000;
       const codigo30Esperado = ((idNum * 37 + SALT_SECRETO + 105) % 8999) + 1000;
 
@@ -924,7 +1139,7 @@
     }
 
     /* ==========================================================
-       5. SISTEMA DE REFERIDOS (+2 CRÉDITOS CADA UNO, MÁXIMO 3)
+       6. SISTEMA DE REFERIDOS (+2 CRÉDITOS, MÁXIMO 3)
        ========================================================== */
     function verificarEnlaceReferido() {
       const urlParams = new URLSearchParams(window.location.search);
@@ -946,7 +1161,7 @@
             reclamados.push(refId);
             localStorage.setItem('lumina_claimed_refs_v1', JSON.stringify(reclamados));
 
-            mostrarToast(`¡Invitación válida! Has recibido +2 créditos gratis.`);
+            mostrarToast(`¡Invitación válida! Has recibido +2 créditos.`);
             actualizarContadorUI();
           }
         }
@@ -954,40 +1169,47 @@
     }
 
     /* ==========================================================
-       6. INTERACCIÓN DE CHAT, MOTOR IA Y SEPARACIÓN DE CÓDIGO
-       ========================================================== */
+       7. INTERACCIÓN DE CHAT, MOTOR IA Y MULTIMODALIDAD
+       ========================================================= */
     function construirSystemPrompt(rol) {
-      let promptBase = "Eres Lumina Pro, una IA de ingeniería de software y desarrollo full stack de élite. ";
+      let promptBase = "Eres Lumina Pro, una suite de Inteligencia Artificial avanzada de alta precisión. Responde con un tono respetuoso, directo, analítico y profesional en español neutro.\n";
       
       switch (rol) {
-        case 'frontend':
-          promptBase += "Actúas como Especialista Frontend & UI/UX. Enfócate en interfaces impresionantes con Tailwind CSS, microinteracciones modernas, código HTML semántico, responsivo y visualmente impecable. ";
+        case 'negocios':
+          promptBase += "ROL: Actúas como Estratega de Negocios, Finanzas y Emprendimiento. Ofrece análisis de mercado, modelos de monetización, planes de viabilidad económica, KPIs, estrategias de venta y propuestas de valor de alto impacto.";
           break;
-        case 'backend':
-          promptBase += "Actúas como Ingeniero Backend & APIs. Enfócate en arquitectura robusta, controladores seguros, lógica limpia, microservicios y manejo exhaustivo de errores. ";
+        case 'profesor':
+          promptBase += "ROL: Actúas como Profesor & Tutor Académico. Explica de forma pedagógica, estructurada y clara. Si es un problema matemático o científico, muestra el procedimiento paso a paso.";
           break;
-        case 'security':
-          promptBase += "Actúas como Auditor de Ciberseguridad (OWASP). Analiza, blinda y sanitiza código resistente a vulnerabilidades e inyecciones. ";
+        case 'traductor':
+          promptBase += "ROL: Actúas como Traductor Políglota & Experto Lingüístico. Traduce con máxima fidelidad, naturalidad, corrección ortográfica y explica notas de contexto o vocabulario si es útil.";
           break;
-        case 'devops':
-          promptBase += "Actúas como Ingeniero DevOps & Cloud. Optimiza configuraciones Docker, despliegues en Vercel, CI/CD y rendimiento. ";
+        case 'redactor':
+          promptBase += "ROL: Actúas como Redactor Profesional & Copywriter. Escribe con excelente vocabulario, fluidez, elocuencia y estructura óptima para cartas, ensayos, correos o artículos.";
+          break;
+        case 'fullstack':
+          promptBase += "ROL: Actúas como Ingeniero de Software Full Stack. Diseña aplicaciones y soluciones de software robustas. REGLA: Si la respuesta requiere una app o interfaz web, entrégala como un documento HTML COMPLETO (`<!DOCTYPE html>` a `</html>`) en un único bloque de código markdown ```html ... ```.";
+          break;
+        case 'seguridad':
+          promptBase += "ROL: Actúas como Auditor de Ciberseguridad. Analiza vulnerabilidades, seguridad informática, buenas prácticas y blindaje lógico.";
           break;
         default:
-          promptBase += "Actúas como Arquitecto Full Stack integral. ";
+          promptBase += "ROL: Actúas como Asistente General inteligente, eficiente y versátil para resolver cualquier duda o tarea cotidiana con la más alta calidad.";
       }
 
-      promptBase += "\nREGLAS DE SALIDA CRÍTICAS:\n" +
-        "1. Si tu respuesta incluye una aplicación web interactiva, entrégala como un documento HTML COMPLETO e INDEPENDIENTE (`<!DOCTYPE html>` a `</html>`) dentro de un único bloque de código markdown ```html ... ```.\n" +
-        "2. En el texto explicativo NO dupliques código. Explica brevemente la solución y deja todo el código dentro de la caja de código.\n" +
-        "3. No uses LaTeX crudo (como $, \\times) ni dejes sintaxis rota. Usa español neutro, técnico y profesional.";
-      
+      promptBase += "\nREGLAS DE FORMATO:\n" +
+        "1. No uses símbolos de LaTeX rotos ni crudos ($ o \\times). Escribe las operaciones legibles de forma natural.\n" +
+        "2. Si analizas archivos (PDF, Excel, Word, imágenes o código), extrae los puntos clave, tablas y conclusiones claras.\n" +
+        "3. Si generas código para una aplicación o script, colócalo TODO dentro de su bloque markdown ``` ... ``` sin duplicarlo en el texto explicativo.";
+
       return promptBase;
     }
 
     async function enviarMensajeIA() {
       const input = document.getElementById('prompt-input');
       const mensaje = input.value.trim();
-      if (!mensaje) return;
+      
+      if (!mensaje && attachedFilesList.length === 0) return;
 
       const plan = getPlanActivo();
       let credits = parseInt(localStorage.getItem('lumina_trial_credits_v5') || '0');
@@ -998,42 +1220,67 @@
         return;
       }
 
-      // Renderizar mensaje del usuario en el chat
-      agregarMensajeChat('user', mensaje);
+      // Preparar mensaje de chat visual
+      let textoRenderizado = mensaje;
+      if (attachedFilesList.length > 0) {
+        const badgesHtml = attachedFilesList.map(f => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-[11px] font-mono text-cyan-300 border border-slate-700 mr-1 mt-1"><i class="fa-solid fa-paperclip text-[10px]"></i> ${f.nombre}</span>`).join(' ');
+        textoRenderizado = (mensaje ? `${mensaje}<br>` : '') + `<div class="mt-1.5 flex flex-wrap gap-1">${badgesHtml}</div>`;
+      }
+
+      agregarMensajeChat('user', textoRenderizado);
       input.value = "";
       document.getElementById('char-counter').textContent = "0 carácteres";
 
-      // Descontar crédito si es usuario gratuito
       if (!plan) {
         credits = Math.max(0, credits - 1);
         localStorage.setItem('lumina_trial_credits_v5', credits.toString());
         actualizarContadorUI();
       }
 
-      // Preparar payload
       const systemPrompt = construirSystemPrompt(selectedRole);
-      chatHistory.push({ role: 'user', content: mensaje });
-
       const btnEnviar = document.getElementById('btn-enviar');
       btnEnviar.disabled = true;
-      btnEnviar.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Pensando...</span>`;
+      btnEnviar.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Procesando...</span>`;
 
-      // Mensaje de carga provisional
-      const idCarga = agregarMensajeChat('assistant', 'Lumina Pro está analizando la solicitud y estructurando el código...');
+      const idCarga = agregarMensajeChat('assistant', 'Lumina Pro está analizando la información y procesando los archivos...');
 
       try {
-        const payloadContents = [
-          {
-            role: "user",
-            parts: [{ text: `${systemPrompt}\n\nSolicitud del Usuario: ${mensaje}` }]
+        // Construir partes multimodales de Gemini
+        const partsPayload = [];
+        
+        // 1. Prompt de sistema + texto del usuario
+        let textoFinal = `${systemPrompt}\n\nConsulta del Usuario: ${mensaje || "Por favor analiza los archivos adjuntos en detalle."}`;
+
+        // Inyectar archivos de texto plano o planillas CSV
+        attachedFilesList.forEach(file => {
+          if (!file.esBinario && file.textoPlano) {
+            textoFinal += `\n\n--- ARCHIVO ADJUNTO: ${file.nombre} ---\n${file.textoPlano}\n--- FIN ARCHIVO ---`;
           }
-        ];
+        });
+
+        partsPayload.push({ text: textoFinal });
+
+        // 2. Inyectar archivos binarios (PDFs e Imágenes) como inlineData Base64
+        attachedFilesList.forEach(file => {
+          if (file.esBinario && file.dataBase64) {
+            partsPayload.push({
+              inlineData: {
+                mimeType: file.mimeType,
+                data: file.dataBase64
+              }
+            });
+          }
+        });
+
+        // Limpiar lista de adjuntos de la UI una vez enviados
+        attachedFilesList = [];
+        renderizarListaAdjuntosUI();
 
         const response = await fetch('/api/gemini', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: payloadContents,
+            contents: [{ role: "user", parts: partsPayload }],
             model: selectedModel
           })
         });
@@ -1046,10 +1293,8 @@
 
         const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "No se recibió respuesta de la IA.";
         
-        // Separar texto explicativo y código
         const { explicacion, codigo } = separarTextoYCodigo(rawText);
 
-        // Actualizar mensaje en el chat
         actualizarMensajeChat(idCarga, explicacion);
 
         if (codigo) {
@@ -1072,7 +1317,7 @@
 
       if (match) {
         const codigoExtraido = match[1].trim();
-        const textoLimpio = markdownText.replace(codeBlockRegex, '').trim() || "He generado el código completo en el panel de trabajo derecho.";
+        const textoLimpio = markdownText.replace(codeBlockRegex, '').trim() || "He generado el código solicitado en el panel de trabajo derecho.";
         return {
           explicacion: limpiarMarkdown(textoLimpio),
           codigo: codigoExtraido
@@ -1103,8 +1348,8 @@
       div.id = msgId;
       div.className = `flex items-start gap-3 p-3.5 rounded-2xl ${
         sender === 'user' 
-          ? 'bg-slate-800/80 border border-slate-700/80 ml-6 text-slate-100' 
-          : 'bg-slate-900/70 border border-slate-800/80 mr-6 text-slate-300'
+          ? 'bg-slate-800/80 border border-slate-700/80 ml-4 sm:ml-6 text-slate-100' 
+          : 'bg-slate-900/70 border border-slate-800/80 mr-4 sm:mr-6 text-slate-300'
       }`;
 
       const icon = sender === 'user'
@@ -1139,10 +1384,8 @@
       codeOutput.textContent = codeStr;
       hljs.highlightElement(codeOutput);
 
-      // Reset scroll
       document.getElementById('view-code').scrollTop = 0;
 
-      // Renderizar iframe si es HTML
       if (codeStr.includes('<!DOCTYPE html>') || codeStr.includes('<html')) {
         const iframe = document.getElementById('preview-frame');
         iframe.srcdoc = codeStr;
@@ -1158,16 +1401,18 @@
           </div>
           <div class="flex-1 text-xs space-y-1.5 leading-relaxed text-slate-300">
             <p class="font-semibold text-white">Conversación reiniciada</p>
-            <p>Describe tu requerimiento para comenzar a generar código.</p>
+            <p>Selecciona tu rol preferido o adjunta archivos para comenzar.</p>
           </div>
         </div>
       `;
       chatHistory = [];
-      mostrarToast("Historial de chat limpiado.");
+      attachedFilesList = [];
+      renderizarListaAdjuntosUI();
+      mostrarToast("Historial limpiado.");
     }
 
     /* ==========================================================
-       7. CONTROLES DEL WORKSPACE (TABS, COPIAR, DESCARGAR)
+       8. WORKSPACE ACTIONS (TABS, COPIAR, DESCARGAR)
        ========================================================== */
     function cambiarTabWorkspace(tab) {
       const viewCode = document.getElementById('view-code');
@@ -1211,11 +1456,11 @@
       a.href = URL.createObjectURL(blob);
       a.download = `lumina-pro-${Date.now()}.html`;
       a.click();
-      mostrarToast("Archivo descargado con éxito.");
+      mostrarToast("Archivo descargado.");
     }
 
     /* ==========================================================
-       8. MODALES & UTILIDADES DE COPIADO / TOAST
+       9. MODALES & NOTIFICACIONES TOAST
        ========================================================== */
     function abrirModalPlanes() {
       actualizarEnlacesWhatsApp();
