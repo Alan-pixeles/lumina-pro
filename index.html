@@ -1,1628 +1,1399 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es" class="h-full bg-slate-950">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lumina Pro — Suite Integral de Inteligencia Artificial & Negocios</title>
-  
-  <!-- Tailwind CSS CDN -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Lumina Pro — Suite de Inteligencia Artificial</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          colors: {
-            brand: {
-              50: '#eef8ff',
-              100: '#d9efff',
-              200: '#bce2ff',
-              300: '#8eccff',
-              400: '#58aeff',
-              500: '#318bff',
-              600: '#1a6bfa',
-              700: '#1454e6',
-              800: '#1744ba',
-              900: '#183c92',
-              950: '#122558',
-            },
-            dark: {
-              bg: '#090d16',
-              card: '#0f172a',
-              cardHover: '#1e293b',
-              border: '#1e293b',
-              input: '#0b1120'
-            }
-          },
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['Fira Code', 'monospace']
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
           }
         }
       }
     }
   </script>
 
-  <!-- Google Fonts & Font Awesome 6 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- Highlight.js para Sintaxis de Código -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-
   <style>
-    /* Scrollbars Modernas */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #060913;
+      color: #e2e8f0;
+      overflow: hidden;
     }
-    ::-webkit-scrollbar-track {
-      background: #090d16;
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.55); }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.9);
+      border-radius: 999px;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 9999px;
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.9); }
+    .glass-card {
+      background: rgba(13, 19, 36, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
-    }
-
-    /* Brillos Neón SaaS */
-    .glow-cyan-sm {
-      box-shadow: 0 0 15px -3px rgba(56, 189, 248, 0.25);
-    }
-    .glow-amber-sm {
-      box-shadow: 0 0 15px -3px rgba(245, 158, 11, 0.25);
-    }
-
-    /* Trigger de Selectores */
-    .custom-select-trigger {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      padding: 0.45rem 0.65rem;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(51, 65, 85, 0.8);
-      border-radius: 0.75rem;
-      backdrop-filter: blur(12px);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      cursor: pointer;
-      user-select: none;
-      width: 100%;
-    }
-    .custom-select-trigger:hover {
-      background: rgba(30, 41, 59, 0.95);
-      border-color: rgba(56, 189, 248, 0.5);
-    }
-
-    /* Popover para Escritorio (Oculto en Móvil) */
-    .custom-select-menu-desktop {
-      position: absolute;
-      top: calc(100% + 0.45rem);
-      right: 0;
-      width: 330px;
-      max-height: 420px;
-      overflow-y: auto;
-      background: rgba(11, 17, 32, 0.98);
+    .glass-modal {
+      background: rgba(9, 13, 26, 0.97);
       backdrop-filter: blur(24px);
-      border: 1px solid rgba(51, 65, 85, 0.9);
-      border-radius: 1rem;
-      padding: 0.4rem;
-      box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.05);
-      z-index: 60;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-8px) scale(0.98);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(99, 102, 241, 0.24);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
     }
-    .custom-select-menu-desktop.open {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0) scale(1);
+    .prose-lumina h1, .prose-lumina h2, .prose-lumina h3 {
+      color: #f8fafc;
+      font-weight: 700;
+      margin: 1rem 0 0.5rem;
+      line-height: 1.25;
     }
-
-    /* Opciones Reutilizables */
-    .custom-select-option {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.7rem;
-      padding: 0.6rem 0.7rem;
-      border-radius: 0.75rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      border: 1px solid transparent;
+    .prose-lumina p {
+      margin: 0 0 0.8rem;
+      line-height: 1.68;
+      color: #cbd5e1;
+      white-space: pre-wrap;
     }
-    .custom-select-option:hover {
-      background: rgba(30, 41, 59, 0.85);
-      border-color: rgba(51, 65, 85, 0.6);
+    .prose-lumina strong { color: #7dd3fc; font-weight: 700; }
+    .prose-lumina em { color: #e2e8f0; }
+    .prose-lumina code {
+      background: rgba(30, 41, 59, 0.88);
+      color: #a5f3fc;
+      padding: 0.14rem 0.38rem;
+      border-radius: 0.38rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
     }
-    .custom-select-option.selected {
-      background: rgba(56, 189, 248, 0.1);
-      border-color: rgba(56, 189, 248, 0.4);
+    .prose-lumina br + br { display: none; }
+    #prompt-input {
+      min-height: 24px;
+      max-height: 136px;
     }
-
-    /* Zona de arrastre activa */
-    .drag-over {
-      border-color: #38bdf8 !important;
-      background-color: rgba(56, 189, 248, 0.08) !important;
+    .sheet-open { transform: translateY(0) !important; }
+    .backdrop-open { display: block !important; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-
-    /* Modales Estándar */
-    .modal-backdrop {
-      background: rgba(4, 7, 15, 0.85);
-      backdrop-filter: blur(12px);
-    }
-    .modal-card {
-      animation: modalSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes modalSlide {
-      from {
-        opacity: 0;
-        transform: scale(0.95) translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
-    }
+    .animate-fade-in { animation: fadeIn .22s ease-out; }
   </style>
 </head>
-<body class="bg-[#090d16] text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
+<body class="h-[100dvh] w-full overflow-hidden">
 
-  <!-- ================= TOP HEADER BAR ================= -->
-  <header class="border-b border-slate-800/80 bg-[#0c1322] sticky top-0 z-40 px-3.5 py-2.5">
-    <div class="max-w-[1750px] mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-      
-      <!-- Top Row on Mobile: Brand, ID, Planes & Status -->
-      <div class="flex items-center justify-between gap-2">
-        <a href="#" class="flex items-center gap-2 group shrink-0">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 via-cyan-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform">
-            <i class="fa-solid fa-cube text-white text-xs"></i>
+  <div id="toast-msg" class="fixed top-4 left-1/2 z-[120] flex w-[92%] max-w-md -translate-x-1/2 translate-y-[-18px] items-center gap-3 rounded-2xl border border-indigo-500/30 px-4 py-3 text-sm font-medium opacity-0 pointer-events-none transition-all duration-300 glass-modal">
+    <div id="toast-icon" class="text-indigo-300"></div>
+    <div id="toast-text" class="flex-1 leading-snug text-slate-100"></div>
+  </div>
+
+  <div class="flex h-[100dvh] flex-col overflow-hidden">
+    <header class="shrink-0 border-b border-slate-800/80 bg-slate-950/92 px-3 py-2.5 backdrop-blur-md sm:px-6">
+      <div class="mx-auto flex max-w-[1500px] items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 via-indigo-600 to-violet-500 shadow-lg shadow-indigo-600/25 ring-1 ring-white/15">
+            <i class="fa-solid fa-cube text-[15px] text-white"></i>
           </div>
-          <div class="flex flex-col">
-            <div class="flex items-center gap-1.5">
-              <span class="font-bold text-sm tracking-tight text-white font-['Orbitron']">LUMINA</span>
-              <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">PRO</span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="truncate text-[17px] font-black tracking-tight text-white sm:text-[20px]">LUMINA</span>
+              <span class="rounded-md border border-cyan-400/30 bg-cyan-400/12 px-1.5 py-0.5 text-[10px] font-black tracking-[0.18em] text-cyan-200">PRO</span>
             </div>
-            <span class="text-[9px] text-slate-400 tracking-wider font-mono">IA Suite v3.5</span>
-          </div>
-        </a>
-
-        <!-- Device ID Micro-Pill -->
-        <button onclick="copiarIDDispositivo()" title="Clic para copiar ID de Dispositivo" class="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-800/60 border border-slate-700/60 text-slate-300 hover:text-white hover:border-slate-600 text-[11px] font-mono transition-all">
-          <i class="fa-solid fa-fingerprint text-cyan-400 text-[11px]"></i>
-          <span>ID: <strong id="lbl-device-id" class="text-cyan-300">----</strong></span>
-          <i class="fa-regular fa-copy text-[10px] text-slate-400"></i>
-        </button>
-
-        <!-- Right Quick Actions on Mobile -->
-        <div class="flex items-center gap-1.5 sm:hidden ml-auto">
-          <button id="pill-gratis-mob" onclick="abrirModalReferidos()" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold">
-            <i class="fa-solid fa-gift text-amber-400 animate-bounce"></i>
-            <span>+2</span>
-          </button>
-          <button onclick="abrirModalPlanes()" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-brand-600/30 border border-brand-500/40 text-brand-300 text-[11px] font-bold">
-            <i class="fa-solid fa-crown text-brand-400"></i>
-            <span>Planes</span>
-          </button>
-          <div id="pill-status-mob" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-mono font-bold text-slate-200">
-            <i class="fa-solid fa-bolt text-yellow-400" id="icon-status-mob"></i>
-            <span id="txt-status-label-mob">5</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Second Row on Mobile / Right Cluster on Desktop: Model & Role Dropdowns -->
-      <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
-
-        <!-- 1. Trigger Selector Modelo IA -->
-        <div class="relative w-full sm:w-auto" id="container-model-popover">
-          <button type="button" id="btn-model-trigger" onclick="abrirSelectorModelo()" class="custom-select-trigger">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <div id="trigger-model-icon-wrap" class="w-5 h-5 rounded bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-[10px] shrink-0">
-                <i class="fa-solid fa-bolt-lightning" id="trigger-model-icon"></i>
-              </div>
-              <div class="flex flex-col text-left truncate">
-                <span class="text-[8px] uppercase font-bold text-slate-400 tracking-wider leading-none">Modelo IA</span>
-                <span class="text-xs font-semibold text-slate-200 leading-tight truncate mt-0.5" id="trigger-model-label">Gemini 2.5 Flash</span>
-              </div>
-            </div>
-            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform shrink-0" id="chevron-model"></i>
-          </button>
-
-          <!-- Desktop Popover (Hidden on screens < 640px) -->
-          <div id="menu-model-desktop" class="custom-select-menu-desktop hidden sm:block">
-            <div class="px-2.5 py-1.5 mb-1 border-b border-slate-800/80 flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Motor de Inteligencia</span>
-              <span class="text-[9px] font-mono text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded">Google Gemini</span>
-            </div>
-            <div id="options-model-desktop" class="space-y-1"></div>
+            <p class="hidden font-mono text-[10px] text-slate-400 sm:block">IA Suite v3.5 · Multi-rol · Archivos multimodales</p>
           </div>
         </div>
 
-        <!-- 2. Trigger Selector Especialidad / Rol -->
-        <div class="relative w-full sm:w-auto" id="container-role-popover">
-          <button type="button" id="btn-role-trigger" onclick="abrirSelectorRol()" class="custom-select-trigger">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <div id="trigger-role-icon-wrap" class="w-5 h-5 rounded bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-[10px] shrink-0">
-                <i class="fa-solid fa-briefcase" id="trigger-role-icon"></i>
-              </div>
-              <div class="flex flex-col text-left truncate">
-                <span class="text-[8px] uppercase font-bold text-slate-400 tracking-wider leading-none">Especialidad</span>
-                <span class="text-xs font-semibold text-slate-200 leading-tight truncate mt-0.5" id="trigger-role-label">Estratega de Negocios</span>
-              </div>
-            </div>
-            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform shrink-0" id="chevron-role"></i>
+        <div class="flex shrink-0 items-center gap-2">
+          <button id="pill-gratis" onclick="abrirModalReferidos()" class="hidden items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/18">
+            <i class="fa-solid fa-gift text-[11px]"></i>
+            <span class="hidden sm:inline">Ganar créditos</span>
+            <span class="sm:hidden">+2</span>
           </button>
 
-          <!-- Desktop Popover (Hidden on screens < 640px) -->
-          <div id="menu-role-desktop" class="custom-select-menu-desktop hidden sm:block">
-            <div class="px-2.5 py-1.5 mb-1 border-b border-slate-800/80 flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Selecciona el Perfil</span>
-              <span class="text-[9px] font-mono text-brand-400 bg-brand-500/10 px-1.5 py-0.5 rounded">Personalidad IA</span>
-            </div>
-            <div id="options-role-desktop" class="space-y-1"></div>
-          </div>
-        </div>
-
-        <!-- Desktop Action Cluster -->
-        <div class="hidden sm:flex items-center gap-2">
-          <!-- Referral Gift Pill (+2 Gratis) -->
-          <button id="pill-gratis" onclick="abrirModalReferidos()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 text-amber-300 hover:text-white hover:border-amber-400 transition-all text-xs font-bold glow-amber-sm">
-            <i class="fa-solid fa-gift text-amber-400 animate-bounce"></i>
-            <span>+2 Gratis</span>
-          </button>
-
-          <!-- Pricing Plans Button -->
-          <button onclick="abrirModalPlanes()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-brand-600/30 to-purple-600/30 border border-brand-500/40 text-brand-300 hover:text-white hover:border-brand-400 transition-all text-xs font-bold glow-cyan-sm">
-            <i class="fa-solid fa-crown text-brand-400"></i>
+          <button onclick="abrirModalPlanes()" class="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-700/30 transition hover:bg-indigo-500 active:scale-[0.98]">
+            <i class="fa-solid fa-crown text-[11px] text-amber-300"></i>
             <span>Planes</span>
           </button>
 
-          <!-- Plan Active Status Badge -->
-          <div id="pill-status" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs font-mono font-bold text-slate-200">
-            <i class="fa-solid fa-bolt text-yellow-400" id="icon-status"></i>
-            <span id="txt-status-label">5 Créditos</span>
+          <div id="badge-creditos-plan" class="flex items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-900 px-2.5 py-2 text-xs font-bold text-slate-100">
+            <i class="fa-solid fa-bolt text-[11px] text-amber-300"></i>
+            <span id="txt-creditos">5 consultas</span>
           </div>
         </div>
-
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- ================= MAIN WORKSPACE AREA ================= -->
-  <main class="flex-1 max-w-[1750px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-    
-    <!-- LEFT COLUMN: Chat & Conversation (5 Cols) -->
-    <section class="lg:col-span-5 flex flex-col bg-[#0c1322] border border-slate-800 rounded-2xl overflow-hidden shadow-2xl h-[calc(100vh-6.5rem)] sm:h-[calc(100vh-5.5rem)] min-h-[550px]">
-      
-      <!-- Chat Header -->
-      <div class="px-4 py-2.5 border-b border-slate-800 bg-slate-900/60 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Terminal Lumina</span>
-        </div>
-        <button onclick="limpiarConversacion()" title="Limpiar Chat" class="text-xs text-slate-400 hover:text-rose-400 transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-800">
-          <i class="fa-solid fa-trash-can text-[11px]"></i>
-          <span class="hidden sm:inline text-[11px]">Limpiar</span>
-        </button>
-      </div>
-
-      <!-- Messages Log Container (Limpio y Elegante) -->
-      <div id="chat-messages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3.5">
-        
-        <!-- Welcome Message -->
-        <div class="flex items-start gap-3 bg-slate-900/70 border border-slate-800/80 p-3.5 rounded-2xl">
-          <div class="w-8 h-8 rounded-xl bg-brand-600/20 border border-brand-500/40 text-brand-400 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-robot text-sm"></i>
-          </div>
-          <div class="flex-1 text-xs space-y-1.5 leading-relaxed text-slate-300">
-            <p class="font-semibold text-white">¡Hola! Bienvenido a Lumina Pro</p>
-            <p>Selecciona tu especialidad arriba y adjunta archivos (PDF, Excel, Word, Código o Imágenes) usando el icono <strong>📎</strong> o arrastrándolos aquí para analizarlos con IA.</p>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Chat Input Area with Multimodal Attachment Support -->
-      <div class="p-3 border-t border-slate-800 bg-[#090d16]/90 relative" id="drop-zone">
-        
-        <!-- Attached Files Preview Drawer -->
-        <div id="attached-files-container" class="hidden flex-wrap gap-2 mb-2 p-2 rounded-xl bg-slate-950/80 border border-slate-800/90 max-h-24 overflow-y-auto"></div>
-
-        <!-- Hidden Native File Input -->
-        <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.json,.js,.py,.html,.css,.md,.png,.jpg,.jpeg,.webp" class="hidden" onchange="manejarArchivosSeleccionados(event)">
-
-        <form id="chat-form" onsubmit="event.preventDefault(); enviarMensajeIA();" class="relative">
-          <textarea id="prompt-input" rows="2" placeholder="Escribe tu consulta o adjunta archivos (PDF, Excel, Word...)..." class="w-full bg-slate-900/90 border border-slate-700/80 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 text-slate-100 placeholder-slate-500 text-xs rounded-xl p-3 pl-10 pr-20 resize-none transition-all outline-none font-sans"></textarea>
-          
-          <!-- Attachment Clip Button -->
-          <button type="button" onclick="document.getElementById('file-input').click()" title="Adjuntar PDF, Excel, Word, Imágenes o Código" class="absolute left-2.5 bottom-3 text-slate-400 hover:text-cyan-400 p-1 rounded-lg hover:bg-slate-800 transition-colors">
-            <i class="fa-solid fa-paperclip text-sm"></i>
+    <div class="shrink-0 border-b border-slate-800/80 bg-slate-900/55 px-3 py-2 sm:px-6">
+      <div class="mx-auto flex max-w-[1500px] gap-2 overflow-x-auto no-scrollbar sm:gap-3">
+        <div class="relative min-w-[168px] flex-1 sm:max-w-[290px] sm:flex-none">
+          <button id="btn-selector-modelo" onclick="toggleMenuModelos(event)" class="flex w-full items-center justify-between gap-2 rounded-2xl border border-slate-700/85 bg-slate-950/80 px-3 py-2.5 text-left transition hover:bg-slate-900">
+            <div class="flex min-w-0 items-center gap-2.5">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-300">
+                <i id="icono-modelo-actual" class="fa-solid fa-bolt text-[12px]"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[9px] font-black uppercase tracking-[0.18em] text-slate-500">Modelo IA</span>
+                <span id="nombre-modelo-actual" class="block truncate text-[13px] font-bold text-white">Gemini 2.5 Flash</span>
+              </span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
           </button>
 
-          <!-- Submit Button -->
-          <div class="absolute right-2.5 bottom-2.5 flex items-center gap-1.5">
-            <button type="submit" id="btn-enviar" class="px-3 py-2 rounded-lg bg-gradient-to-r from-brand-600 to-cyan-600 hover:from-brand-500 hover:to-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-brand-600/30">
-              <span>Enviar</span>
-              <i class="fa-solid fa-paper-plane text-[10px]"></i>
+          <div id="dropdown-modelos" class="absolute left-0 top-[calc(100%+8px)] z-40 hidden w-[290px] rounded-2xl p-2 glass-modal">
+            <button onclick="seleccionarModelo('gemini-2.5-flash','Gemini 2.5 Flash','fa-solid fa-bolt','text-cyan-300 bg-cyan-400/10 border-cyan-400/25')" class="flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition hover:bg-slate-800/90">
+              <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-300"><i class="fa-solid fa-bolt text-[12px]"></i></span>
+              <span><span class="block text-[13px] font-bold text-white">Gemini 2.5 Flash</span><span class="block text-[11px] leading-snug text-slate-400">Equilibrado, rápido y estable para casi todo.</span></span>
+            </button>
+            <button onclick="seleccionarModelo('gemini-3.5-flash','Gemini 3.5 Flash','fa-solid fa-brain','text-indigo-300 bg-indigo-400/10 border-indigo-400/25')" class="flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition hover:bg-slate-800/90">
+              <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-indigo-400/25 bg-indigo-400/10 text-indigo-300"><i class="fa-solid fa-brain text-[12px]"></i></span>
+              <span><span class="block text-[13px] font-bold text-white">Gemini 3.5 Flash</span><span class="block text-[11px] leading-snug text-slate-400">Mayor razonamiento para análisis complejos.</span></span>
+            </button>
+            <button onclick="seleccionarModelo('gemini-3.5-flash-lite','Gemini Lite 3.5','fa-solid fa-feather','text-emerald-300 bg-emerald-400/10 border-emerald-400/25')" class="flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition hover:bg-slate-800/90">
+              <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/25 bg-emerald-400/10 text-emerald-300"><i class="fa-solid fa-feather text-[12px]"></i></span>
+              <span><span class="block text-[13px] font-bold text-white">Gemini Lite 3.5</span><span class="block text-[11px] leading-snug text-slate-400">Respuestas muy directas y de baja latencia.</span></span>
             </button>
           </div>
-        </form>
-
-        <div class="flex items-center justify-between mt-2 px-1 text-[10px] text-slate-500">
-          <span>Arrastra archivos o presiona Enter</span>
-          <span id="char-counter">0 carácteres</span>
         </div>
-      </div>
 
-    </section>
-
-    <!-- RIGHT COLUMN: Code Workspace & Live Sandbox (7 Cols) -->
-    <section class="lg:col-span-7 flex flex-col bg-[#0c1322] border border-slate-800 rounded-2xl overflow-hidden shadow-2xl h-[calc(100vh-6.5rem)] sm:h-[calc(100vh-5.5rem)] min-h-[550px]">
-      
-      <!-- Workspace Toolbar -->
-      <div class="px-4 py-2.5 border-b border-slate-800 bg-slate-900/60 flex items-center justify-between flex-wrap gap-2">
-        
-        <!-- Tabs (Code / Live Preview) -->
-        <div class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
-          <button id="tab-btn-code" onclick="cambiarTabWorkspace('code')" class="px-3 py-1 rounded-lg text-xs font-bold transition-all bg-slate-800 text-cyan-400 shadow flex items-center gap-1.5">
-            <i class="fa-solid fa-code text-[11px]"></i>
-            <span>Código</span>
+        <div class="relative min-w-[188px] flex-1 sm:max-w-[330px] sm:flex-none">
+          <button id="btn-selector-rol" onclick="toggleMenuRoles(event)" class="flex w-full items-center justify-between gap-2 rounded-2xl border border-slate-700/85 bg-slate-950/80 px-3 py-2.5 text-left transition hover:bg-slate-900">
+            <div class="flex min-w-0 items-center gap-2.5">
+              <span id="box-icono-rol" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-400/25 bg-indigo-400/10 text-indigo-300">
+                <i id="icono-rol-actual" class="fa-solid fa-code text-[12px]"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[9px] font-black uppercase tracking-[0.18em] text-slate-500">Especialidad</span>
+                <span id="nombre-rol-actual" class="block truncate text-[13px] font-bold text-white">Ingeniero de Software</span>
+              </span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
           </button>
-          <button id="tab-btn-preview" onclick="cambiarTabWorkspace('preview')" class="px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
-            <i class="fa-solid fa-play text-[11px]"></i>
-            <span>Vista Previa</span>
+
+          <div id="dropdown-roles" class="absolute left-0 top-[calc(100%+8px)] z-40 hidden max-h-[68vh] w-[330px] overflow-y-auto rounded-2xl p-2 custom-scrollbar glass-modal"></div>
+        </div>
+
+        <div id="tab-toggle-mobile" class="ml-auto hidden shrink-0 sm:hidden">
+          <button onclick="toggleMobileCodeView()" class="flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/18 px-3 py-2.5 text-xs font-bold text-indigo-100">
+            <i id="tab-mobile-icon" class="fa-solid fa-code text-[11px]"></i>
+            <span id="tab-mobile-txt">Ver Sandbox</span>
           </button>
         </div>
-
-        <!-- Action Controls -->
-        <div class="flex items-center gap-2">
-          <button onclick="copiarCodigoCompleto()" id="btn-copy-code" class="px-2.5 py-1.2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 flex items-center gap-1.5 transition-all">
-            <i class="fa-regular fa-copy text-[11px]"></i>
-            <span id="btn-copy-text">Copiar</span>
-          </button>
-          <button onclick="descargarArchivoCodigo()" class="px-2.5 py-1.2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 flex items-center gap-1.5 transition-all">
-            <i class="fa-solid fa-download text-[11px]"></i>
-            <span>Descargar</span>
-          </button>
-        </div>
-
       </div>
-
-      <!-- Tab Content Area -->
-      <div class="flex-1 relative overflow-hidden bg-[#0a0f1d]">
-        
-        <!-- Tab 1: Code View (Syntax Highlighted) -->
-        <div id="view-code" class="absolute inset-0 overflow-auto p-4">
-          <pre class="m-0 font-mono text-xs leading-relaxed"><code id="code-output" class="language-html">/* Cuando solicites código o aplicaciones interactivas, se desplegarán aquí en tiempo real */</code></pre>
-        </div>
-
-        <!-- Tab 2: Live Sandbox Preview (Iframe) -->
-        <div id="view-preview" class="absolute inset-0 hidden bg-white">
-          <iframe id="preview-frame" class="w-full h-full border-0" sandbox="allow-scripts allow-modals allow-same-origin"></iframe>
-        </div>
-
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- ================= NATIVE MOBILE BOTTOM SHEETS ================= -->
-  <!-- Backdrop Compartido para Móviles -->
-  <div id="mobile-sheet-backdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden transition-opacity duration-300 opacity-0" onclick="cerrarMobileSheets()"></div>
-
-  <!-- Mobile Bottom Sheet 1: Selector Modelo IA -->
-  <div id="mobile-sheet-model" class="fixed bottom-0 left-0 right-0 z-50 bg-[#0d1424] border-t border-slate-700/80 rounded-t-3xl p-5 shadow-2xl transform translate-y-full transition-transform duration-300 ease-out hidden max-h-[85vh] overflow-y-auto">
-    <!-- Drag Handle Indicator -->
-    <div class="w-12 h-1.5 bg-slate-700 rounded-full mx-auto mb-4"></div>
-    <div class="flex items-center justify-between mb-3 border-b border-slate-800/80 pb-3">
-      <div>
-        <h4 class="text-sm font-bold text-white uppercase tracking-wider font-['Orbitron']">Modelo de IA</h4>
-        <p class="text-[11px] text-slate-400">Selecciona el motor de procesamiento</p>
-      </div>
-      <button onclick="cerrarMobileSheets()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
-        <i class="fa-solid fa-xmark text-xs"></i>
-      </button>
     </div>
-    <!-- Options Container -->
-    <div id="options-model-mobile" class="space-y-1.5"></div>
-  </div>
 
-  <!-- Mobile Bottom Sheet 2: Selector Rol / Especialidad -->
-  <div id="mobile-sheet-role" class="fixed bottom-0 left-0 right-0 z-50 bg-[#0d1424] border-t border-slate-700/80 rounded-t-3xl p-5 shadow-2xl transform translate-y-full transition-transform duration-300 ease-out hidden max-h-[85vh] overflow-y-auto">
-    <!-- Drag Handle Indicator -->
-    <div class="w-12 h-1.5 bg-slate-700 rounded-full mx-auto mb-4"></div>
-    <div class="flex items-center justify-between mb-3 border-b border-slate-800/80 pb-3">
-      <div>
-        <h4 class="text-sm font-bold text-white uppercase tracking-wider font-['Orbitron']">Especialidad & Rol</h4>
-        <p class="text-[11px] text-slate-400">Configura la personalidad y enfoque de respuesta</p>
-      </div>
-      <button onclick="cerrarMobileSheets()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
-        <i class="fa-solid fa-xmark text-xs"></i>
-      </button>
-    </div>
-    <!-- Options Container -->
-    <div id="options-role-mobile" class="space-y-1.5"></div>
-  </div>
-
-  <!-- ================= MODALS SECTION ================= -->
-
-  <!-- 1. MODAL: SAAS PRICING PLANS (7 DÍAS & 30 DÍAS) -->
-  <div id="modal-planes" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="modal-card w-full max-w-2xl bg-[#0d1424] border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-      
-      <!-- Close Button -->
-      <button onclick="cerrarModalPlanes()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all">
-        <i class="fa-solid fa-xmark text-sm"></i>
-      </button>
-
-      <!-- Header -->
-      <div class="text-center mb-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-2">
-          <i class="fa-solid fa-gem text-xs"></i>
-          <span>Planes de Acceso Ilimitado</span>
+    <main class="relative flex min-h-0 flex-1 overflow-hidden">
+      <section id="chat-pane" class="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col border-r border-slate-800/70 bg-[#060913]">
+        <div class="flex shrink-0 items-center justify-between border-b border-slate-800/75 px-4 py-2.5">
+          <div class="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-slate-300">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.85)]"></span>
+            Terminal Lumina
+          </div>
+          <button onclick="limpiarChat()" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-900 hover:text-rose-300" title="Limpiar historial">
+            <i class="fa-solid fa-trash-can text-xs"></i>
+          </button>
         </div>
-        <h3 class="text-2xl font-black text-white font-['Orbitron']">Elige tu Nivel de Potencia</h3>
-        <p class="text-xs text-slate-400 max-w-md mx-auto mt-1">Generaciones y análisis de archivos ilimitados con modelos avanzados de Gemini sin límites de créditos.</p>
-      </div>
 
-      <!-- Pricing Cards Grid (2 Tiers) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        
-        <!-- Card 1: Pase Semanal 7 Días ($1.00 USD) -->
-        <div class="bg-gradient-to-b from-slate-900/90 to-slate-950/90 border border-slate-700/80 hover:border-cyan-500/60 rounded-2xl p-5 flex flex-col justify-between transition-all hover:scale-[1.02] shadow-xl relative group">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center">
-                <i class="fa-solid fa-shield-halved text-lg"></i>
+        <div id="chat-messages" class="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-4 custom-scrollbar sm:px-5">
+          <div class="glass-card animate-fade-in max-w-3xl rounded-3xl border-indigo-400/20 p-4 sm:p-5">
+            <div class="flex items-start gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 shadow-lg shadow-indigo-700/25">
+                <i class="fa-solid fa-robot text-[13px] text-white"></i>
               </div>
-              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">7 DÍAS</span>
-            </div>
-            <h4 class="font-bold text-white text-base">Pase Semanal</h4>
-            <p class="text-[11px] text-slate-400 mt-0.5">Ideal para tareas, finanzas, documentos y proyectos.</p>
-            
-            <div class="my-4 flex items-baseline gap-1">
-              <span class="text-3xl font-black text-white font-['Orbitron']">$1.00</span>
-              <span class="text-xs text-slate-400 font-medium">/ 7 días</span>
-            </div>
-
-            <ul class="text-xs text-slate-300 space-y-2 mb-4">
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Consultas y análisis ilimitados</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Subida de PDF, Excel, Word e imágenes</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-400 text-xs"></i> Todos los modelos y perfiles incluidos</li>
-            </ul>
-          </div>
-
-          <a id="btn-wa-7dias" href="#" target="_blank" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs text-center flex items-center justify-center gap-2 shadow-lg shadow-cyan-600/30 transition-all">
-            <i class="fa-brands fa-whatsapp text-sm"></i>
-            <span>Adquirir por $1.00</span>
-          </a>
-        </div>
-
-        <!-- Card 2: Pase Mensual VIP 30 Días ($2.50 USD) -->
-        <div class="bg-gradient-to-b from-slate-900/90 to-purple-950/40 border-2 border-brand-500/60 hover:border-brand-400 rounded-2xl p-5 flex flex-col justify-between transition-all hover:scale-[1.02] shadow-2xl relative group">
-          <div class="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-black uppercase tracking-wider shadow-md">
-            MÁS POPULAR
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/30 text-brand-400 flex items-center justify-center">
-                <i class="fa-solid fa-crown text-lg text-amber-400"></i>
+              <div class="min-w-0">
+                <h3 class="text-[15px] font-black text-white">Bienvenido a Lumina Pro</h3>
+                <p class="mt-1 text-[13px] leading-relaxed text-slate-300">
+                  Elige una especialidad, adjunta PDF, Excel, Word, código o imágenes, y escribe tu consulta abajo. En móvil la caja de envío queda fija; no hace falta bajar haciendo scroll.
+                </p>
               </div>
-              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/40">30 DÍAS VIP</span>
             </div>
-            <h4 class="font-bold text-white text-base">Pase Mensual VIP</h4>
-            <p class="text-[11px] text-slate-400 mt-0.5">Potencia continua para negocios, estudiantes y devs.</p>
-            
-            <div class="my-4 flex items-baseline gap-1">
-              <span class="text-3xl font-black text-white font-['Orbitron']">$2.50</span>
-              <span class="text-xs text-slate-400 font-medium">/ 30 días</span>
-            </div>
-
-            <ul class="text-xs text-slate-300 space-y-2 mb-4">
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-400 text-xs"></i> 30 Días de acceso total sin límites</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-400 text-xs"></i> Máxima velocidad de procesamiento</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-400 text-xs"></i> Soporte prioritario WhatsApp</li>
-            </ul>
           </div>
-
-          <a id="btn-wa-30dias" href="#" target="_blank" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-bold text-xs text-center flex items-center justify-center gap-2 shadow-lg shadow-brand-600/30 transition-all">
-            <i class="fa-brands fa-whatsapp text-sm"></i>
-            <span>Adquirir por $2.50</span>
-          </a>
         </div>
 
-      </div>
+        <div id="attachment-preview-bar" class="hidden shrink-0 border-t border-slate-800/80 bg-slate-950/95 px-3 py-2 sm:px-5">
+          <div class="mx-auto flex max-w-4xl items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 px-3 py-2.5">
+            <div class="flex min-w-0 items-center gap-2 text-xs">
+              <span id="adjunto-icono" class="text-cyan-300"><i class="fa-solid fa-file"></i></span>
+              <span id="adjunto-nombre" class="truncate font-semibold text-slate-100">archivo.pdf</span>
+              <span id="adjunto-size" class="shrink-0 font-mono text-[10px] text-slate-500">0 KB</span>
+            </div>
+            <button onclick="quitarArchivoAdjunto()" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-rose-300">
+              <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+          </div>
+        </div>
 
-      <!-- Activation Code Form Input -->
-      <div class="border-t border-slate-800 pt-4 flex flex-col sm:flex-row items-center gap-2.5">
-        <input type="text" id="input-license-key" placeholder="¿Ya tienes tu clave? (Ej: LP7-XXXX / LP30-XXXX)" class="flex-1 w-full bg-slate-900 border border-slate-700 focus:border-cyan-500 text-slate-100 placeholder-slate-500 text-xs font-mono uppercase rounded-xl px-4 py-2.5 outline-none transition-all text-center sm:text-left">
-        <button onclick="validarLicenciaCriptografica()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 font-bold text-xs transition-all flex items-center justify-center gap-1.5 shrink-0">
-          <i class="fa-solid fa-key text-[11px]"></i>
-          <span>Activar Plan</span>
-        </button>
-      </div>
+        <div class="shrink-0 border-t border-slate-800/90 bg-[#060913] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-5">
+          <form id="chat-form" onsubmit="enviarMensaje(event)" class="mx-auto max-w-4xl">
+            <input id="file-input" type="file" class="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,.js,.mjs,.cjs,.ts,.html,.htm,.css,.py,.json,.xml,.sql,.png,.jpg,.jpeg,.webp" onchange="manejarArchivoSeleccionado(event)">
 
+            <div class="flex items-end gap-2 rounded-[24px] border border-slate-700/90 bg-slate-950/95 p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)] transition focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/12">
+              <button type="button" onclick="document.getElementById('file-input').click()" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-slate-400 transition hover:bg-slate-900 hover:text-cyan-300" title="Adjuntar archivo">
+                <i class="fa-solid fa-paperclip text-[15px]"></i>
+              </button>
+
+              <textarea id="prompt-input" rows="1" placeholder="Escribe tu consulta o adjunta archivos..." class="custom-scrollbar block w-full resize-none border-0 bg-transparent px-1 py-2.5 text-[14px] leading-6 text-slate-100 outline-none placeholder:text-slate-500" onkeydown="manejarEnter(event)" oninput="autoExpandir(this)"></textarea>
+
+              <button id="btn-enviar" type="submit" class="flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 text-[13px] font-black text-white shadow-lg shadow-indigo-700/30 transition hover:brightness-110 active:scale-[0.98]">
+                <span>Enviar</span>
+                <i class="fa-solid fa-paper-plane text-[11px]"></i>
+              </button>
+            </div>
+
+            <div class="mt-2 flex items-center justify-between px-2 font-mono text-[10px] text-slate-500">
+              <span class="truncate pr-3">Enter envía · Shift + Enter hace salto de línea</span>
+              <span id="char-counter">0 caracteres</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="code-pane" class="absolute inset-0 z-20 hidden min-h-0 flex-col bg-[#060913] md:static md:z-auto md:flex md:w-[48%] md:max-w-[760px] md:border-l md:border-slate-800/75">
+        <div class="flex shrink-0 items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-950/92 px-3 py-2.5">
+          <div class="flex items-center gap-2">
+            <button id="btn-tab-code" onclick="cambiarPestanaSandbox('code')" class="flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/18 px-3 py-2 text-xs font-bold text-indigo-100">
+              <i class="fa-solid fa-code text-[11px]"></i>
+              <span>Código</span>
+            </button>
+            <button id="btn-tab-preview" onclick="cambiarPestanaSandbox('preview')" class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 transition hover:bg-slate-900 hover:text-slate-100">
+              <i class="fa-solid fa-play text-[11px]"></i>
+              <span>Vista previa</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="copiarCodigo()" class="rounded-xl bg-slate-900 px-2.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800">
+              <i class="fa-regular fa-copy mr-1 text-[11px]"></i>Copiar
+            </button>
+            <button onclick="descargarCodigo()" class="rounded-xl bg-slate-900 px-2.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800">
+              <i class="fa-solid fa-download mr-1 text-[11px]"></i>HTML
+            </button>
+          </div>
+        </div>
+
+        <div id="view-code" class="min-h-0 flex-1 overflow-auto bg-[#050811] p-4 custom-scrollbar">
+          <pre class="whitespace-pre-wrap break-words font-mono text-[12px] leading-6 text-emerald-300"><code id="code-content">// El código generado aparecerá aquí.</code></pre>
+        </div>
+
+        <div id="view-preview" class="hidden min-h-0 flex-1 bg-white">
+          <iframe id="sandbox-iframe" class="h-full w-full border-0" sandbox="allow-scripts allow-forms allow-modals allow-same-origin"></iframe>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-backdrop-modelo" onclick="cerrarMenuModelos()" class="fixed inset-0 z-[70] hidden bg-black/62 backdrop-blur-sm"></div>
+  <div id="mobile-sheet-modelos" class="fixed inset-x-0 bottom-0 z-[80] max-h-[84vh] translate-y-full overflow-y-auto rounded-t-[30px] p-5 transition-transform duration-300 ease-out glass-modal sm:hidden custom-scrollbar">
+    <div class="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-700"></div>
+    <div class="mb-4 flex items-start justify-between gap-3">
+      <div>
+        <h3 class="text-[17px] font-black tracking-wide text-white">MODELO DE IA</h3>
+        <p class="text-[12px] text-slate-400">Elige el motor de respuesta</p>
+      </div>
+      <button onclick="cerrarMenuModelos()" class="rounded-xl p-2 text-slate-400 hover:bg-slate-900 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <div class="space-y-2.5">
+      <button onclick="seleccionarModelo('gemini-2.5-flash','Gemini 2.5 Flash','fa-solid fa-bolt','text-cyan-300 bg-cyan-400/10 border-cyan-400/25')" class="flex w-full items-center gap-3 rounded-2xl border border-slate-700/85 bg-slate-950/80 p-3.5 text-left">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-300"><i class="fa-solid fa-bolt"></i></span>
+        <span class="min-w-0 flex-1"><span class="block text-[14px] font-black text-white">Gemini 2.5 Flash</span><span class="block text-[12px] text-slate-400">Rápido, equilibrado y recomendado.</span></span>
+      </button>
+      <button onclick="seleccionarModelo('gemini-3.5-flash','Gemini 3.5 Flash','fa-solid fa-brain','text-indigo-300 bg-indigo-400/10 border-indigo-400/25')" class="flex w-full items-center gap-3 rounded-2xl border border-slate-700/85 bg-slate-950/80 p-3.5 text-left">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-indigo-400/25 bg-indigo-400/10 text-indigo-300"><i class="fa-solid fa-brain"></i></span>
+        <span class="min-w-0 flex-1"><span class="block text-[14px] font-black text-white">Gemini 3.5 Flash</span><span class="block text-[12px] text-slate-400">Más potencia para razonamiento profundo.</span></span>
+      </button>
+      <button onclick="seleccionarModelo('gemini-3.5-flash-lite','Gemini Lite 3.5','fa-solid fa-feather','text-emerald-300 bg-emerald-400/10 border-emerald-400/25')" class="flex w-full items-center gap-3 rounded-2xl border border-slate-700/85 bg-slate-950/80 p-3.5 text-left">
+        <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-400/25 bg-emerald-400/10 text-emerald-300"><i class="fa-solid fa-feather"></i></span>
+        <span class="min-w-0 flex-1"><span class="block text-[14px] font-black text-white">Gemini Lite 3.5</span><span class="block text-[12px] text-slate-400">Ultra ligero para respuestas cortas.</span></span>
+      </button>
     </div>
   </div>
 
-  <!-- 2. MODAL: PROGRAMA DE REFERIDOS (+2 CRÉDITOS) -->
-  <div id="modal-referidos" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="modal-card w-full max-w-md bg-[#0d1424] border border-slate-800 rounded-3xl p-6 shadow-2xl relative">
-      
-      <button onclick="cerrarModalReferidos()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all">
-        <i class="fa-solid fa-xmark text-sm"></i>
+  <div id="modal-backdrop-rol" onclick="cerrarMenuRoles()" class="fixed inset-0 z-[70] hidden bg-black/62 backdrop-blur-sm"></div>
+  <div id="mobile-sheet-roles" class="fixed inset-x-0 bottom-0 z-[80] max-h-[88vh] translate-y-full overflow-y-auto rounded-t-[30px] p-5 transition-transform duration-300 ease-out glass-modal sm:hidden custom-scrollbar">
+    <div class="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-700"></div>
+    <div class="mb-4 flex items-start justify-between gap-3">
+      <div>
+        <h3 class="text-[17px] font-black tracking-wide text-white">ESPECIALIDAD Y ROL</h3>
+        <p class="text-[12px] text-slate-400">Configura el enfoque de la respuesta</p>
+      </div>
+      <button onclick="cerrarMenuRoles()" class="rounded-xl p-2 text-slate-400 hover:bg-slate-900 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <div id="mobile-roles-list" class="space-y-2.5"></div>
+  </div>
+
+  <div id="modal-planes" class="fixed inset-0 z-[90] hidden overflow-y-auto bg-black/80 p-3 backdrop-blur-md sm:p-5">
+    <div class="mx-auto my-auto flex min-h-full max-w-[760px] items-center py-4">
+      <div class="relative w-full rounded-[30px] p-5 glass-modal sm:p-7">
+        <button onclick="cerrarModalPlanes()" class="absolute right-4 top-4 rounded-xl p-2 text-slate-400 transition hover:bg-slate-900 hover:text-white">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+
+        <div class="mb-6 pr-10 text-center">
+          <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-indigo-200">
+            <i class="fa-solid fa-crown text-amber-300"></i>
+            Acceso ilimitado Lumina Pro
+          </div>
+          <h2 class="text-[28px] font-black tracking-tight text-white sm:text-[34px]">Planes y activación</h2>
+          <p class="mx-auto mt-2 max-w-2xl text-[13px] leading-relaxed text-slate-400">
+            Compra por WhatsApp y luego pega aquí la clave recibida para este mismo dispositivo.
+          </p>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="flex flex-col rounded-[26px] border border-cyan-400/28 bg-slate-950/75 p-5">
+            <div class="mb-4 flex items-center justify-between">
+              <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/28 bg-cyan-400/10 text-cyan-300"><i class="fa-solid fa-shield-halved"></i></span>
+              <span class="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200">7 días</span>
+            </div>
+            <h3 class="text-[22px] font-black text-white">Pase Semanal</h3>
+            <p class="mt-1 text-[13px] leading-relaxed text-slate-400">Ideal para tareas, documentos, análisis y proyectos cortos.</p>
+            <div class="mt-4 text-[38px] font-black leading-none text-white">$1.00<span class="ml-1 text-[14px] font-semibold text-slate-400">/ 7 días</span></div>
+            <ul class="mt-5 space-y-2.5 text-[13px] text-slate-200">
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-cyan-300"></i><span>Consultas y análisis sin límite durante el pase</span></li>
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-cyan-300"></i><span>PDF, Excel, Word, código e imágenes</span></li>
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-cyan-300"></i><span>Todos los modelos y especialidades</span></li>
+            </ul>
+            <button onclick="comprarPlanWhatsApp('7dias')" class="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-cyan-500 px-4 py-3.5 text-[14px] font-black text-slate-950 transition hover:bg-cyan-400">
+              <i class="fa-brands fa-whatsapp text-[17px]"></i>
+              Comprar por $1.00
+            </button>
+          </div>
+
+          <div class="relative flex flex-col rounded-[26px] border border-indigo-400/45 bg-gradient-to-b from-indigo-950/85 to-slate-950/88 p-5 shadow-2xl shadow-indigo-900/25">
+            <div class="absolute -top-3 right-5 rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-slate-950">Más popular</div>
+            <div class="mb-4 flex items-center justify-between">
+              <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-400/10 text-amber-300"><i class="fa-solid fa-crown"></i></span>
+              <span class="rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-amber-200">30 días VIP</span>
+            </div>
+            <h3 class="text-[22px] font-black text-white">Pase Mensual VIP</h3>
+            <p class="mt-1 text-[13px] leading-relaxed text-slate-400">Para uso continuo en negocio, estudio, desarrollo y operación diaria.</p>
+            <div class="mt-4 text-[38px] font-black leading-none text-white">$2.50<span class="ml-1 text-[14px] font-semibold text-slate-400">/ 30 días</span></div>
+            <ul class="mt-5 space-y-2.5 text-[13px] text-slate-200">
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-amber-300"></i><span>30 días completos sin contador de consultas</span></li>
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-amber-300"></i><span>Prioridad de uso y mejor flujo de trabajo</span></li>
+              <li class="flex gap-2"><i class="fa-solid fa-check mt-0.5 text-amber-300"></i><span>Soporte directo por WhatsApp</span></li>
+            </ul>
+            <button onclick="comprarPlanWhatsApp('30dias')" class="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-4 py-3.5 text-[14px] font-black text-white transition hover:brightness-110">
+              <i class="fa-brands fa-whatsapp text-[17px]"></i>
+              Comprar por $2.50
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-5 rounded-[26px] border border-indigo-400/28 bg-slate-950/88 p-4 sm:p-5">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-[14px] font-black text-white">
+              <i class="fa-solid fa-key text-amber-300"></i>
+              Canjear clave de acceso
+            </div>
+            <button onclick="copiarMiID()" class="rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-3 py-2 font-mono text-[12px] font-black text-cyan-200 transition hover:bg-cyan-400/18">
+              ID: #<span id="badge-device-id">0000</span>
+              <i class="fa-regular fa-copy ml-2 text-[11px]"></i>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <input id="input-modal-clave" type="text" placeholder="Pega aquí LP7-1234 o LP30-5678" class="h-12 flex-1 rounded-2xl border border-slate-700 bg-slate-950 px-4 font-mono text-[13px] uppercase tracking-[0.14em] text-white outline-none transition placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/12">
+            <button onclick="canjearDesdeModal()" class="h-12 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 text-[14px] font-black text-slate-950 transition hover:brightness-110">
+              Activar licencia
+            </button>
+          </div>
+
+          <p class="mt-3 text-[12px] leading-relaxed text-slate-400">
+            La clave queda vinculada a este dispositivo. Si cambias de teléfono o borras el almacenamiento del navegador, necesitarás una nueva activación.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-referidos" class="fixed inset-0 z-[90] hidden flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-5">
+    <div class="relative w-full max-w-[520px] rounded-[30px] p-5 glass-modal sm:p-6">
+      <button onclick="cerrarModalReferidos()" class="absolute right-4 top-4 rounded-xl p-2 text-slate-400 transition hover:bg-slate-900 hover:text-white">
+        <i class="fa-solid fa-xmark text-xl"></i>
       </button>
 
-      <div class="text-center mb-5">
-        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto mb-3">
-          <i class="fa-solid fa-gift text-xl"></i>
+      <div class="mb-5 text-center">
+        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-400/10 text-emerald-300">
+          <i class="fa-solid fa-gift text-2xl"></i>
         </div>
-        <h3 class="text-xl font-black text-white font-['Orbitron']">Gana Créditos Gratis</h3>
-        <p class="text-xs text-slate-400 mt-1">Comparte tu enlace de invitación. Cada persona que lo use te otorgará <strong>+2 créditos</strong> (hasta un máximo de 3 invitados = +6 créditos).</p>
+        <h3 class="text-[28px] font-black text-white">Créditos por invitación</h3>
+        <p class="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-slate-400">
+          Comparte tu ID. Cuando otra persona lo canjee en su dispositivo, tú recibes <span class="font-bold text-emerald-300">+2 consultas</span>. Máximo 3 invitaciones.
+        </p>
       </div>
 
-      <!-- Referral Progress 0/3 -->
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 mb-4">
-        <div class="flex items-center justify-between text-xs mb-2">
-          <span class="text-slate-400 font-medium">Progreso de Invitaciones:</span>
-          <span class="text-amber-400 font-mono font-bold" id="lbl-referidos-count">0 / 3</span>
-        </div>
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="bar-referidos-progress" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 w-0 transition-all duration-500"></div>
+      <div class="rounded-[24px] border border-slate-700/85 bg-slate-950/82 p-4 text-center">
+        <p class="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">Tu ID de invitación</p>
+        <div class="mt-2 flex items-center justify-center gap-3">
+          <span id="txt-mi-id" class="font-mono text-[34px] font-black tracking-[0.18em] text-cyan-300">0000</span>
+          <button onclick="copiarMiID()" class="rounded-xl bg-slate-900 px-3 py-2 text-slate-200 transition hover:bg-slate-800">
+            <i class="fa-regular fa-copy"></i>
+          </button>
         </div>
       </div>
 
-      <!-- Link Box -->
-      <div class="flex items-center gap-2 mb-4">
-        <input type="text" id="input-referral-link" readonly class="flex-1 bg-slate-900 border border-slate-800 text-slate-300 text-xs font-mono rounded-xl px-3 py-2.5 outline-none select-all">
-        <button onclick="copiarEnlaceReferido()" id="btn-copy-ref" class="px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition-all shrink-0">
-          <i class="fa-regular fa-copy"></i>
-        </button>
+      <div class="mt-4">
+        <label class="mb-2 block text-[12px] font-bold text-slate-200">¿Te invitaron? Ingresa el ID de esa persona</label>
+        <div class="flex gap-2">
+          <input id="input-amigo-id" type="number" inputmode="numeric" placeholder="Ej: 4821" class="h-12 flex-1 rounded-2xl border border-slate-700 bg-slate-950 px-4 font-mono text-[15px] text-white outline-none transition placeholder:text-slate-500 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/12">
+          <button onclick="canjearIDAmigo()" class="h-12 rounded-2xl bg-emerald-500 px-4 text-[14px] font-black text-slate-950 transition hover:bg-emerald-400">
+            Canjear
+          </button>
+        </div>
       </div>
 
-      <p class="text-[10px] text-center text-slate-500">Tus créditos se sumarán automáticamente cuando un colega abra tu enlace.</p>
-
+      <div class="mt-4 flex items-center justify-between border-t border-slate-800 pt-4 text-[13px] text-slate-400">
+        <span>Invitaciones canjeadas</span>
+        <span id="txt-progreso-referidos" class="font-mono font-black text-emerald-300">0 / 3 (+0 consultas)</span>
+      </div>
     </div>
   </div>
 
-  <!-- ================= FLOATING TOAST NOTIFICATION ================= -->
-  <div id="toast-msg" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#0f172a]/95 border border-slate-700 shadow-2xl text-xs font-semibold text-slate-200">
-    <i class="fa-solid fa-circle-check text-cyan-400 text-sm" id="toast-icon"></i>
-    <span id="toast-text">Notificación</span>
-  </div>
-
-  <!-- ================= JAVASCRIPT CORE ================= -->
   <script>
-    /* ==========================================================
-       1. VARIABLES GLOBALES & DEFINICIÓN DE OPCIONES
-       ========================================================== */
-    const WHATSAPP_NUMBER = "50366793318";
-    const SALT_SECRETO = 7391; // Sincronizado exactamente con ADMIN_IA.html
+    const SALT_SECRETO = 7391;
+    const NUM_WHATSAPP = '50366793318';
+    const STORAGE = {
+      device: 'lumina_device_id_v1',
+      credits: 'lumina_trial_credits_v5',
+      referrals: 'lumina_referidos_count_v1',
+      claimed: 'lumina_claimed_refs_v1',
+      plan: 'lumina_plan_activo_v1',
+      model: 'lumina_selected_model',
+      role: 'lumina_selected_role'
+    };
 
-    let selectedModel = localStorage.getItem('lumina_selected_model') || 'gemini-2.5-flash';
-    let selectedRole = localStorage.getItem('lumina_selected_role') || 'negocios';
-    let chatHistory = [];
-    let currentGeneratedCode = "";
-    let attachedFilesList = [];
-
-    // Catálogo Maestro de Modelos
-    const MODELOS_DATA = [
-      {
-        id: 'gemini-2.5-flash',
-        nombre: 'Gemini 2.5 Flash',
-        badge: 'Ultrarrápido',
-        badgeColor: 'bg-cyan-500/20 text-cyan-300',
-        icono: 'fa-bolt-lightning',
-        iconoColor: 'text-cyan-400',
-        iconoBg: 'bg-cyan-500/10',
-        desc: 'Respuestas ágiles, análisis de archivos y código al instante.'
-      },
-      {
-        id: 'gemini-3.5-flash',
-        nombre: 'Gemini 2.0 Pro',
-        badge: 'Recomendado',
-        badgeColor: 'bg-purple-500/20 text-purple-300',
-        icono: 'fa-wand-magic-sparkles',
-        iconoColor: 'text-purple-400',
-        iconoBg: 'bg-purple-500/10',
-        desc: 'Lógica avanzada, resolución de problemas y razonamiento.'
-      },
-      {
-        id: 'gemini-3.5-flash-lite',
-        nombre: 'Gemini 1.5 Pro Ultra',
-        badge: 'Alta Precisión',
-        badgeColor: 'bg-rose-500/20 text-rose-300',
-        icono: 'fa-brain',
-        iconoColor: 'text-rose-400',
-        iconoBg: 'bg-rose-500/10',
-        desc: 'Documentos extensos y análisis contextual profundo.'
-      }
-    ];
-
-    // Catálogo Maestro de Roles
     const ROLES_DATA = [
       {
         id: 'negocios',
         nombre: 'Estratega de Negocios',
-        badge: 'Finanzas & SaaS',
-        badgeColor: 'bg-emerald-500/20 text-emerald-300',
-        icono: 'fa-briefcase',
-        iconoColor: 'text-emerald-400',
-        iconoBg: 'bg-emerald-500/10',
-        desc: 'Monetización, análisis financiero, planes de negocio y ventas.'
+        badge: 'FINANZAS',
+        badgeClass: 'text-emerald-200 bg-emerald-500/12 border-emerald-400/25',
+        icono: 'fa-solid fa-briefcase',
+        iconoClass: 'text-emerald-300 bg-emerald-500/12 border-emerald-400/25',
+        descripcion: 'Modelos de negocio, ventas, finanzas y planes de crecimiento.',
+        systemPrompt: 'Eres un Estratega de Negocios y Finanzas de alto nivel. Respondes con claridad comercial, números cuando corresponda, pasos accionables y criterio ejecutivo. No inventes datos.'
       },
       {
         id: 'general',
         nombre: 'Asistente General',
-        badge: 'Versátil',
-        badgeColor: 'bg-cyan-500/20 text-cyan-300',
-        icono: 'fa-sparkles',
-        iconoColor: 'text-cyan-400',
-        iconoBg: 'bg-cyan-500/10',
-        desc: 'Preguntas generales, tareas diarias, resúmenes y productividad.'
+        badge: 'VERSÁTIL',
+        badgeClass: 'text-cyan-200 bg-cyan-500/12 border-cyan-400/25',
+        icono: 'fa-solid fa-wand-magic-sparkles',
+        iconoClass: 'text-cyan-300 bg-cyan-500/12 border-cyan-400/25',
+        descripcion: 'Tareas diarias, resúmenes, organización y respuestas rápidas.',
+        systemPrompt: 'Eres Lumina Pro, un asistente general inteligente, ordenado y útil. Respondes en español neutro latinoamericano, con respuestas claras, completas y fáciles de aplicar.'
       },
       {
         id: 'profesor',
-        nombre: 'Profesor & Tutor',
-        badge: 'Educativo',
-        badgeColor: 'bg-amber-500/20 text-amber-300',
-        icono: 'fa-graduation-cap',
-        iconoColor: 'text-amber-400',
-        iconoBg: 'bg-amber-500/10',
-        desc: 'Explicaciones paso a paso, ejercicios matemáticos y estudio.'
+        nombre: 'Profesor y Tutor',
+        badge: 'EDUCACIÓN',
+        badgeClass: 'text-amber-200 bg-amber-500/12 border-amber-400/25',
+        icono: 'fa-solid fa-graduation-cap',
+        iconoClass: 'text-amber-300 bg-amber-500/12 border-amber-400/25',
+        descripcion: 'Explicaciones paso a paso, ejercicios y acompañamiento de estudio.',
+        systemPrompt: 'Eres un profesor y tutor experto. Explicas desde lo simple hacia lo complejo, usas ejemplos, verificas comprensión y corriges errores con paciencia y precisión.'
       },
       {
         id: 'traductor',
         nombre: 'Traductor Políglota',
-        badge: 'Idiomas',
-        badgeColor: 'bg-teal-500/20 text-teal-300',
-        icono: 'fa-language',
-        iconoColor: 'text-teal-400',
-        iconoBg: 'bg-teal-500/10',
-        desc: 'Traducción fiel de documentos con contexto cultural y gramatical.'
+        badge: 'IDIOMAS',
+        badgeClass: 'text-teal-200 bg-teal-500/12 border-teal-400/25',
+        icono: 'fa-solid fa-language',
+        iconoClass: 'text-teal-300 bg-teal-500/12 border-teal-400/25',
+        descripcion: 'Traducción fiel con tono, contexto cultural y naturalidad.',
+        systemPrompt: 'Eres un traductor profesional multilingüe. Conservas intención, registro, matiz cultural y formato del texto original. Cuando haya ambigüedad, lo indicas brevemente.'
       },
       {
         id: 'redactor',
-        nombre: 'Redactor & Textos',
-        badge: 'Escritura',
-        badgeColor: 'bg-pink-500/20 text-pink-300',
-        icono: 'fa-pen-nib',
-        iconoColor: 'text-pink-400',
-        iconoBg: 'bg-pink-500/10',
-        desc: 'Cartas formales, ensayos, correos, artículos y copywriting.'
+        nombre: 'Redactor y Textos',
+        badge: 'ESCRITURA',
+        badgeClass: 'text-pink-200 bg-pink-500/12 border-pink-400/25',
+        icono: 'fa-solid fa-pen-nib',
+        iconoClass: 'text-pink-300 bg-pink-500/12 border-pink-400/25',
+        descripcion: 'Correos, ensayos, guiones, propuestas, copy y contenido editorial.',
+        systemPrompt: 'Eres un redactor profesional. Produces textos limpios, persuasivos y bien estructurados, cuidando ortografía, ritmo, tono y propósito comunicacional.'
       },
       {
-        id: 'fullstack',
+        id: 'software',
         nombre: 'Ingeniero de Software',
-        badge: 'Código',
-        badgeColor: 'bg-indigo-500/20 text-indigo-300',
-        icono: 'fa-code',
-        iconoColor: 'text-indigo-400',
-        iconoBg: 'bg-indigo-500/10',
-        desc: 'Generación de aplicaciones web completas, HTML/JS y APIs.'
+        badge: 'CÓDIGO',
+        badgeClass: 'text-indigo-200 bg-indigo-500/12 border-indigo-400/25',
+        icono: 'fa-solid fa-code',
+        iconoClass: 'text-indigo-300 bg-indigo-500/12 border-indigo-400/25',
+        descripcion: 'Aplicaciones web, APIs, depuración, arquitectura y código completo.',
+        systemPrompt: 'Eres un ingeniero de software senior. Cuando te pidan construir una interfaz o aplicación, entrega código completo y funcional. Evita fragmentos incompletos, placeholders y explicaciones innecesarias alrededor del archivo final.'
       },
       {
         id: 'seguridad',
         nombre: 'Auditor de Seguridad',
-        badge: 'Blindaje',
-        badgeColor: 'bg-rose-500/20 text-rose-300',
-        icono: 'fa-shield-halved',
-        iconoColor: 'text-rose-400',
-        iconoBg: 'bg-rose-500/10',
-        desc: 'Análisis de vulnerabilidades, blindaje lógico y buenas prácticas.'
+        badge: 'BLINDAJE',
+        badgeClass: 'text-rose-200 bg-rose-500/12 border-rose-400/25',
+        icono: 'fa-solid fa-shield-halved',
+        iconoClass: 'text-rose-300 bg-rose-500/12 border-rose-400/25',
+        descripcion: 'Revisión de vulnerabilidades, riesgos, hardening y buenas prácticas.',
+        systemPrompt: 'Eres un auditor de seguridad defensivo. Analizas código, flujos y configuraciones para detectar riesgos reales, priorizarlos y proponer correcciones concretas. No ayudas con intrusión ilícita.'
       }
     ];
 
-    /* ==========================================================
-       2. INICIALIZACIÓN DEL SISTEMA
-       ========================================================== */
-    document.addEventListener('DOMContentLoaded', () => {
-      inicializarDispositivo();
-      inicializarCreditos();
-      verificarEnlaceReferido();
-      actualizarContadorUI();
-      actualizarEnlacesWhatsApp();
-      
-      // Renderizar opciones en escritorio y en el bottom-sheet móvil
-      renderizarListasSelectores();
-      aplicarSeleccionActualUI();
-      configurarDragAndDrop();
-      
-      // Cerrar popovers de escritorio al hacer click afuera
-      document.addEventListener('click', (e) => {
-        const modelPop = document.getElementById('container-model-popover');
-        const rolePop = document.getElementById('container-role-popover');
-        
-        if (modelPop && !modelPop.contains(e.target)) {
-          cerrarDesktopMenu('menu-model-desktop', 'chevron-model');
-        }
-        if (rolePop && !rolePop.contains(e.target)) {
-          cerrarDesktopMenu('menu-role-desktop', 'chevron-role');
-        }
-      });
+    const MODEL_META = {
+      'gemini-2.5-flash': { nombre: 'Gemini 2.5 Flash', icono: 'fa-solid fa-bolt', clase: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/25' },
+      'gemini-3.5-flash': { nombre: 'Gemini 3.5 Flash', icono: 'fa-solid fa-brain', clase: 'text-indigo-300 bg-indigo-400/10 border-indigo-400/25' },
+      'gemini-3.5-flash-lite': { nombre: 'Gemini Lite 3.5', icono: 'fa-solid fa-feather', clase: 'text-emerald-300 bg-emerald-400/10 border-emerald-400/25' }
+    };
 
-      // Contador de caracteres
-      const promptInput = document.getElementById('prompt-input');
-      const charCounter = document.getElementById('char-counter');
-      if (promptInput && charCounter) {
-        promptInput.addEventListener('input', () => {
-          charCounter.textContent = `${promptInput.value.length} carácteres`;
-        });
-      }
-    });
+    let deviceId = normalizarDeviceId(localStorage.getItem(STORAGE.device));
+    localStorage.setItem(STORAGE.device, deviceId);
 
-    /* ==========================================================
-       3. SISTEMA DE SELECTORES (DESKTOP POPOVER & MOBILE BOTTOM SHEET)
-       ========================================================== */
-    function renderizarListasSelectores() {
-      // 1. Modelos
-      const htmlModelos = MODELOS_DATA.map(m => `
-        <div class="custom-select-option ${m.id === selectedModel ? 'selected' : ''}" data-value="${m.id}" onclick="ejecutarSeleccionModelo('${m.id}')">
-          <div class="w-8 h-8 rounded-lg ${m.iconoBg} ${m.iconoColor} flex items-center justify-center shrink-0 mt-0.5">
-            <i class="fa-solid ${m.icono} text-xs"></i>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-semibold text-slate-100">${m.nombre}</span>
-              <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full ${m.badgeColor}">${m.badge}</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${m.desc}</p>
-          </div>
-          <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-mark ${m.id === selectedModel ? '' : 'hidden'}"></i>
-        </div>
-      `).join('');
+    let creditosGratis = leerEntero(STORAGE.credits, 5);
+    let referidosCount = leerEntero(STORAGE.referrals, 0);
+    let claimedRefs = leerArreglo(STORAGE.claimed);
+    let modeloSeleccionado = MODEL_META[localStorage.getItem(STORAGE.model)] ? localStorage.getItem(STORAGE.model) : 'gemini-2.5-flash';
+    let rolSeleccionado = ROLES_DATA.some(r => r.id === localStorage.getItem(STORAGE.role)) ? localStorage.getItem(STORAGE.role) : 'software';
+    let archivoAdjuntoActual = null;
+    let ultimoCodigoGenerado = '';
+    let mobileCodeVisible = false;
+    let toastTimer = null;
 
-      document.getElementById('options-model-desktop').innerHTML = htmlModelos;
-      document.getElementById('options-model-mobile').innerHTML = htmlModelos;
-
-      // 2. Roles
-      const htmlRoles = ROLES_DATA.map(r => `
-        <div class="custom-select-option ${r.id === selectedRole ? 'selected' : ''}" data-value="${r.id}" onclick="ejecutarSeleccionRol('${r.id}')">
-          <div class="w-8 h-8 rounded-lg ${r.iconoBg} ${r.iconoColor} flex items-center justify-center shrink-0 mt-0.5">
-            <i class="fa-solid ${r.icono} text-xs"></i>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-semibold text-slate-100">${r.nombre}</span>
-              <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full ${r.badgeColor}">${r.badge}</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${r.desc}</p>
-          </div>
-          <i class="fa-solid fa-check text-cyan-400 text-xs shrink-0 self-center check-mark ${r.id === selectedRole ? '' : 'hidden'}"></i>
-        </div>
-      `).join('');
-
-      document.getElementById('options-role-desktop').innerHTML = htmlRoles;
-      document.getElementById('options-role-mobile').innerHTML = htmlRoles;
+    function leerEntero(key, fallback) {
+      const value = parseInt(localStorage.getItem(key) ?? String(fallback), 10);
+      return Number.isFinite(value) ? value : fallback;
     }
 
-    function abrirSelectorModelo() {
-      if (window.innerWidth < 640) {
-        abrirMobileSheet('mobile-sheet-model');
-      } else {
-        toggleDesktopMenu('menu-model-desktop', 'chevron-model');
+    function leerArreglo(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(value) ? value : [];
+      } catch (_) {
+        return [];
       }
     }
 
-    function abrirSelectorRol() {
-      if (window.innerWidth < 640) {
-        abrirMobileSheet('mobile-sheet-role');
-      } else {
-        toggleDesktopMenu('menu-role-desktop', 'chevron-role');
-      }
+    function normalizarDeviceId(value) {
+      const limpio = String(value || '').replace(/\D/g, '').slice(0, 4);
+      if (limpio.length === 4) return limpio;
+      return String(Math.floor(1000 + Math.random() * 9000));
     }
 
-    function toggleDesktopMenu(menuId, chevronId) {
-      const menu = document.getElementById(menuId);
-      const isModel = menuId === 'menu-model-desktop';
-      const chevron = document.getElementById(chevronId);
-
-      // Cerrar el opuesto
-      if (isModel) {
-        cerrarDesktopMenu('menu-role-desktop', 'chevron-role');
-      } else {
-        cerrarDesktopMenu('menu-model-desktop', 'chevron-model');
-      }
-
-      if (menu.classList.contains('open')) {
-        menu.classList.remove('open');
-        chevron.style.transform = 'rotate(0deg)';
-      } else {
-        menu.classList.add('open');
-        chevron.style.transform = 'rotate(180deg)';
-      }
+    function getRol(id) {
+      return ROLES_DATA.find(r => r.id === id) || ROLES_DATA[5];
     }
 
-    function cerrarDesktopMenu(menuId, chevronId) {
-      const menu = document.getElementById(menuId);
-      const chevron = document.getElementById(chevronId);
-      if (menu && menu.classList.contains('open')) {
-        menu.classList.remove('open');
-        if (chevron) chevron.style.transform = 'rotate(0deg)';
-      }
-    }
-
-    /* Manejo del Cajón Móvil (Bottom Sheet) */
-    function abrirMobileSheet(id) {
-      const backdrop = document.getElementById('mobile-sheet-backdrop');
-      const sheet = document.getElementById(id);
-      if (!sheet) return;
-
-      backdrop.classList.remove('hidden');
-      sheet.classList.remove('hidden');
-
-      setTimeout(() => {
-        backdrop.classList.add('opacity-100');
-        backdrop.classList.remove('opacity-0');
-        sheet.classList.remove('translate-y-full');
-        sheet.classList.add('translate-y-0');
-      }, 10);
-    }
-
-    function cerrarMobileSheets() {
-      const backdrop = document.getElementById('mobile-sheet-backdrop');
-      const sheets = [document.getElementById('mobile-sheet-model'), document.getElementById('mobile-sheet-role')];
-
-      backdrop.classList.remove('opacity-100');
-      backdrop.classList.add('opacity-0');
-
-      sheets.forEach(s => {
-        if (s) {
-          s.classList.remove('translate-y-0');
-          s.classList.add('translate-y-full');
-        }
-      });
-
-      setTimeout(() => {
-        backdrop.classList.add('hidden');
-        sheets.forEach(s => { if (s) s.classList.add('hidden'); });
-      }, 280);
-    }
-
-    function ejecutarSeleccionModelo(val) {
-      selectedModel = val;
-      localStorage.setItem('lumina_selected_model', val);
-      aplicarSeleccionActualUI();
-      cerrarDesktopMenu('menu-model-desktop', 'chevron-model');
-      cerrarMobileSheets();
-
-      const m = MODELOS_DATA.find(x => x.id === val);
-      if (m) mostrarToast(`Modelo activo: ${m.nombre}`);
-    }
-
-    function ejecutarSeleccionRol(val) {
-      selectedRole = val;
-      localStorage.setItem('lumina_selected_role', val);
-      aplicarSeleccionActualUI();
-      cerrarDesktopMenu('menu-role-desktop', 'chevron-role');
-      cerrarMobileSheets();
-
-      const r = ROLES_DATA.find(x => x.id === val);
-      if (r) mostrarToast(`Especialidad: ${r.nombre}`);
-    }
-
-    function aplicarSeleccionActualUI() {
-      // 1. Modelo Trigger
-      const m = MODELOS_DATA.find(x => x.id === selectedModel) || MODELOS_DATA[0];
-      document.getElementById('trigger-model-label').textContent = m.nombre;
-      document.getElementById('trigger-model-icon').className = `fa-solid ${m.icono}`;
-      document.getElementById('trigger-model-icon-wrap').className = `w-5 h-5 rounded ${m.iconoBg} ${m.iconoColor} flex items-center justify-center text-[10px] shrink-0`;
-
-      // 2. Rol Trigger
-      const r = ROLES_DATA.find(x => x.id === selectedRole) || ROLES_DATA[0];
-      document.getElementById('trigger-role-label').textContent = r.nombre;
-      document.getElementById('trigger-role-icon').className = `fa-solid ${r.icono}`;
-      document.getElementById('trigger-role-icon-wrap').className = `w-5 h-5 rounded ${r.iconoBg} ${r.iconoColor} flex items-center justify-center text-[10px] shrink-0`;
-
-      // 3. Sincronizar clases seleccionadas en listas
-      document.querySelectorAll('#options-model-desktop .custom-select-option, #options-model-mobile .custom-select-option').forEach(el => {
-        const match = el.getAttribute('data-value') === selectedModel;
-        el.classList.toggle('selected', match);
-        const chk = el.querySelector('.check-mark');
-        if (chk) chk.classList.toggle('hidden', !match);
-      });
-
-      document.querySelectorAll('#options-role-desktop .custom-select-option, #options-role-mobile .custom-select-option').forEach(el => {
-        const match = el.getAttribute('data-value') === selectedRole;
-        el.classList.toggle('selected', match);
-        const chk = el.querySelector('.check-mark');
-        if (chk) chk.classList.toggle('hidden', !match);
-      });
-    }
-
-    /* ==========================================================
-       4. GESTIÓN PROFESIONAL DE ARCHIVOS (PDF, EXCEL, WORD, IMG)
-       ========================================================== */
-    function configurarDragAndDrop() {
-      const dropZone = document.getElementById('drop-zone');
-      if (!dropZone) return;
-
-      ['dragenter', 'dragover'].forEach(eventName => {
-        dropZone.addEventListener(eventName, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropZone.classList.add('drag-over');
-        }, false);
-      });
-
-      ['dragleave', 'drop'].forEach(eventName => {
-        dropZone.addEventListener(eventName, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropZone.classList.remove('drag-over');
-        }, false);
-      });
-
-      dropZone.addEventListener('drop', (e) => {
-        const dt = e.dataTransfer;
-        const files = dt.files;
-        procesarListaArchivos(files);
-      }, false);
-    }
-
-    function manejarArchivosSeleccionados(event) {
-      const files = event.target.files;
-      if (files && files.length > 0) {
-        procesarListaArchivos(files);
-      }
-      event.target.value = "";
-    }
-
-    function obtenerIconoYColorPorTipo(nombre, tipoMime) {
-      const ext = nombre.split('.').pop().toLowerCase();
-      if (ext === 'pdf') {
-        return { icono: 'fa-solid fa-file-pdf', color: 'text-rose-400', bg: 'bg-rose-500/10' };
-      } else if (['xlsx', 'xls', 'csv'].includes(ext)) {
-        return { icono: 'fa-solid fa-file-excel', color: 'text-emerald-400', bg: 'bg-emerald-500/10' };
-      } else if (['docx', 'doc'].includes(ext)) {
-        return { icono: 'fa-solid fa-file-word', color: 'text-blue-400', bg: 'bg-blue-500/10' };
-      } else if (['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
-        return { icono: 'fa-solid fa-file-image', color: 'text-purple-400', bg: 'bg-purple-500/10' };
-      } else if (['js', 'ts', 'html', 'css', 'py', 'json', 'sql'].includes(ext)) {
-        return { icono: 'fa-solid fa-file-code', color: 'text-amber-400', bg: 'bg-amber-500/10' };
-      }
-      return { icono: 'fa-solid fa-file-lines', color: 'text-slate-400', bg: 'bg-slate-500/10' };
-    }
-
-    function formatearTamanoArchivo(bytes) {
-      if (bytes === 0) return '0 B';
-      const k = 1024;
-      const sizes = ['B', 'KB', 'MB', 'GB'];
-      const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-    }
-
-    async function procesarListaArchivos(files) {
-      for (const file of Array.from(files)) {
-        if (file.size > 20 * 1024 * 1024) {
-          mostrarToast(`"${file.name}" excede los 20MB permitidos.`, 'error');
-          continue;
-        }
-
-        const ext = file.name.split('.').pop().toLowerCase();
-        let mime = file.type || 'application/octet-stream';
-        
-        if (ext === 'pdf') mime = 'application/pdf';
-        if (['png', 'jpg', 'jpeg', 'webp'].includes(ext)) mime = `image/${ext === 'jpg' ? 'jpeg' : ext}`;
-        if (['csv', 'txt', 'json', 'js', 'py', 'html', 'css', 'md'].includes(ext)) mime = 'text/plain';
-
-        try {
-          const fileObj = {
-            id: 'file-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
-            nombre: file.name,
-            tamano: formatearTamanoArchivo(file.size),
-            mimeType: mime,
-            extension: ext,
-            esBinario: ['pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(ext),
-            dataBase64: null,
-            textoPlano: null
-          };
-
-          if (fileObj.esBinario) {
-            fileObj.dataBase64 = await leerArchivoComoBase64(file);
-          } else {
-            fileObj.textoPlano = await leerArchivoComoTexto(file);
-          }
-
-          attachedFilesList.push(fileObj);
-          mostrarToast(`Archivo adjunto: ${file.name}`);
-        } catch (err) {
-          console.error("Error al leer archivo:", err);
-          mostrarToast(`No se pudo leer ${file.name}`, 'error');
-        }
-      }
-
-      renderizarListaAdjuntosUI();
-    }
-
-    function leerArchivoComoBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function leerArchivoComoTexto(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsText(file);
-      });
-    }
-
-    function eliminarArchivoAdjunto(id) {
-      attachedFilesList = attachedFilesList.filter(f => f.id !== id);
-      renderizarListaAdjuntosUI();
-    }
-
-    function renderizarListaAdjuntosUI() {
-      const container = document.getElementById('attached-files-container');
-      if (!container) return;
-
-      if (attachedFilesList.length === 0) {
-        container.classList.add('hidden');
-        container.innerHTML = "";
-        return;
-      }
-
-      container.classList.remove('hidden');
-      container.innerHTML = attachedFilesList.map(file => {
-        const estilo = obtenerIconoYColorPorTipo(file.nombre, file.mimeType);
-        return `
-          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-xs font-mono text-slate-200">
-            <div class="w-4 h-4 rounded ${estilo.bg} ${estilo.color} flex items-center justify-center text-[9px]">
-              <i class="${estilo.icono}"></i>
-            </div>
-            <span class="max-w-[120px] truncate font-sans text-xs" title="${file.nombre}">${file.nombre}</span>
-            <span class="text-[9px] text-slate-500">${file.tamano}</span>
-            <button type="button" onclick="eliminarArchivoAdjunto('${file.id}')" class="text-slate-400 hover:text-rose-400 transition-colors ml-1">
-              <i class="fa-solid fa-xmark text-xs"></i>
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    /* ==========================================================
-       5. GESTIÓN DE DISPOSITIVO & LICENCIAS CRIPTOGRÁFICAS
-       ========================================================== */
-    function inicializarDispositivo() {
-      let devId = localStorage.getItem('lumina_device_id_v1');
-      if (!devId || devId.length !== 4 || isNaN(devId)) {
-        devId = Math.floor(1000 + Math.random() * 9000).toString();
-        localStorage.setItem('lumina_device_id_v1', devId);
-      }
-      const lbl = document.getElementById('lbl-device-id');
-      if (lbl) lbl.textContent = devId;
-
-      const refLinkInput = document.getElementById('input-referral-link');
-      if (refLinkInput) {
-        const currentUrl = window.location.origin + window.location.pathname;
-        refLinkInput.value = `${currentUrl}?ref=${devId}`;
-      }
-    }
-
-    function inicializarCreditos() {
-      if (localStorage.getItem('lumina_trial_credits_v5') === null) {
-        localStorage.setItem('lumina_trial_credits_v5', '5');
-      }
-      if (localStorage.getItem('lumina_referidos_count_v1') === null) {
-        localStorage.setItem('lumina_referidos_count_v1', '0');
-      }
+    function getModelo(id) {
+      return MODEL_META[id] || MODEL_META['gemini-2.5-flash'];
     }
 
     function getPlanActivo() {
-      const planStr = localStorage.getItem('lumina_plan_activo_v1');
-      if (!planStr) return null;
       try {
-        const plan = JSON.parse(planStr);
-        if (Date.now() > plan.expiraEn) {
-          localStorage.removeItem('lumina_plan_activo_v1');
+        const raw = localStorage.getItem(STORAGE.plan);
+        if (!raw) return null;
+        const plan = JSON.parse(raw);
+        if (!plan || !plan.expiraEn || Date.now() > Number(plan.expiraEn)) {
+          localStorage.removeItem(STORAGE.plan);
           return null;
         }
-        if (!plan.nombre || plan.nombre.includes('undefined')) {
+        if (!plan.nombre || String(plan.nombre).includes('undefined')) {
           plan.nombre = plan.tipo === '30dias' ? 'VIP 30 DÍAS' : 'PASE 7 DÍAS';
         }
         if (!plan.icono) {
           plan.icono = plan.tipo === '30dias' ? 'fa-solid fa-crown' : 'fa-solid fa-shield-halved';
         }
+        plan.tipo = plan.tipo === '30dias' ? '30dias' : '7dias';
         return plan;
-      } catch (e) {
+      } catch (_) {
+        localStorage.removeItem(STORAGE.plan);
         return null;
       }
     }
 
+    function pluralizarConsultas(numero) {
+      return `${numero} ${numero === 1 ? 'consulta' : 'consultas'}`;
+    }
+
     function actualizarContadorUI() {
       const plan = getPlanActivo();
-      const statusLabel = document.getElementById('txt-status-label');
-      const statusIcon = document.getElementById('icon-status');
-      const pillStatus = document.getElementById('pill-status');
+      const badge = document.getElementById('badge-creditos-plan');
       const pillGratis = document.getElementById('pill-gratis');
+      const badgeDevice = document.getElementById('badge-device-id');
+      const txtMiId = document.getElementById('txt-mi-id');
+      const progreso = document.getElementById('txt-progreso-referidos');
 
-      // Móviles
-      const statusLabelMob = document.getElementById('txt-status-label-mob');
-      const statusIconMob = document.getElementById('icon-status-mob');
-      const pillStatusMob = document.getElementById('pill-status-mob');
-      const pillGratisMob = document.getElementById('pill-gratis-mob');
-
-      const referidosCount = parseInt(localStorage.getItem('lumina_referidos_count_v1') || '0');
+      if (badgeDevice) badgeDevice.textContent = deviceId;
+      if (txtMiId) txtMiId.textContent = deviceId;
+      if (progreso) progreso.textContent = `${referidosCount} / 3 (+${referidosCount * 2} consultas)`;
 
       if (plan) {
-        const diasRestantes = Math.max(1, Math.ceil((plan.expiraEn - Date.now()) / (1000 * 60 * 60 * 24)));
-        const nombreLimpio = plan.nombre || (plan.tipo === '30dias' ? 'VIP 30 DÍAS' : 'PASE 7 DÍAS');
-        const iconoLimpio = plan.icono || (plan.tipo === '30dias' ? 'fa-solid fa-crown' : 'fa-solid fa-shield-halved');
-
-        statusLabel.textContent = `${nombreLimpio} (${diasRestantes}D)`;
-        statusIcon.className = `${iconoLimpio} text-emerald-400`;
-        pillStatus.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300";
-
-        if (statusLabelMob) statusLabelMob.textContent = `${diasRestantes}D`;
-        if (statusIconMob) statusIconMob.className = `${iconoLimpio} text-emerald-400`;
-        if (pillStatusMob) pillStatusMob.className = "flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/40 text-[11px] font-mono font-bold text-emerald-300";
+        const diasRestantes = Math.max(1, Math.ceil((Number(plan.expiraEn) - Date.now()) / 86400000));
+        const esVip = plan.tipo === '30dias';
+        badge.className = esVip
+          ? 'flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-2.5 py-2 text-xs font-black text-amber-200'
+          : 'flex items-center gap-1.5 rounded-xl border border-cyan-400/40 bg-cyan-400/10 px-2.5 py-2 text-xs font-black text-cyan-200';
+        badge.innerHTML = `<i class="${escapeHtml(plan.icono)} text-[11px]"></i><span>${escapeHtml(plan.nombre)} · ${diasRestantes}D</span>`;
       } else {
-        const credits = parseInt(localStorage.getItem('lumina_trial_credits_v5') || '0');
-        statusLabel.textContent = `${credits} Crédito${credits === 1 ? '' : 's'}`;
-        statusIcon.className = "fa-solid fa-bolt text-yellow-400";
-        pillStatus.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs font-mono font-bold text-slate-200";
-
-        if (statusLabelMob) statusLabelMob.textContent = credits;
-        if (statusIconMob) statusIconMob.className = "fa-solid fa-bolt text-yellow-400";
-        if (pillStatusMob) pillStatusMob.className = "flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-mono font-bold text-slate-200";
+        badge.className = 'flex items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-900 px-2.5 py-2 text-xs font-black text-slate-100';
+        badge.innerHTML = `<i class="fa-solid fa-bolt text-[11px] text-amber-300"></i><span>${escapeHtml(pluralizarConsultas(creditosGratis))}</span>`;
       }
 
-      const ocultar = (plan || referidosCount >= 3);
-      if (pillGratis) pillGratis.style.display = ocultar ? 'none' : 'flex';
-      if (pillGratisMob) pillGratisMob.style.display = ocultar ? 'none' : 'flex';
-
-      const lblRef = document.getElementById('lbl-referidos-count');
-      const barRef = document.getElementById('bar-referidos-progress');
-      if (lblRef) lblRef.textContent = `${referidosCount} / 3`;
-      if (barRef) barRef.style.width = `${(referidosCount / 3) * 100}%`;
-    }
-
-    function actualizarEnlacesWhatsApp() {
-      const devId = localStorage.getItem('lumina_device_id_v1') || '1000';
-      const msg7 = encodeURIComponent(`¡Hola Lumina Pro! Deseo adquirir el Pase Semanal (7 Días) por $1.00 USD. Mi ID de Dispositivo es: ${devId}`);
-      const msg30 = encodeURIComponent(`¡Hola Lumina Pro! Deseo adquirir el Pase Mensual VIP (30 Días) por $2.50 USD. Mi ID de Dispositivo es: ${devId}`);
-
-      const btn7 = document.getElementById('btn-wa-7dias');
-      const btn30 = document.getElementById('btn-wa-30dias');
-
-      if (btn7) btn7.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg7}`;
-      if (btn30) btn30.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg30}`;
-    }
-
-    function validarLicenciaCriptografica() {
-      const input = document.getElementById('input-license-key');
-      const clave = input.value.trim().toUpperCase();
-      const devId = localStorage.getItem('lumina_device_id_v1');
-      const idNum = parseInt(devId, 10);
-
-      if (!clave) {
-        mostrarToast("Por favor ingresa una clave de activación.", "error");
-        return;
-      }
-
-      const codigo7Esperado = ((idNum * 19 + SALT_SECRETO) % 8999) + 1000;
-      const codigo30Esperado = ((idNum * 37 + SALT_SECRETO + 105) % 8999) + 1000;
-
-      const ahora = Date.now();
-
-      if (clave === `LP7-${codigo7Esperado}`) {
-        const plan = {
-          tipo: '7dias',
-          nombre: 'PASE 7 DÍAS',
-          icono: 'fa-solid fa-shield-halved',
-          clave: clave,
-          activadoEn: ahora,
-          expiraEn: ahora + (7 * 24 * 60 * 60 * 1000)
-        };
-        localStorage.setItem('lumina_plan_activo_v1', JSON.stringify(plan));
-        cerrarModalPlanes();
-        actualizarContadorUI();
-        mostrarToast("¡Pase Semanal (7 Días) Activado con Éxito!");
-        input.value = "";
-      } else if (clave === `LP30-${codigo30Esperado}`) {
-        const plan = {
-          tipo: '30dias',
-          nombre: 'VIP 30 DÍAS',
-          icono: 'fa-solid fa-crown',
-          clave: clave,
-          activadoEn: ahora,
-          expiraEn: ahora + (30 * 24 * 60 * 60 * 1000)
-        };
-        localStorage.setItem('lumina_plan_activo_v1', JSON.stringify(plan));
-        cerrarModalPlanes();
-        actualizarContadorUI();
-        mostrarToast("¡Pase Mensual VIP (30 Días) Activado con Éxito!");
-        input.value = "";
-      } else {
-        mostrarToast("Clave inválida para este ID de dispositivo.", "error");
-      }
-    }
-
-    /* ==========================================================
-       6. SISTEMA DE REFERIDOS (+2 CRÉDITOS, MÁXIMO 3)
-       ========================================================== */
-    function verificarEnlaceReferido() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const refId = urlParams.get('ref');
-      const myId = localStorage.getItem('lumina_device_id_v1');
-
-      if (refId && refId !== myId) {
-        const reclamados = JSON.parse(localStorage.getItem('lumina_claimed_refs_v1') || '[]');
-        if (!reclamados.includes(refId)) {
-          let referidosCount = parseInt(localStorage.getItem('lumina_referidos_count_v1') || '0');
-          if (referidosCount < 3) {
-            referidosCount += 1;
-            localStorage.setItem('lumina_referidos_count_v1', referidosCount.toString());
-            
-            let credits = parseInt(localStorage.getItem('lumina_trial_credits_v5') || '5');
-            credits += 2;
-            localStorage.setItem('lumina_trial_credits_v5', credits.toString());
-            
-            reclamados.push(refId);
-            localStorage.setItem('lumina_claimed_refs_v1', JSON.stringify(reclamados));
-
-            mostrarToast(`¡Invitación válida! Has recibido +2 créditos.`);
-            actualizarContadorUI();
-          }
+      if (pillGratis) {
+        if (!plan && referidosCount < 3) {
+          pillGratis.classList.remove('hidden');
+          pillGratis.classList.add('flex');
+        } else {
+          pillGratis.classList.add('hidden');
+          pillGratis.classList.remove('flex');
         }
       }
     }
 
-    /* ==========================================================
-       7. INTERACCIÓN DE CHAT & MOTOR IA
-       ========================================================== */
-    function construirSystemPrompt(rol) {
-      let promptBase = "Eres Lumina Pro, una suite de Inteligencia Artificial avanzada de alta precisión. Responde con un tono respetuoso, directo, analítico y profesional en español neutro.\n";
-      
-      switch (rol) {
-        case 'negocios':
-          promptBase += "ROL: Actúas como Estratega de Negocios, Finanzas y Emprendimiento. Ofrece análisis de mercado, modelos de monetización, planes de viabilidad económica, KPIs, estrategias de venta y propuestas de valor de alto impacto.";
-          break;
-        case 'profesor':
-          promptBase += "ROL: Actúas como Profesor & Tutor Académico. Explica de forma pedagógica, estructurada y clara. Si es un problema matemático o científico, muestra el procedimiento paso a paso.";
-          break;
-        case 'traductor':
-          promptBase += "ROL: Actúas como Traductor Políglota & Experto Lingüístico. Traduce con máxima fidelidad, naturalidad, corrección ortográfica y explica notas de contexto o vocabulario si es útil.";
-          break;
-        case 'redactor':
-          promptBase += "ROL: Actúas como Redactor Profesional & Copywriter. Escribe con excelente vocabulario, fluidez, elocuencia y estructura óptima para cartas, ensayos, correos o artículos.";
-          break;
-        case 'fullstack':
-          promptBase += "ROL: Actúas como Ingeniero de Software Full Stack. Diseña aplicaciones y soluciones de software robustas. REGLA: Si la respuesta requiere una app o interfaz web, entrégala como un documento HTML COMPLETO (`<!DOCTYPE html>` a `</html>`) en un único bloque de código markdown ```html ... ```.";
-          break;
-        case 'seguridad':
-          promptBase += "ROL: Actúas como Auditor de Ciberseguridad. Analiza vulnerabilidades, seguridad informática, buenas prácticas y blindaje lógico.";
-          break;
-        default:
-          promptBase += "ROL: Actúas como Asistente General inteligente, eficiente y versátil para resolver cualquier duda o tarea cotidiana con la más alta calidad.";
-      }
+    function mostrarToast(mensaje, tipo = 'info') {
+      const toast = document.getElementById('toast-msg');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-text');
 
-      promptBase += "\nREGLAS DE FORMATO:\n" +
-        "1. No uses símbolos de LaTeX rotos ni crudos ($ o \\times). Escribe las operaciones legibles de forma natural.\n" +
-        "2. Si analizas archivos (PDF, Excel, Word, imágenes o código), extrae los puntos clave, tablas y conclusiones claras.\n" +
-        "3. Si generas código para una aplicación o script, colócalo TODO dentro de su bloque markdown ``` ... ``` sin duplicarlo en el texto explicativo.";
+      clearTimeout(toastTimer);
+      text.textContent = mensaje;
 
-      return promptBase;
-    }
-
-    async function enviarMensajeIA() {
-      const input = document.getElementById('prompt-input');
-      const mensaje = input.value.trim();
-      
-      if (!mensaje && attachedFilesList.length === 0) return;
-
-      const plan = getPlanActivo();
-      let credits = parseInt(localStorage.getItem('lumina_trial_credits_v5') || '0');
-
-      if (!plan && credits <= 0) {
-        abrirModalPlanes();
-        mostrarToast("Has consumido tus créditos. Elige un plan para continuar.", "error");
-        return;
-      }
-
-      // Preparar mensaje de chat visual del usuario
-      let textoRenderizado = mensaje;
-      if (attachedFilesList.length > 0) {
-        const badgesHtml = attachedFilesList.map(f => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-[11px] font-mono text-cyan-300 border border-slate-700 mr-1 mt-1"><i class="fa-solid fa-paperclip text-[10px]"></i> ${f.nombre}</span>`).join(' ');
-        textoRenderizado = (mensaje ? `${mensaje}<br>` : '') + `<div class="mt-1.5 flex flex-wrap gap-1">${badgesHtml}</div>`;
-      }
-
-      agregarMensajeChat('user', textoRenderizado);
-      input.value = "";
-      document.getElementById('char-counter').textContent = "0 carácteres";
-
-      if (!plan) {
-        credits = Math.max(0, credits - 1);
-        localStorage.setItem('lumina_trial_credits_v5', credits.toString());
-        actualizarContadorUI();
-      }
-
-      const systemPrompt = construirSystemPrompt(selectedRole);
-      const btnEnviar = document.getElementById('btn-enviar');
-      btnEnviar.disabled = true;
-      btnEnviar.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Pensando...</span>`;
-
-      const idCarga = agregarMensajeChat('assistant', 'Lumina Pro está analizando la información...');
-
-      try {
-        const partsPayload = [];
-        let textoFinal = `${systemPrompt}\n\nConsulta del Usuario: ${mensaje || "Por favor analiza los archivos adjuntos en detalle."}`;
-
-        attachedFilesList.forEach(file => {
-          if (!file.esBinario && file.textoPlano) {
-            textoFinal += `\n\n--- ARCHIVO ADJUNTO: ${file.nombre} ---\n${file.textoPlano}\n--- FIN ARCHIVO ---`;
-          }
-        });
-
-        partsPayload.push({ text: textoFinal });
-
-        attachedFilesList.forEach(file => {
-          if (file.esBinario && file.dataBase64) {
-            partsPayload.push({
-              inlineData: {
-                mimeType: file.mimeType,
-                data: file.dataBase64
-              }
-            });
-          }
-        });
-
-        attachedFilesList = [];
-        renderizarListaAdjuntosUI();
-
-        const response = await fetch('/api/gemini', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: partsPayload }],
-            model: selectedModel
-          })
-        });
-
-        const data = await response.json();
-        
-        if (!response.ok) {
-          throw new Error(data.error?.message || data.error || 'Error al comunicarse con la IA');
-        }
-
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "No se recibió respuesta de la IA.";
-        
-        const { explicacion, codigo } = separarTextoYCodigo(rawText);
-
-        actualizarMensajeChat(idCarga, explicacion);
-
-        if (codigo) {
-          desplegarCodigoEnWorkspace(codigo);
-        }
-
-      } catch (err) {
-        console.error(err);
-        actualizarMensajeChat(idCarga, `⚠️ Ocurrió un error al procesar tu solicitud: ${err.message}`);
-        mostrarToast("Error en la solicitud de IA", "error");
-      } finally {
-        btnEnviar.disabled = false;
-        btnEnviar.innerHTML = `<span>Enviar</span> <i class="fa-solid fa-paper-plane text-[10px]"></i>`;
-      }
-    }
-
-    function separarTextoYCodigo(markdownText) {
-      const codeBlockRegex = /```(?:html|javascript|js|css|python|ts|json)?\s*([\s\S]*?)```/i;
-      const match = markdownText.match(codeBlockRegex);
-
-      if (match) {
-        const codigoExtraido = match[1].trim();
-        const textoLimpio = markdownText.replace(codeBlockRegex, '').trim() || "He generado el código solicitado en el panel de trabajo derecho.";
-        return {
-          explicacion: limpiarMarkdown(textoLimpio),
-          codigo: codigoExtraido
-        };
-      }
-
-      return {
-        explicacion: limpiarMarkdown(markdownText),
-        codigo: null
-      };
-    }
-
-    function limpiarMarkdown(txt) {
-      return txt
-        .replace(/\$\$(.*?)\$\$/g, '$1')
-        .replace(/\$(.*?)\$/g, '$1')
-        .replace(/\\times/g, '×')
-        .replace(/\\mathbf{(.*?)}/g, '$1')
-        .replace(/\n\n/g, '<br><br>')
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    }
-
-    /* RENDERIZADOR LIMPIO Y PROFESIONAL DEL CHAT (ESTILO CHATGPT / CLAUDE) */
-    function agregarMensajeChat(sender, text) {
-      const chatContainer = document.getElementById('chat-messages');
-      const msgId = 'msg-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4);
-      
-      const div = document.createElement('div');
-      div.id = msgId;
-      div.className = `flex items-start gap-3 p-3.5 rounded-2xl ${
-        sender === 'user' 
-          ? 'bg-slate-800/80 border border-slate-700/80 ml-5 sm:ml-8 text-slate-100' 
-          : 'bg-slate-900/70 border border-slate-800/80 mr-4 sm:mr-8 text-slate-300'
-      }`;
-
-      const icon = sender === 'user'
-        ? `<div class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0 text-xs mt-0.5"><i class="fa-solid fa-user"></i></div>`
-        : `<div class="w-7 h-7 rounded-xl bg-brand-600/20 border border-brand-500/40 text-brand-400 flex items-center justify-center shrink-0 text-xs mt-0.5"><i class="fa-solid fa-robot"></i></div>`;
-
-      div.innerHTML = `
-        ${icon}
-        <div class="flex-1 text-xs leading-relaxed msg-body overflow-x-auto space-y-1.5">
-          ${text}
-        </div>
-      `;
-
-      chatContainer.appendChild(div);
-      chatContainer.scrollTop = chatContainer.scrollHeight;
-      return msgId;
-    }
-
-    function actualizarMensajeChat(msgId, newHtml) {
-      const msgEl = document.getElementById(msgId);
-      if (msgEl) {
-        const bodyEl = msgEl.querySelector('.msg-body');
-        if (bodyEl) bodyEl.innerHTML = newHtml;
-        const chatContainer = document.getElementById('chat-messages');
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-      }
-    }
-
-    function desplegarCodigoEnWorkspace(codeStr) {
-      currentGeneratedCode = codeStr;
-      const codeOutput = document.getElementById('code-output');
-      codeOutput.textContent = codeStr;
-      hljs.highlightElement(codeOutput);
-
-      document.getElementById('view-code').scrollTop = 0;
-
-      if (codeStr.includes('<!DOCTYPE html>') || codeStr.includes('<html')) {
-        const iframe = document.getElementById('preview-frame');
-        iframe.srcdoc = codeStr;
-      }
-    }
-
-    function limpiarConversacion() {
-      const chatContainer = document.getElementById('chat-messages');
-      chatContainer.innerHTML = `
-        <div class="flex items-start gap-3 bg-slate-900/70 border border-slate-800/80 p-3.5 rounded-2xl">
-          <div class="w-8 h-8 rounded-xl bg-brand-600/20 border border-brand-500/40 text-brand-400 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-robot text-sm"></i>
-          </div>
-          <div class="flex-1 text-xs space-y-1.5 leading-relaxed text-slate-300">
-            <p class="font-semibold text-white">Conversación reiniciada</p>
-            <p>Selecciona tu especialidad o adjunta archivos para comenzar.</p>
-          </div>
-        </div>
-      `;
-      chatHistory = [];
-      attachedFilesList = [];
-      renderizarListaAdjuntosUI();
-      mostrarToast("Historial limpiado.");
-    }
-
-    /* ==========================================================
-       8. WORKSPACE ACTIONS (TABS, COPIAR, DESCARGAR)
-       ========================================================== */
-    function cambiarTabWorkspace(tab) {
-      const viewCode = document.getElementById('view-code');
-      const viewPreview = document.getElementById('view-preview');
-      const btnCode = document.getElementById('tab-btn-code');
-      const btnPreview = document.getElementById('tab-btn-preview');
-
-      if (tab === 'code') {
-        viewCode.classList.remove('hidden');
-        viewPreview.classList.add('hidden');
-        btnCode.className = "px-3 py-1 rounded-lg text-xs font-bold transition-all bg-slate-800 text-cyan-400 shadow flex items-center gap-1.5";
-        btnPreview.className = "px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5";
+      if (tipo === 'success') {
+        icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-300"></i>';
+      } else if (tipo === 'error') {
+        icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-rose-300"></i>';
       } else {
-        viewCode.classList.add('hidden');
-        viewPreview.classList.remove('hidden');
-        btnPreview.className = "px-3 py-1 rounded-lg text-xs font-bold transition-all bg-slate-800 text-cyan-400 shadow flex items-center gap-1.5";
-        btnCode.className = "px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5";
+        icon.innerHTML = '<i class="fa-solid fa-circle-info text-cyan-300"></i>';
       }
+
+      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-[-18px]');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-18px]');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3400);
     }
 
-    function copiarCodigoCompleto() {
-      if (!currentGeneratedCode) {
-        mostrarToast("No hay código generado para copiar.", "error");
-        return;
-      }
-      navigator.clipboard.writeText(currentGeneratedCode).then(() => {
-        const btnText = document.getElementById('btn-copy-text');
-        btnText.textContent = "¡Copiado!";
-        setTimeout(() => { btnText.textContent = "Copiar"; }, 2000);
-        mostrarToast("Código copiado al portapapeles.");
+    function renderizarMenusRoles() {
+      const desktop = document.getElementById('dropdown-roles');
+      const mobile = document.getElementById('mobile-roles-list');
+      let htmlDesktop = '';
+      let htmlMobile = '';
+
+      ROLES_DATA.forEach(rol => {
+        const activo = rol.id === rolSeleccionado;
+        htmlDesktop += `
+          <button onclick="seleccionarRol('${rol.id}')" class="flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition ${activo ? 'border border-indigo-400/35 bg-indigo-500/14' : 'hover:bg-slate-800/88'}">
+            <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${rol.iconoClass}"><i class="${rol.icono} text-[12px]"></i></span>
+            <span class="min-w-0 flex-1">
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="truncate text-[13px] font-bold text-white">${escapeHtml(rol.nombre)}</span>
+                <span class="rounded-md border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] ${rol.badgeClass}">${escapeHtml(rol.badge)}</span>
+              </span>
+              <span class="mt-1 block text-[11px] leading-snug text-slate-400">${escapeHtml(rol.descripcion)}</span>
+            </span>
+          </button>
+        `;
+
+        htmlMobile += `
+          <button onclick="seleccionarRol('${rol.id}')" class="flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition ${activo ? 'border-indigo-400 bg-indigo-500/16' : 'border-slate-700/85 bg-slate-950/80'}">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${rol.iconoClass}"><i class="${rol.icono} text-[15px]"></i></span>
+            <span class="min-w-0 flex-1">
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="text-[14px] font-black text-white">${escapeHtml(rol.nombre)}</span>
+                <span class="rounded-md border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] ${rol.badgeClass}">${escapeHtml(rol.badge)}</span>
+              </span>
+              <span class="mt-1 block text-[12px] leading-snug text-slate-400">${escapeHtml(rol.descripcion)}</span>
+            </span>
+            ${activo ? '<i class="fa-solid fa-check text-cyan-300"></i>' : ''}
+          </button>
+        `;
       });
+
+      desktop.innerHTML = htmlDesktop;
+      mobile.innerHTML = htmlMobile;
+      actualizarBotonRolUI();
     }
 
-    function descargarArchivoCodigo() {
-      if (!currentGeneratedCode) {
-        mostrarToast("No hay código generado para descargar.", "error");
-        return;
+    function actualizarBotonRolUI() {
+      const rol = getRol(rolSeleccionado);
+      document.getElementById('icono-rol-actual').className = `${rol.icono} text-[12px]`;
+      document.getElementById('nombre-rol-actual').textContent = rol.nombre;
+      document.getElementById('box-icono-rol').className = `flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${rol.iconoClass}`;
+    }
+
+    function actualizarBotonModeloUI() {
+      const modelo = getModelo(modeloSeleccionado);
+      document.getElementById('icono-modelo-actual').className = `${modelo.icono} text-[12px]`;
+      document.getElementById('nombre-modelo-actual').textContent = modelo.nombre;
+      document.querySelector('#btn-selector-modelo span.flex').className = `flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${modelo.clase}`;
+    }
+
+    function seleccionarRol(id) {
+      rolSeleccionado = id;
+      localStorage.setItem(STORAGE.role, id);
+      renderizarMenusRoles();
+      cerrarMenuRoles();
+      mostrarToast(`Especialidad activa: ${getRol(id).nombre}`, 'info');
+    }
+
+    function seleccionarModelo(id, nombre, icono, clase) {
+      modeloSeleccionado = MODEL_META[id] ? id : 'gemini-2.5-flash';
+      localStorage.setItem(STORAGE.model, modeloSeleccionado);
+      if (nombre && icono && clase) {
+        MODEL_META[modeloSeleccionado] = { nombre, icono, clase };
       }
-      const blob = new Blob([currentGeneratedCode], { type: 'text/html' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `lumina-pro-${Date.now()}.html`;
-      a.click();
-      mostrarToast("Archivo descargado.");
+      actualizarBotonModeloUI();
+      cerrarMenuModelos();
+      mostrarToast(`Modelo activo: ${getModelo(modeloSeleccionado).nombre}`, 'info');
     }
 
-    /* ==========================================================
-       9. MODALES & NOTIFICACIONES TOAST
-       ========================================================== */
-    function abrirModalPlanes() {
-      actualizarEnlacesWhatsApp();
-      document.getElementById('modal-planes').classList.remove('hidden');
+    function toggleMenuModelos(event) {
+      event.stopPropagation();
+      if (window.innerWidth < 640) {
+        abrirSheet('modal-backdrop-modelo', 'mobile-sheet-modelos');
+      } else {
+        cerrarMenuRoles();
+        document.getElementById('dropdown-modelos').classList.toggle('hidden');
+      }
     }
+
+    function cerrarMenuModelos() {
+      cerrarSheet('modal-backdrop-modelo', 'mobile-sheet-modelos');
+      document.getElementById('dropdown-modelos').classList.add('hidden');
+    }
+
+    function toggleMenuRoles(event) {
+      event.stopPropagation();
+      if (window.innerWidth < 640) {
+        abrirSheet('modal-backdrop-rol', 'mobile-sheet-roles');
+      } else {
+        cerrarMenuModelos();
+        document.getElementById('dropdown-roles').classList.toggle('hidden');
+      }
+    }
+
+    function cerrarMenuRoles() {
+      cerrarSheet('modal-backdrop-rol', 'mobile-sheet-roles');
+      document.getElementById('dropdown-roles').classList.add('hidden');
+    }
+
+    function abrirSheet(backdropId, sheetId) {
+      document.getElementById(backdropId).classList.add('backdrop-open');
+      requestAnimationFrame(() => document.getElementById(sheetId).classList.add('sheet-open'));
+    }
+
+    function cerrarSheet(backdropId, sheetId) {
+      document.getElementById(sheetId).classList.remove('sheet-open');
+      window.setTimeout(() => document.getElementById(backdropId).classList.remove('backdrop-open'), 220);
+    }
+
+    document.addEventListener('click', () => {
+      document.getElementById('dropdown-modelos').classList.add('hidden');
+      document.getElementById('dropdown-roles').classList.add('hidden');
+    });
+
+    function abrirModalPlanes() {
+      document.getElementById('modal-planes').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
     function cerrarModalPlanes() {
       document.getElementById('modal-planes').classList.add('hidden');
+      if (!document.getElementById('modal-referidos').classList.contains('hidden')) return;
+      document.body.classList.remove('overflow-hidden');
     }
 
     function abrirModalReferidos() {
       document.getElementById('modal-referidos').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
     }
+
     function cerrarModalReferidos() {
       document.getElementById('modal-referidos').classList.add('hidden');
+      if (!document.getElementById('modal-planes').classList.contains('hidden')) return;
+      document.body.classList.remove('overflow-hidden');
     }
 
-    function copiarIDDispositivo() {
-      const devId = localStorage.getItem('lumina_device_id_v1') || '----';
-      navigator.clipboard.writeText(devId).then(() => {
-        mostrarToast(`ID de Dispositivo ${devId} copiado.`);
-      });
+    function comprarPlanWhatsApp(tipo) {
+      const esVip = tipo === '30dias';
+      const plan = esVip ? 'Pase Mensual VIP 30 días ($2.50 USD)' : 'Pase Semanal 7 días ($1.00 USD)';
+      const texto = [
+        'Hola, quiero activar mi suscripción a Lumina Pro.',
+        '',
+        `Plan: ${plan}`,
+        `ID de dispositivo: ${deviceId}`,
+        '',
+        'Quedo atento a los métodos de pago y a mi clave de activación.'
+      ].join('\n');
+      window.open(`https://wa.me/${NUM_WHATSAPP}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener,noreferrer');
     }
 
-    function copiarEnlaceReferido() {
-      const refLink = document.getElementById('input-referral-link').value;
-      navigator.clipboard.writeText(refLink).then(() => {
-        const btn = document.getElementById('btn-copy-ref');
-        btn.innerHTML = `<i class="fa-solid fa-check"></i>`;
-        setTimeout(() => { btn.innerHTML = `<i class="fa-regular fa-copy"></i>`; }, 2000);
-        mostrarToast("Enlace de invitación copiado.");
-      });
+    function canjearDesdeModal() {
+      const input = document.getElementById('input-modal-clave');
+      const clave = String(input.value || '').trim().toUpperCase();
+      if (!clave) {
+        mostrarToast('Pega primero tu clave de activación.', 'error');
+        return;
+      }
+      validarYActivarLicencia(clave);
     }
 
-    function mostrarToast(mensaje, tipo = "success") {
-      const toast = document.getElementById('toast-msg');
-      const toastText = document.getElementById('toast-text');
-      const toastIcon = document.getElementById('toast-icon');
+    function validarYActivarLicencia(clave) {
+      const idNum = parseInt(deviceId, 10);
+      const codigo7Esperado = `LP7-${((idNum * 19 + SALT_SECRETO) % 8999) + 1000}`;
+      const codigo30Esperado = `LP30-${((idNum * 37 + SALT_SECRETO + 105) % 8999) + 1000}`;
 
-      toastText.textContent = mensaje;
-      if (tipo === "error") {
-        toastIcon.className = "fa-solid fa-triangle-exclamation text-rose-400 text-sm";
+      let plan = null;
+      if (clave === codigo7Esperado) {
+        plan = {
+          tipo: '7dias',
+          nombre: 'PASE 7 DÍAS',
+          icono: 'fa-solid fa-shield-halved',
+          clave,
+          activadoEn: Date.now(),
+          expiraEn: Date.now() + (7 * 24 * 60 * 60 * 1000)
+        };
+      } else if (clave === codigo30Esperado) {
+        plan = {
+          tipo: '30dias',
+          nombre: 'VIP 30 DÍAS',
+          icono: 'fa-solid fa-crown',
+          clave,
+          activadoEn: Date.now(),
+          expiraEn: Date.now() + (30 * 24 * 60 * 60 * 1000)
+        };
       } else {
-        toastIcon.className = "fa-solid fa-circle-check text-cyan-400 text-sm";
+        mostrarToast('La clave no es válida para este dispositivo.', 'error');
+        return;
       }
 
-      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
-      toast.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
-
-      setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
-        toast.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
-      }, 3500);
+      localStorage.setItem(STORAGE.plan, JSON.stringify(plan));
+      document.getElementById('input-modal-clave').value = '';
+      actualizarContadorUI();
+      cerrarModalPlanes();
+      mostrarToast(`${plan.nombre} activado correctamente.`, 'success');
     }
+
+    async function copiarMiID() {
+      try {
+        await navigator.clipboard.writeText(deviceId);
+        mostrarToast(`ID #${deviceId} copiado.`, 'success');
+      } catch (_) {
+        mostrarToast(`Tu ID es #${deviceId}.`, 'info');
+      }
+    }
+
+    function canjearIDAmigo() {
+      const input = document.getElementById('input-amigo-id');
+      const amigoId = normalizarDeviceId(input.value);
+
+      if (input.value && String(input.value).replace(/\D/g, '').length !== 4) {
+        mostrarToast('El ID invitado debe tener 4 dígitos.', 'error');
+        return;
+      }
+      if (amigoId === deviceId) {
+        mostrarToast('No puedes canjear tu propio ID.', 'error');
+        return;
+      }
+      if (getPlanActivo()) {
+        mostrarToast('Con un pase activo no necesitas créditos de invitación.', 'info');
+        return;
+      }
+      if (referidosCount >= 3) {
+        mostrarToast('Ya alcanzaste el máximo de 3 invitaciones.', 'error');
+        return;
+      }
+      if (claimedRefs.includes(amigoId)) {
+        mostrarToast('Ese ID ya fue canjeado en este dispositivo.', 'error');
+        return;
+      }
+
+      claimedRefs.push(amigoId);
+      referidosCount += 1;
+      creditosGratis += 2;
+
+      localStorage.setItem(STORAGE.claimed, JSON.stringify(claimedRefs));
+      localStorage.setItem(STORAGE.referrals, String(referidosCount));
+      localStorage.setItem(STORAGE.credits, String(creditosGratis));
+
+      input.value = '';
+      actualizarContadorUI();
+      cerrarModalReferidos();
+      mostrarToast('Listo. Recibiste +2 consultas.', 'success');
+    }
+
+    function manejarArchivoSeleccionado(event) {
+      const file = event.target.files && event.target.files[0];
+      if (file) procesarArchivo(file);
+    }
+
+    function procesarArchivo(file) {
+      if (file.size > 15 * 1024 * 1024) {
+        mostrarToast('El archivo supera el límite de 15 MB.', 'error');
+        return;
+      }
+
+      const nombre = file.name.toLowerCase();
+      const esImagen = file.type.startsWith('image/');
+      const esPdf = file.type === 'application/pdf' || nombre.endsWith('.pdf');
+      const esTexto = file.type.startsWith('text/') ||
+        ['.txt', '.md', '.csv', '.json', '.xml', '.sql', '.js', '.mjs', '.cjs', '.ts', '.html', '.htm', '.css', '.py'].some(ext => nombre.endsWith(ext));
+
+      const reader = new FileReader();
+      if (esImagen || esPdf) {
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.includes(',') ? result.split(',')[1] : '';
+          archivoAdjuntoActual = {
+            kind: 'binary',
+            base64,
+            mimeType: file.type || (esPdf ? 'application/pdf' : 'image/png'),
+            name: file.name,
+            size: formatearBytes(file.size)
+          };
+          mostrarBarraAdjunto(file.name, archivoAdjuntoActual.size, esPdf ? 'fa-solid fa-file-pdf text-rose-300' : 'fa-solid fa-file-image text-cyan-300');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        reader.onload = () => {
+          archivoAdjuntoActual = {
+            kind: 'text',
+            textContent: String(reader.result || ''),
+            name: file.name,
+            size: formatearBytes(file.size)
+          };
+          mostrarBarraAdjunto(file.name, archivoAdjuntoActual.size, 'fa-solid fa-file-lines text-emerald-300');
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    function mostrarBarraAdjunto(nombre, tamano, iconoClase) {
+      document.getElementById('adjunto-nombre').textContent = nombre;
+      document.getElementById('adjunto-size').textContent = tamano;
+      document.getElementById('adjunto-icono').innerHTML = `<i class="${iconoClase}"></i>`;
+      document.getElementById('attachment-preview-bar').classList.remove('hidden');
+    }
+
+    function quitarArchivoAdjunto() {
+      archivoAdjuntoActual = null;
+      document.getElementById('file-input').value = '';
+      document.getElementById('attachment-preview-bar').classList.add('hidden');
+    }
+
+    function formatearBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    const chatPane = document.getElementById('chat-pane');
+    ['dragenter', 'dragover'].forEach(eventName => {
+      chatPane.addEventListener(eventName, event => {
+        event.preventDefault();
+        chatPane.classList.add('ring-2', 'ring-inset', 'ring-indigo-500/45');
+      });
+    });
+    ['dragleave', 'drop'].forEach(eventName => {
+      chatPane.addEventListener(eventName, event => {
+        event.preventDefault();
+        chatPane.classList.remove('ring-2', 'ring-inset', 'ring-indigo-500/45');
+      });
+    });
+    chatPane.addEventListener('drop', event => {
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) procesarArchivo(file);
+    });
+
+    function autoExpandir(textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 136)}px`;
+      document.getElementById('char-counter').textContent = `${textarea.value.length} caracteres`;
+    }
+
+    function manejarEnter(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        document.getElementById('chat-form').requestSubmit();
+      }
+    }
+
+    async function enviarMensaje(event) {
+      event.preventDefault();
+
+      const input = document.getElementById('prompt-input');
+      const textoUsuario = input.value.trim();
+      if (!textoUsuario && !archivoAdjuntoActual) {
+        mostrarToast('Escribe una consulta o adjunta un archivo.', 'info');
+        input.focus();
+        return;
+      }
+
+      const planActivo = getPlanActivo();
+      if (!planActivo && creditosGratis <= 0) {
+        abrirModalPlanes();
+        mostrarToast('Tus 5 consultas de prueba terminaron. Activa un pase para seguir.', 'error');
+        return;
+      }
+
+      const rol = getRol(rolSeleccionado);
+      const adjuntoVisible = archivoAdjuntoActual ? { ...archivoAdjuntoActual } : null;
+      renderizarMensajeUsuario(textoUsuario, adjuntoVisible);
+
+      let promptCompleto = textoUsuario || 'Analiza el archivo adjunto con tu especialidad.';
+      if (archivoAdjuntoActual && archivoAdjuntoActual.kind === 'text') {
+        promptCompleto += `\n\n--- ARCHIVO ADJUNTO: ${archivoAdjuntoActual.name} ---\n${archivoAdjuntoActual.textContent}\n--- FIN ARCHIVO ---`;
+      }
+
+      const adjuntoParaApi = archivoAdjuntoActual && archivoAdjuntoActual.kind === 'binary'
+        ? { mimeType: archivoAdjuntoActual.mimeType, data: archivoAdjuntoActual.base64 }
+        : null;
+
+      input.value = '';
+      input.style.height = 'auto';
+      document.getElementById('char-counter').textContent = '0 caracteres';
+      quitarArchivoAdjunto();
+
+      if (!planActivo) {
+        creditosGratis -= 1;
+        localStorage.setItem(STORAGE.credits, String(creditosGratis));
+        actualizarContadorUI();
+      }
+
+      const loaderId = renderizarLoader();
+      scrollAlFondo();
+
+      try {
+        const response = await fetch('/api/gemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: promptCompleto,
+            message: promptCompleto,
+            modelo: modeloSeleccionado,
+            model: modeloSeleccionado,
+            role: rolSeleccionado,
+            systemInstruction: rol.systemPrompt,
+            adjunto: adjuntoParaApi
+          })
+        });
+
+        const data = await response.json().catch(() => ({}));
+        quitarElemento(loaderId);
+
+        if (!response.ok) {
+          throw new Error(data.error || 'No se pudo completar la solicitud.');
+        }
+
+        const respuesta = data.respuesta || data.text || '';
+        if (!respuesta) throw new Error('La API respondió sin contenido.');
+        procesarRespuestaIA(respuesta);
+      } catch (error) {
+        quitarElemento(loaderId);
+        renderizarMensajeError(error.message || 'Error de conexión con la API.');
+      }
+
+      scrollAlFondo();
+    }
+
+    function renderizarMensajeUsuario(texto, adjunto) {
+      const contenedor = document.getElementById('chat-messages');
+      const nodo = document.createElement('div');
+      nodo.className = 'ml-auto flex max-w-[920px] animate-fade-in items-start justify-end gap-3';
+
+      const adjuntoHtml = adjunto ? `
+        <div class="mb-2 flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-950/70 px-2.5 py-2 text-[12px] text-cyan-200">
+          <i class="fa-solid fa-paperclip text-[11px]"></i>
+          <span class="truncate font-mono">${escapeHtml(adjunto.name)}</span>
+          <span class="shrink-0 font-mono text-[10px] text-slate-500">${escapeHtml(adjunto.size)}</span>
+        </div>
+      ` : '';
+
+      nodo.innerHTML = `
+        <div class="min-w-0 flex-1 rounded-[24px] rounded-tr-md border border-indigo-400/28 bg-gradient-to-br from-slate-950 via-indigo-950/55 to-slate-950 px-4 py-3.5 text-[14px] leading-7 text-slate-100 shadow-xl">
+          ${adjuntoHtml}
+          <div class="whitespace-pre-wrap break-words">${escapeHtml(texto || (adjunto ? 'Analiza el archivo adjunto.' : ''))}</div>
+        </div>
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-200">
+          <i class="fa-solid fa-user text-[12px]"></i>
+        </div>
+      `;
+      contenedor.appendChild(nodo);
+    }
+
+    function renderizarLoader() {
+      const contenedor = document.getElementById('chat-messages');
+      const id = `loader-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      const nodo = document.createElement('div');
+      nodo.id = id;
+      nodo.className = 'flex max-w-[920px] animate-fade-in items-start gap-3';
+      nodo.innerHTML = `
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 shadow-lg shadow-indigo-700/25">
+          <i class="fa-solid fa-robot text-[13px] text-white"></i>
+        </div>
+        <div class="glass-card flex items-center gap-2.5 rounded-[24px] rounded-tl-md px-4 py-3.5 text-[13px] text-slate-300">
+          <span class="h-2 w-2 rounded-full bg-cyan-300 animate-ping"></span>
+          <span>Lumina está preparando la respuesta...</span>
+        </div>
+      `;
+      contenedor.appendChild(nodo);
+      return id;
+    }
+
+    function renderizarMensajeError(mensaje) {
+      const contenedor = document.getElementById('chat-messages');
+      const nodo = document.createElement('div');
+      nodo.className = 'flex max-w-[920px] animate-fade-in items-start gap-3';
+      nodo.innerHTML = `
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-rose-400/30 bg-rose-500/12 text-rose-200">
+          <i class="fa-solid fa-triangle-exclamation text-[12px]"></i>
+        </div>
+        <div class="rounded-[24px] rounded-tl-md border border-rose-400/28 bg-rose-950/45 px-4 py-3.5 text-[14px] leading-7 text-rose-100">
+          <span class="font-black">No se pudo completar la solicitud.</span>
+          <div class="mt-1 text-[13px] text-rose-100/88">${escapeHtml(mensaje)}</div>
+        </div>
+      `;
+      contenedor.appendChild(nodo);
+    }
+
+    function procesarRespuestaIA(textoRaw) {
+      const contenedor = document.getElementById('chat-messages');
+      const { textoLimpio, codigoExtraido } = separarTextoYCodigo(textoRaw);
+      const nodo = document.createElement('div');
+      nodo.className = 'flex max-w-[980px] animate-fade-in items-start gap-3';
+
+      nodo.innerHTML = `
+        <div class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 shadow-lg shadow-indigo-700/25">
+          <i class="fa-solid fa-robot text-[13px] text-white"></i>
+        </div>
+        <div class="glass-card prose-lumina min-w-0 flex-1 rounded-[24px] rounded-tl-md px-4 py-4 text-[14px] shadow-xl sm:px-5">
+          ${formatearMarkdown(textoLimpio || 'Respuesta recibida.')}
+          ${codigoExtraido ? `
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3">
+              <span class="font-mono text-[12px] text-cyan-200"><i class="fa-solid fa-code mr-2"></i>Código listo para revisar</span>
+              <button onclick="mostrarCodigoEnPanel()" class="rounded-xl bg-indigo-600 px-3 py-2 text-[12px] font-black text-white transition hover:bg-indigo-500">
+                Abrir en Sandbox
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      contenedor.appendChild(nodo);
+
+      if (codigoExtraido) {
+        ultimoCodigoGenerado = codigoExtraido;
+        cargarCodigoEnSandbox(codigoExtraido);
+      }
+    }
+
+    function separarTextoYCodigo(texto) {
+      const match = String(texto || '').match(/```(?:html|htm|xml)?\s*([\s\S]*?)```/i);
+      if (match && match[1] && /<!doctype html|<html[\s>]/i.test(match[1])) {
+        const codigo = match[1].trim();
+        const resto = String(texto).replace(match[0], '').trim();
+        return {
+          textoLimpio: resto || 'Generé el archivo completo. Puedes revisarlo y previsualizarlo en el Sandbox.',
+          codigoExtraido: codigo
+        };
+      }
+      return { textoLimpio: String(texto || ''), codigoExtraido: null };
+    }
+
+    function cargarCodigoEnSandbox(codigo) {
+      document.getElementById('code-content').textContent = codigo;
+      document.getElementById('sandbox-iframe').srcdoc = codigo;
+
+      if (window.innerWidth >= 768) {
+        document.getElementById('code-pane').classList.remove('hidden');
+        document.getElementById('code-pane').classList.add('flex');
+      } else {
+        document.getElementById('tab-toggle-mobile').classList.remove('hidden');
+        document.getElementById('tab-toggle-mobile').classList.add('flex');
+      }
+      cambiarPestanaSandbox('preview');
+    }
+
+    function mostrarCodigoEnPanel() {
+      if (window.innerWidth < 768) {
+        abrirVistaCodigoMovil();
+      } else {
+        document.getElementById('code-pane').classList.remove('hidden');
+        document.getElementById('code-pane').classList.add('flex');
+        cambiarPestanaSandbox('preview');
+      }
+    }
+
+    function cambiarPestanaSandbox(tab) {
+      const viewCode = document.getElementById('view-code');
+      const viewPreview = document.getElementById('view-preview');
+      const btnCode = document.getElementById('btn-tab-code');
+      const btnPreview = document.getElementById('btn-tab-preview');
+      const activo = 'flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/18 px-3 py-2 text-xs font-bold text-indigo-100';
+      const inactivo = 'flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 transition hover:bg-slate-900 hover:text-slate-100';
+
+      if (tab === 'code') {
+        viewCode.classList.remove('hidden');
+        viewPreview.classList.add('hidden');
+        btnCode.className = activo;
+        btnPreview.className = inactivo;
+      } else {
+        viewCode.classList.add('hidden');
+        viewPreview.classList.remove('hidden');
+        btnCode.className = inactivo;
+        btnPreview.className = activo;
+      }
+    }
+
+    function abrirVistaCodigoMovil() {
+      mobileCodeVisible = true;
+      document.getElementById('chat-pane').classList.add('hidden');
+      document.getElementById('code-pane').classList.remove('hidden');
+      document.getElementById('code-pane').classList.add('flex');
+      document.getElementById('tab-mobile-txt').textContent = 'Ver Chat';
+      document.getElementById('tab-mobile-icon').className = 'fa-solid fa-comments text-[11px]';
+      cambiarPestanaSandbox('preview');
+    }
+
+    function cerrarVistaCodigoMovil() {
+      mobileCodeVisible = false;
+      document.getElementById('chat-pane').classList.remove('hidden');
+      document.getElementById('code-pane').classList.add('hidden');
+      document.getElementById('code-pane').classList.remove('flex');
+      document.getElementById('tab-mobile-txt').textContent = 'Ver Sandbox';
+      document.getElementById('tab-mobile-icon').className = 'fa-solid fa-code text-[11px]';
+    }
+
+    function toggleMobileCodeView() {
+      if (mobileCodeVisible) cerrarVistaCodigoMovil();
+      else abrirVistaCodigoMovil();
+    }
+
+    async function copiarCodigo() {
+      if (!ultimoCodigoGenerado) {
+        mostrarToast('Todavía no hay código para copiar.', 'info');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(ultimoCodigoGenerado);
+        mostrarToast('Código copiado al portapapeles.', 'success');
+      } catch (_) {
+        mostrarToast('No se pudo copiar automáticamente.', 'error');
+      }
+    }
+
+    function descargarCodigo() {
+      if (!ultimoCodigoGenerado) {
+        mostrarToast('Todavía no hay código para descargar.', 'info');
+        return;
+      }
+      const blob = new Blob([ultimoCodigoGenerado], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = 'lumina-app.html';
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      URL.revokeObjectURL(url);
+      mostrarToast('Descarga iniciada.', 'success');
+    }
+
+    function limpiarChat() {
+      document.getElementById('chat-messages').innerHTML = `
+        <div class="glass-card animate-fade-in max-w-3xl rounded-3xl border-indigo-400/20 p-4 sm:p-5">
+          <div class="flex items-start gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 shadow-lg shadow-indigo-700/25">
+              <i class="fa-solid fa-robot text-[13px] text-white"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-[15px] font-black text-white">Terminal reiniciada</h3>
+              <p class="mt-1 text-[13px] leading-relaxed text-slate-300">Historial limpio. Puedes seguir trabajando con el mismo pase, modelo y especialidad.</p>
+            </div>
+          </div>
+        </div>
+      `;
+      mostrarToast('Historial limpiado.', 'info');
+    }
+
+    function formatearMarkdown(texto) {
+      let html = escapeHtml(texto || '');
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+      html = html.replace(/\n{2,}/g, '</p><p>');
+      html = html.replace(/\n/g, '<br>');
+      return `<p>${html}</p>`;
+    }
+
+    function escapeHtml(valor) {
+      return String(valor)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function scrollAlFondo() {
+      const contenedor = document.getElementById('chat-messages');
+      window.requestAnimationFrame(() => {
+        contenedor.scrollTop = contenedor.scrollHeight;
+      });
+    }
+
+    function quitarElemento(id) {
+      const nodo = document.getElementById(id);
+      if (nodo) nodo.remove();
+    }
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768) {
+        document.getElementById('code-pane').classList.remove('absolute', 'inset-0', 'z-20');
+        if (ultimoCodigoGenerado) {
+          document.getElementById('code-pane').classList.remove('hidden');
+          document.getElementById('code-pane').classList.add('flex');
+        }
+        document.getElementById('tab-toggle-mobile').classList.add('hidden');
+        document.getElementById('tab-toggle-mobile').classList.remove('flex');
+        document.getElementById('chat-pane').classList.remove('hidden');
+        mobileCodeVisible = false;
+      } else {
+        document.getElementById('code-pane').classList.add('absolute', 'inset-0', 'z-20');
+        if (!mobileCodeVisible) {
+          document.getElementById('code-pane').classList.add('hidden');
+          document.getElementById('code-pane').classList.remove('flex');
+        }
+        if (ultimoCodigoGenerado) {
+          document.getElementById('tab-toggle-mobile').classList.remove('hidden');
+          document.getElementById('tab-toggle-mobile').classList.add('flex');
+        }
+      }
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        cerrarMenuModelos();
+        cerrarMenuRoles();
+        cerrarModalPlanes();
+        cerrarModalReferidos();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderizarMenusRoles();
+      actualizarBotonModeloUI();
+      actualizarContadorUI();
+      window.dispatchEvent(new Event('resize'));
+      document.getElementById('prompt-input').focus();
+    });
   </script>
 </body>
 </html>
