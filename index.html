@@ -8,201 +8,116 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&family=Inter:wght@300;400;600&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet" />
-  <!-- Highlight.js tema oscuro estilo VS Code / Apple -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <style>
     :root {
-      --bg: #02060a;
-      --surface: rgba(255,255,255,0.03);
-      --glass: rgba(255,255,255,0.06);
-      --border: rgba(0,255,255,0.15);
-      --glow: 0 0 20px rgba(0,255,255,0.15), 0 0 40px rgba(0,255,255,0.08);
-      --text: #e8f4ff;
-      --muted: #8aa0b8;
-      --accent: #00f0ff;
-      --accent2: #7f00ff;
+      --bg: #02060a; --glass: rgba(255,255,255,0.05); --border: rgba(0,255,255,0.15);
+      --text: #e8f4ff; --muted: #8aa0b8; --accent: #00f0ff; --accent2: #7f00ff;
       --green: #00ff9d;
-      --card: linear-gradient(180deg, rgba(0,240,255,0.05) 0%, rgba(127,0,255,0.05) 100%);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
-      margin: 0; padding: 0;
-      font-family: 'Inter', sans-serif;
-      background: radial-gradient(1200px 800px at 20% -10%, rgba(127,0,255,0.25), transparent 60%),
-                  radial-gradient(900px 700px at 110% 10%, rgba(0,240,255,0.2), transparent 60%),
+      margin: 0; padding: 0; font-family: 'Inter', sans-serif;
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(127,0,255,0.2), transparent 60%),
+                  radial-gradient(900px 700px at 110% 10%, rgba(0,240,255,0.18), transparent 60%),
                   linear-gradient(180deg, #02060a 0%, #030b14 40%, #01050a 100%);
-      background-attachment: fixed;
-      color: var(--text);
-      min-height: 100vh;
+      background-attachment: fixed; color: var(--text); min-height: 100vh;
     }
-    .mesh {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.35;
-      background: repeating-linear-gradient(45deg, rgba(0,240,255,0.06) 0 2px, transparent 2px 40px),
-                  repeating-linear-gradient(-45deg, rgba(127,0,255,0.06) 0 2px, transparent 2px 40px);
+    .mesh { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.3;
+      background: repeating-linear-gradient(45deg, rgba(0,240,255,0.05) 0 2px, transparent 2px 40px),
+                  repeating-linear-gradient(-45deg, rgba(127,0,255,0.05) 0 2px, transparent 2px 40px);
     }
     .container { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 1.2rem; }
 
-    header {
-      text-align: center; padding: 3rem 1rem 2rem;
+    header { text-align: center; padding: 2.5rem 1rem 1.5rem;
       border-bottom: 1px solid var(--border);
-      background: linear-gradient(180deg, rgba(0,240,255,0.06) 0%, transparent 100%);
-      margin-bottom: 2rem;
+      background: linear-gradient(180deg, rgba(0,240,255,0.05) 0%, transparent 100%); margin-bottom: 1.5rem;
     }
-    .brand-icon {
-      width: 72px; height: 72px; margin: 0 auto 1rem;
-      border-radius: 50%; border: 2px solid var(--accent);
-      display: grid; place-items: center;
-      box-shadow: 0 0 20px rgba(0,240,255,0.25), 0 0 60px rgba(0,240,255,0.1);
-      animation: pulse-glow 4s infinite ease-in-out;
+    .brand-icon { width: 64px; height: 64px; margin: 0 auto 1rem; border-radius: 50%; border: 2px solid var(--accent);
+      display: grid; place-items: center; box-shadow: 0 0 20px rgba(0,240,255,0.25);
     }
-    @keyframes pulse-glow {
-      0%, 100% { box-shadow: 0 0 20px rgba(0,240,255,0.25), 0 0 60px rgba(0,240,255,0.1); }
-      50% { box-shadow: 0 0 30px rgba(0,240,255,0.4), 0 0 80px rgba(0,240,255,0.2); }
-    }
-    h1 {
-      font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: 2px;
-      font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 .3rem;
+    h1 { font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: 2px;
+      font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 0 0 .3rem;
       background: linear-gradient(90deg, var(--accent), var(--accent2), var(--text));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-      filter: drop-shadow(0 0 20px rgba(0,240,255,0.25));
     }
-    .subtitle { color: var(--muted); font-weight: 300; font-size: .95rem; letter-spacing: .8px; text-transform: uppercase; }
+    .subtitle { color: var(--muted); font-weight: 300; font-size: .9rem; letter-spacing: .6px; text-transform: uppercase; }
 
-    .card {
-      background: var(--glass); border: 1px solid var(--border); border-radius: 18px;
-      padding: 1.4rem 1.2rem; margin-bottom: 1.4rem;
-      backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
-      transition: border-color .3s ease, box-shadow .3s ease;
+    .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
+      padding: 1.2rem; margin-bottom: 1.2rem; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
     }
-    .card:hover { border-color: rgba(0,240,255,0.35); box-shadow: var(--glow); }
-
-    .hero-box {
-      display: flex; align-items: center; gap: 1.2rem;
-      background: linear-gradient(90deg, rgba(0,240,255,0.08), rgba(127,0,255,0.06));
-      border: 1px solid rgba(0,240,255,0.25); border-radius: 18px; padding: 1.2rem 1rem; margin-bottom: 1.4rem;
+    .hero-box { display: flex; align-items: flex-start; gap: 1rem;
+      background: linear-gradient(90deg, rgba(0,240,255,0.06), rgba(127,0,255,0.05));
+      border: 1px solid rgba(0,240,255,0.2); border-radius: 16px; padding: 1.1rem; margin-bottom: 1.2rem;
     }
-    .hero-icon {
-      width: 64px; height: 64px; flex-shrink: 0; border-radius: 16px;
+    .hero-icon { width: 56px; height: 56px; flex-shrink: 0; border-radius: 14px;
       border: 1px solid var(--accent); display: grid; place-items: center;
       background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(127,0,255,0.1));
-      box-shadow: 0 0 20px rgba(0,240,255,0.25);
     }
 
-    h2 { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 1.15rem; margin: 0 0 .6rem; letter-spacing: 1px; color: var(--text); }
-    p { margin: .25rem 0 .35rem; line-height: 1.65; color: #c8d8e8; }
+    h2 { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 1.05rem; margin: 0 0 .7rem; letter-spacing: .8px; color: var(--text); }
+    p { margin: .2rem 0 .4rem; line-height: 1.6; color: #c8d8e8; }
 
-    /* Modelos */
-    .models-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; }
-    .model-card {
-      background: linear-gradient(135deg, rgba(0,240,255,0.06), rgba(127,0,255,0.04));
-      border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 1rem .9rem; text-align: center;
-      transition: transform .2s ease, border-color .2s ease;
-    }
-    .model-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-    .model-card i { font-size: 1.6rem; margin-bottom: .6rem; color: var(--accent); filter: drop-shadow(0 0 8px var(--accent)); }
-    .model-card h3 { font-family: 'Inter', sans-serif; font-size: .9rem; margin: .3rem 0 .15rem; color: var(--text); }
-    .model-card span { font-size: .75rem; color: var(--muted); }
+    .models-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; }
+    .model-card { background: rgba(0,240,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: .9rem .7rem; text-align: center; transition: transform .15s ease; }
+    .model-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .model-card i { font-size: 1.4rem; margin-bottom: .4rem; color: var(--accent); }
+    .model-card h3 { font-family: 'Inter', sans-serif; font-size: .85rem; margin: .2rem 0 .1rem; }
+    .model-card span { font-size: .7rem; color: var(--muted); }
 
-    /* Roles */
-    .role-row {
-      display: flex; align-items: center; gap: .9rem; padding: .7rem .8rem;
-      border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;
-      background: rgba(255,255,255,0.03); margin-bottom: .5rem;
+    .role-row { display: flex; align-items: center; gap: .8rem; padding: .6rem .7rem;
+      border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; background: rgba(255,255,255,0.02); margin-bottom: .4rem;
     }
-    .role-row i {
-      width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
-      background: linear-gradient(135deg, rgba(0,240,255,0.12), rgba(127,0,255,0.08));
-      color: var(--accent); border: 1px solid rgba(0,240,255,0.2);
-      box-shadow: 0 0 10px rgba(0,240,255,0.15); flex-shrink: 0;
+    .role-row i { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(127,0,255,0.08));
+      color: var(--accent); flex-shrink: 0; border: 1px solid rgba(0,240,255,0.15);
     }
 
-    /* Formulario */
-    label { display: block; margin: .9rem 0 .25rem; font-size: .82rem; font-weight: 600; color: var(--muted); letter-spacing: .6px; text-transform: uppercase; }
-    select, textarea, input[type="file"] {
-      width: 100%; padding: .75rem .85rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
-      background: rgba(0,0,0,0.35); color: var(--text); font-family: inherit; font-size: .92rem; transition: border-color .2s;
-    }
-    select:focus, textarea:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,240,255,0.15); }
-    textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
-    button {
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      color: #030b14; border: none; padding: .85rem 1.4rem; border-radius: 12px;
-      font-weight: 800; font-size: .95rem; letter-spacing: .5px; cursor: pointer;
-      box-shadow: 0 4px 20px rgba(0,240,255,0.25), 0 0 30px rgba(127,0,255,0.15);
-      transition: transform .15s ease, box-shadow .2s ease;
-    }
-    button:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(0,240,255,0.35), 0 0 40px rgba(127,0,255,0.25); }
-    .btn-whatsapp {
-      display: inline-flex; align-items: center; gap: .6rem; text-decoration: none;
-      background: linear-gradient(90deg, #00ff9d, #00e676); color: #030b14; padding: .75rem 1rem; border-radius: 12px;
-      font-weight: 800; font-size: .9rem; box-shadow: 0 4px 20px rgba(0,255,157,0.3);
-    }
+    label { display: block; margin: .8rem 0 .25rem; font-size: .78rem; font-weight: 600; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
+    select, textarea, input[type="file"] { width: 100%; padding: .7rem .8rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.35); color: var(--text); font-family: inherit; font-size: .9rem; }
+    select:focus, textarea:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,240,255,0.12); }
+    textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+    button { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #030b14; border: none; padding: .8rem 1.3rem; border-radius: 10px; font-weight: 800; font-size: .9rem; letter-spacing: .4px; cursor: pointer; box-shadow: 0 4px 18px rgba(0,240,255,0.25); transition: transform .15s ease; }
+    button:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,240,255,0.35); }
+    .btn-whatsapp { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; background: linear-gradient(90deg, #00ff9d, #00e676); color: #030b14; padding: .7rem .9rem; border-radius: 10px; font-weight: 800; font-size: .85rem; box-shadow: 0 4px 18px rgba(0,255,157,0.3); }
 
-    /* Respuesta con código resaltado */
-    #respuesta { white-space: pre-wrap; line-height: 1.7; font-size: 1.05rem; color: #e8f4ff; }
-    #respuesta::before {
-      content: "▸ Respuesta generada"; display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: 1px;
-      color: var(--accent); margin-bottom: .6rem; opacity: .9;
-    }
+    #respuesta { line-height: 1.7; font-size: 1rem; color: #e8f4ff; }
+    #respuesta::before { content: "▸ Respuesta generada"; display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); margin-bottom: .5rem; opacity: .9; }
 
-    /* Cuadro de código estilo editor Apple / VS Code */
+    /* Cuadro código compacto tipo editor Apple/VS Code */
+    #copiar-codigo-box { position: relative; }
+    .editor-bar { display: flex; align-items: center; gap: .35rem; padding: .35rem .7rem; background: linear-gradient(90deg, #161b22, #0d1117); border-bottom: 1px solid rgba(255,255,255,0.08); border-radius: 14px 14px 0 0; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-red { background: #ff5f56; box-shadow: 0 0 5px #ff5f5666; }
+    .dot-yellow { background: #ffbd2e; box-shadow: 0 0 5px #ffbd2e66; }
+    .dot-green { background: #27c93f; box-shadow: 0 0 5px #27c93f66; }
+
     #bloque-codigo {
-      background: #0d1117; /* fondo oscuro tipo GitHub dark / Apple dark */
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 14px;
-      overflow: hidden;
-      font-family: 'Fira Code', monospace;
-      font-size: .9rem;
-      line-height: 1.6;
-      box-shadow: inset 0 0 30px rgba(0,0,0,0.4), 0 8px 32px rgba(0,0,0,0.3);
+      background: #0d1117; border: 1px solid rgba(255,255,255,0.08); border-top: none;
+      border-radius: 0 0 14px 14px; overflow: hidden;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.35), 0 6px 20px rgba(0,0,0,0.25);
+      max-height: 360px; overflow-y: auto; font-family: 'Fira Code', monospace; font-size: .88rem; line-height: 1.6;
     }
     #bloque-codigo pre {
-      margin: 0; padding: 1.1rem 1.2rem;
-      overflow-x: auto;
-      background: transparent;
-      border: none;
+      margin: 0; padding: .8rem 1rem; background: transparent; border: none; overflow-x: auto;
     }
-    /* Barra superior simulada tipo editor */
-    #bloque-codigo .editor-bar {
-      display: flex; align-items: center; gap: .35rem; padding: .45rem .75rem;
-      background: linear-gradient(90deg, #161b22, #0d1117);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    #bloque-codigo .dot { width: 10px; height: 10px; border-radius: 50%; }
-    #bloque-codigo .dot-red { background: #ff5f56; box-shadow: 0 0 6px #ff5f5666; }
-    #bloque-codigo .dot-yellow { background: #ffbd2e; box-shadow: 0 0 6px #ffbd2e66; }
-    #bloque-codigo .dot-green { background: #27c93f; box-shadow: 0 0 6px #27c93f66; }
+    #bloque-codigo-inner { color: #c8f0ff; }
 
-    /* Botón copiar dentro del cuadro */
     .copy-btn {
-      float: right;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      color: #030b14;
-      border: none;
-      padding: .35rem .7rem;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: .75rem;
-      cursor: pointer;
-      box-shadow: 0 2px 10px rgba(0,240,255,0.3);
-      transition: transform .15s ease;
+      position: absolute; top: .35rem; right: .6rem; z-index: 5;
+      background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #030b14;
+      border: none; padding: .3rem .55rem; border-radius: 6px; font-weight: 700;
+      font-size: .72rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,240,255,0.3);
     }
-    .copy-btn:hover { transform: scale(1.05); }
 
-    /* Badge e info */
-    .badge {
-      display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .6rem;
-      border-radius: 999px; font-size: .75rem; font-weight: 700;
-      background: linear-gradient(90deg, rgba(0,240,255,0.1), rgba(127,0,255,0.1));
-      border: 1px solid rgba(0,240,255,0.25); color: var(--accent);
-    }
-    .ref-box { display: flex; gap: .8rem; align-items: center; margin-top: .6rem; padding: .6rem .8rem; border-radius: 10px; border: 1px solid rgba(0,255,157,0.15); background: rgba(0,255,157,0.05); }
-    .ref-box i { color: var(--green); font-size: 1.2rem; }
+    .badge { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .55rem; border-radius: 999px; font-size: .7rem; font-weight: 700; background: linear-gradient(90deg, rgba(0,240,255,0.1), rgba(127,0,255,0.1)); border: 1px solid rgba(0,240,255,0.25); color: var(--accent); }
+    .ref-box { display: flex; gap: .7rem; align-items: center; margin-top: .5rem; padding: .5rem .7rem; border-radius: 10px; border: 1px solid rgba(0,255,157,0.15); background: rgba(0,255,157,0.05); }
+    .ref-box i { color: var(--green); font-size: 1.1rem; }
     .hidden { display: none; }
-    footer { text-align: center; padding: 1.8rem .5rem; font-size: .75rem; color: var(--muted); opacity: .8; border-top: 1px solid rgba(255,255,255,0.06); margin-top: 2rem; }
+    footer { text-align: center; padding: 1.5rem .5rem; font-size: .72rem; color: var(--muted); opacity: .8; border-top: 1px solid rgba(255,255,255,0.06); margin-top: 1.5rem; }
   </style>
 </head>
 <body>
@@ -211,32 +126,30 @@
   <div class="container">
     <header>
       <div class="brand-icon" aria-label="Logo Lumina Pro">
-        <i class="fa-solid fa-brain" style="font-size:1.8rem;color:var(--accent);"></i>
+        <i class="fa-solid fa-brain" style="font-size:1.6rem;color:var(--accent);"></i>
       </div>
       <h1>Lumina Pro</h1>
       <p class="subtitle">Inteligencia artificial multi-rol · Español neutro · Latinoamérica · EE. UU. · España</p>
     </header>
 
     <main>
-      <!-- Créditos -->
       <section class="hero-box" aria-label="Créditos y referidos">
-        <div class="hero-icon"><i class="fa-solid fa-bolt" style="font-size:1.6rem;color:var(--accent);"></i></div>
+        <div class="hero-icon"><i class="fa-solid fa-bolt" style="font-size:1.5rem;color:var(--accent);"></i></div>
         <div>
-          <h2>Créditos únicos <span class="badge" style="margin-left:.4rem;">v5</span></h2>
-          <p>Bienvenida única: <strong>5 créditos</strong> (<code style="background:rgba(0,240,255,0.1);padding:.1rem .35rem;border-radius:6px;border:1px solid rgba(0,240,255,0.2);">lumina_trial_credits_v5</code>). Sin recarga diaria.</p>
+          <h2>Créditos únicos <span class="badge" style="margin-left:.3rem;">v5</span></h2>
+          <p>Bienvenida única: <strong>5 créditos</strong> (<code style="background:rgba(0,240,255,0.1);padding:.05rem .3rem;border-radius:5px;border:1px solid rgba(0,240,255,0.2);">lumina_trial_credits_v5</code>). Sin recarga diaria.</p>
           <div class="ref-box">
             <i class="fa-solid fa-users-rectangle"></i>
             <span>Referidos calificados (<code>?ref=TU_ID</code>): <strong>+2 créditos</strong> (máx 3 = <strong>+6</strong>)</span>
           </div>
-          <div style="margin-top:.4rem;">
+          <div style="margin-top:.35rem;">
             <span class="badge" id="cred-badge">Créditos: cargando...</span>
           </div>
         </div>
       </section>
 
-      <!-- Roles -->
       <section class="card" aria-label="Roles">
-        <h2 style="display:flex;align-items:center;gap:.6rem;"><i class="fa-solid fa-user-astronaut" style="color:var(--accent2);"></i> Rol / Especialidad</h2>
+        <h2><i class="fa-solid fa-user-astronaut" style="color:var(--accent2);"></i> Rol / Especialidad</h2>
         <label for="rol">Selecciona tu rol:</label>
         <select id="rol" onchange="cambiarRol()">
           <option value="general">General</option>
@@ -246,39 +159,20 @@
           <option value="codigo">Código</option>
           <option value="traductor">Traductor</option>
         </select>
-        <div style="margin-top:.7rem;">
-          <div class="role-row">
-            <i class="fa-solid fa-globe"></i>
-            <div><strong style="font-size:.85rem;">General</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Asistente general para cualquier consulta.</p></div>
-          </div>
-          <div class="role-row">
-            <i class="fa-solid fa-chart-line"></i>
-            <div><strong style="font-size:.85rem;">Negocios</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Estrategias, análisis y decisiones empresariales.</p></div>
-          </div>
-          <div class="role-row">
-            <i class="fa-solid fa-table-cells"></i>
-            <div><strong style="font-size:.85rem;">Excel</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Fórmulas, tablas dinámicas y análisis de datos.</p></div>
-          </div>
-          <div class="role-row">
-            <i class="fa-solid fa-chalkboard-user"></i>
-            <div><strong style="font-size:.85rem;">Profesor</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Material didáctico, evaluaciones y planificación.</p></div>
-          </div>
-          <div class="role-row">
-            <i class="fa-solid fa-code"></i>
-            <div><strong style="font-size:.85rem;">Código</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Programación, depuración y ejemplos con botón de copiar.</p></div>
-          </div>
-          <div class="role-row">
-            <i class="fa-solid fa-language"></i>
-            <div><strong style="font-size:.85rem;">Traductor</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Traducción y adaptación lingüística entre idiomas.</p></div>
-          </div>
+        <div style="margin-top:.6rem;">
+          <div class="role-row"><i class="fa-solid fa-globe"></i><div><strong style="font-size:.85rem;">General</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Asistente general.</p></div></div>
+          <div class="role-row"><i class="fa-solid fa-chart-line"></i><div><strong style="font-size:.85rem;">Negocios</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Estrategias empresariales.</p></div></div>
+          <div class="role-row"><i class="fa-solid fa-table-cells"></i><div><strong style="font-size:.85rem;">Excel</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Fórmulas y tablas.</p></div></div>
+          <div class="role-row"><i class="fa-solid fa-chalkboard-user"></i><div><strong style="font-size:.85rem;">Profesor</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Material didáctico.</p></div></div>
+          <div class="role-row"><i class="fa-solid fa-code"></i><div><strong style="font-size:.85rem;">Código</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Programación con copia.</p></div></div>
+          <div class="role-row"><i class="fa-solid fa-language"></i><div><strong style="font-size:.85rem;">Traductor</strong><p style="margin:0;font-size:.8rem;opacity:.9;">Traducción y adaptación.</p></div></div>
         </div>
       </section>
 
-      <!-- Modelos -->
-      <section class="card" aria-label="Modelos disponibles">
-        <h2 style="display:flex;align-items:center;gap:.6rem;"><i class="fa-solid fa-microchip" style="color:var(--accent);"></i> Modelos disponibles</h2>
+      <section class="card" aria-label="Modelos">
+        <h2><i class="fa-solid fa-microchip" style="color:var(--accent);"></i> Modelos disponibles</h2>
         <div class="models-grid">
-          <div class="model-card"><i class="fa-solid fa-bolt"></i><h3>gemini-3.5-flash-lite</h3><span>Recomendado · rápido</span></div>
+          <div class="model-card"><i class="fa-solid fa-bolt"></i><h3>gemini-3.5-flash-lite</h3><span>Recomendado</span></div>
           <div class="model-card"><i class="fa-solid fa-bolt"></i><h3>gemini-3.5-flash</h3><span>Equilibrado</span></div>
           <div class="model-card"><i class="fa-solid fa-bolt"></i><h3>gemini-2.5-flash</h3><span>Alta capacidad</span></div>
           <div class="model-card"><i class="fa-solid fa-bolt"></i><h3>gemini-1.5-flash</h3><span>Estable</span></div>
@@ -286,15 +180,12 @@
         </div>
       </section>
 
-      <!-- Consulta -->
       <section class="card" aria-label="Consulta">
-        <h2 style="display:flex;align-items:center;gap:.6rem;"><i class="fa-solid fa-robot" style="color:var(--accent2);"></i> Consulta a Lumina Pro</h2>
+        <h2><i class="fa-solid fa-robot" style="color:var(--accent2);"></i> Consulta a Lumina Pro</h2>
         <label for="consulta">Tu mensaje:</label>
-        <textarea id="consulta" rows="3" placeholder="Escribe tu pregunta o pega texto..."></textarea>
-
+        <textarea id="consulta" rows="3" placeholder="Escribe tu pregunta..."></textarea>
         <label for="archivo">Adjunto (PDF, DOCX, XLSX, CSV, PPTX o imagen):</label>
         <input type="file" id="archivo" accept=".pdf,.docx,.xlsx,.xls,.csv,.pptx,.ppt,.jpg,.jpeg,.png" />
-
         <label for="modelo">Modelo Gemini:</label>
         <select id="modelo">
           <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (recomendado)</option>
@@ -303,63 +194,53 @@
           <option value="gemini-1.5-flash">gemini-1.5-flash</option>
           <option value="gemini-pro">gemini-pro</option>
         </select>
-
-        <div style="margin-top:.9rem;">
-          <button onclick="enviarConsulta()">Enviar consulta</button>
-        </div>
+        <div style="margin-top:.9rem;"><button onclick="enviarConsulta()">Enviar consulta</button></div>
       </section>
 
-      <!-- Respuesta -->
       <section class="card hidden" id="respuesta-card" aria-label="Respuesta">
-        <h2 style="display:flex;align-items:center;gap:.6rem;"><i class="fa-solid fa-sparkles" style="color:var(--green);"></i> Respuesta</h2>
+        <h2><i class="fa-solid fa-sparkles" style="color:var(--green);"></i> Respuesta</h2>
         <div id="respuesta"></div>
 
+        <!-- Bloque de código compacto y limpio -->
         <div id="copiar-codigo-box" class="hidden" style="margin-top:1rem;">
-          <button class="copy-btn" onclick="copiarCodigo()">Copiar código</button>
-          <div id="bloque-codigo">
-            <div class="editor-bar">
-              <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <div style="position:relative;">
+            <button class="copy-btn" onclick="copiarCodigo()">Copiar código</button>
+            <div style="border:1px solid rgba(255,255,255,0.1); border-radius:10px; overflow:hidden; background:#0d1117; box-shadow:inset 0 0 20px rgba(0,0,0,0.4);">
+              <div class="editor-bar">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+              </div>
+              <pre style="margin:0; padding:.7rem 1rem; overflow-x:auto; font-family:'Fira Code',monospace; font-size:.85rem; line-height:1.55; color:#c8f0ff;"><code id="bloque-codigo-inner" class="language-auto"></code></pre>
             </div>
-            <pre><code id="bloque-codigo-inner" class="language-plaintext"></code></pre>
           </div>
         </div>
       </section>
 
-      <!-- Activación -->
       <section class="card" aria-label="Activación">
-        <h2 style="display:flex;align-items:center;gap:.6rem;"><i class="fa-solid fa-key" style="color:#ffa500;"></i> Activación</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;">
-          <div style="border:1px solid rgba(255,165,0,0.25);border-radius:12px;padding:.8rem;background:rgba(255,165,0,0.05);">
-            <strong style="color:#ffa500;">LP7-XXXX</strong><p style="margin:.25rem 0 0;font-size:.85rem;color:var(--muted);">Licencia semanal</p>
-          </div>
-          <div style="border:1px solid rgba(255,165,0,0.25);border-radius:12px;padding:.8rem;background:rgba(255,165,0,0.05);">
-            <strong style="color:#ffa500;">LP30-XXXX</strong><p style="margin:.25rem 0 0;font-size:.85rem;color:var(--muted);">Licencia mensual</p>
-          </div>
-          <div style="border:1px solid rgba(255,165,0,0.25);border-radius:12px;padding:.8rem;background:rgba(255,165,0,0.05);">
-            <strong style="color:#ffa500;">LUMINA-VIP-GLOBAL</strong><p style="margin:.25rem 0 0;font-size:.85rem;color:var(--muted);">Master global</p>
-          </div>
+        <h2><i class="fa-solid fa-key" style="color:#ffa500;"></i> Activación</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem;">
+          <div style="border:1px solid rgba(255,165,0,0.25);border-radius:10px;padding:.7rem;background:rgba(255,165,0,0.05);"><strong style="color:#ffa500;">LP7-XXXX</strong><p style="margin:.2rem 0 0;font-size:.8rem;color:var(--muted);">Semanal</p></div>
+          <div style="border:1px solid rgba(255,165,0,0.25);border-radius:10px;padding:.7rem;background:rgba(255,165,0,0.05);"><strong style="color:#ffa500;">LP30-XXXX</strong><p style="margin:.2rem 0 0;font-size:.8rem;color:var(--muted);">Mensual</p></div>
+          <div style="border:1px solid rgba(255,165,0,0.25);border-radius:10px;padding:.7rem;background:rgba(255,165,0,0.05);"><strong style="color:#ffa500;">LUMINA-VIP-GLOBAL</strong><p style="margin:.2rem 0 0;font-size:.8rem;color:var(--muted);">Master global</p></div>
         </div>
-        <p class="info" style="margin-top:.6rem;">
-          Fórmulas: semanal <code>((id * 19 + 7391) % 8999) + 1000</code> · mensual <code>((id * 37 + 7391 + 105) % 8999) + 1000</code>
-        </p>
+        <p style="margin-top:.5rem;font-size:.82rem;color:var(--muted);">Fórmulas: semanal <code>((id*19+7391)%8999)+1000</code> · mensual <code>((id*37+7391+105)%8999)+1000</code></p>
       </section>
 
-      <!-- Monetización -->
       <section class="card" aria-label="Pago">
-        <h2 style="display:flex;align-items:center;gap:.6rem;"><i class="fa-solid fa-cart-shopping" style="color:#00ff9d;"></i> Adquiere créditos / licencia</h2>
-        <p>Pago manual por WhatsApp. Escribe al número y menciona tu ID.</p>
+        <h2><i class="fa-solid fa-cart-shopping" style="color:#00ff9d;"></i> Adquiere créditos / licencia</h2>
+        <p>Pago manual por WhatsApp. Escribe y menciona tu ID.</p>
         <a class="btn-whatsapp" href="https://wa.me/50366793318" target="_blank" rel="noopener">
           <i class="fa-brands fa-whatsapp"></i> 503 6679 3318
         </a>
-        <p class="info">Métodos: PayPal, Binance USDT, tarjetas o transferencia local.</p>
+        <p style="font-size:.82rem;color:var(--muted);">PayPal · Binance USDT · Tarjetas · Transferencia local</p>
       </section>
 
-      <!-- Sincronización -->
       <section class="card" aria-label="Estado sincronizado">
-        <h2 style="display:flex;align-items:center;gap:.6rem;"><i class="fa-solid fa-database" style="color:#38bdf8;"></i> Estado sincronizado</h2>
-        <p>Datos vinculados con Firebase <code style="background:rgba(56,189,248,0.1);padding:.1rem .35rem;border-radius:6px;border:1px solid rgba(56,189,248,0.25);">lumina-pro-1188f-default-rtdb.firebaseio.com</code>.</p>
-        <div style="margin-top:.5rem;">
-          <span class="badge">Público internacional</span>
+        <h2><i class="fa-solid fa-database" style="color:#38bdf8;"></i> Estado sincronizado</h2>
+        <p>Datos vinculados con Firebase <code style="background:rgba(56,189,248,0.1);padding:.05rem .3rem;border-radius:5px;border:1px solid rgba(56,189,248,0.25);">lumina-pro-1188f-default-rtdb.firebaseio.com</code>.</p>
+        <div style="margin-top:.4rem;">
+          <span class="badge">Internacional</span>
           <span class="badge">Latinoamérica</span>
           <span class="badge">EE. UU.</span>
           <span class="badge">España</span>
@@ -368,7 +249,7 @@
     </main>
 
     <footer>
-      <p>© Lumina Pro · No afiliado a MINED · Sin recarga diaria · 5 créditos únicos · PWA</p>
+      <p>© Lumina Pro · No afiliado a MINED · Sin recarga diaria · 5 créditos únicos</p>
     </footer>
   </div>
 
@@ -376,23 +257,33 @@
     const FIREBASE_URL = "https://lumina-pro-1188f-default-rtdb.firebaseio.com";
 
     function leerReferido() {
-      const params = new URLSearchParams(window.location.search);
-      return params.get("ref") || null;
+      const p = new URLSearchParams(window.location.search);
+      return p.get("ref") || null;
     }
 
     async function cargarEstado() {
       const refId = leerReferido();
       const badge = document.getElementById("cred-badge");
       let texto = "Créditos: 5 (bienvenida única)";
-      if (refId) texto += " · Referido detectado: " + refId;
+      if (refId) texto += " · Referido: " + refId;
       badge.textContent = texto;
     }
 
     function cambiarRol() {
       const rol = document.getElementById("rol").value;
-      const box = document.getElementById("copiar-codigo-box");
-      if (rol === "codigo") box.classList.remove("hidden");
-      else box.classList.add("hidden");
+      document.getElementById("copiar-codigo-box").classList.add("hidden");
+    }
+
+    /* Extrae solo código limpio (bloques ``` o líneas que parezcan código) */
+    function extraerCodigo(texto) {
+      // Si hay bloque con ```
+      const matchTriple = texto.match(/```(?:[a-zA-Z0-9]*\n)?([\s\S]*?)```/);
+      if (matchTriple) return matchTriple[1].trim();
+      // Si parece ser código por tener muchas líneas con < o indentación
+      const lines = texto.split("\n");
+      const codeLines = lines.filter(l => l.trim().length > 0 && (l.includes("<") || l.includes("function") || l.includes("{") || l.includes("def ") || l.includes("import ") || l.match(/^\s+/)));
+      if (codeLines.length > 3) return codeLines.join("\n").trim();
+      return texto.trim();
     }
 
     async function enviarConsulta() {
@@ -416,7 +307,6 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ prompt: texto, role: rol, fileName: archivo ? archivo.name : null })
         });
-
         if (!res.ok) {
           const errText = await res.text();
           throw new Error("Respuesta no válida del proxy: " + res.status);
@@ -429,21 +319,22 @@
         else if (data && data.text) reply = data.text;
         else reply = JSON.stringify(data, null, 2);
 
+        // Mostrar respuesta limpia (texto) sin duplicar código
         document.getElementById("respuesta").textContent = reply;
 
-        // Si hay código, prepararlo en el bloque resaltado
-        // Detectamos código si contiene líneas con < o bloques típicos
-        const esCodigo = rol === "codigo" || /(<[a-z][\s\S]*?>|function|const |let |var |def |class |import |#include)/i.test(reply);
-        if (esCodigo || rol === "codigo") {
+        // Si es código o contiene código, extraer solo código y mostrar en bloque compacto
+        const hayCodigo = rol === "codigo" || /(```|<[a-z][\s\S]*?>|function |def |class |import |#include)/i.test(reply);
+        if (hayCodigo) {
+          const codigoLimpio = extraerCodigo(reply);
           const inner = document.getElementById("bloque-codigo-inner");
-          inner.textContent = reply;
-          // Resaltar automáticamente (detecta lenguaje o usa auto)
+          inner.textContent = codigoLimpio;
+          // Resaltar automáticamente según contenido
           try {
             inner.className = "language-auto";
             hljs.highlightElement(inner);
           } catch (e) {
             inner.className = "language-plaintext";
-            inner.textContent = reply;
+            inner.textContent = codigoLimpio;
           }
           document.getElementById("copiar-codigo-box").classList.remove("hidden");
         } else {
@@ -451,7 +342,7 @@
         }
 
       } catch (err) {
-        document.getElementById("respuesta").textContent = "Error: " + err.message + "\n\nVerifica que el proxy /api/gemini esté funcionando.";
+        document.getElementById("respuesta").textContent = "Error: " + err.message + "\nVerifica que /api/gemini esté funcionando.";
         console.error(err);
       }
     }
@@ -460,7 +351,7 @@
       const inner = document.getElementById("bloque-codigo-inner");
       const texto = inner ? inner.textContent : "";
       if (!texto) return;
-      navigator.clipboard.writeText(texto).then(() => alert("Código copiado al portapapeles"));
+      navigator.clipboard.writeText(texto).then(() => alert("Código copiado"));
     }
 
     document.addEventListener("DOMContentLoaded", () => {
