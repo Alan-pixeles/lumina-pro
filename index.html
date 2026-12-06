@@ -263,153 +263,273 @@
     </footer>
   </div>
   <script>
-    const FIREBASE_URL = "https://lumina-pro-1188f-default-rtdb.firebaseio.com";
-    function leerReferido() {
-      const p = new URLSearchParams(window.location.search);
-      return p.get("ref") || null;
-    }
-    async function cargarEstado() {
-      const refId = leerReferido();
-      const badge = document.getElementById("cred-badge");
-      let texto = "Créditos: 5 (bienvenida única)";
-      if (refId) texto += " · Referido: " + refId;
-      badge.textContent = texto;
-    }
-    function cambiarRol() {
-      const rol = document.getElementById("rol").value;
-      document.getElementById("copiar-codigo-box").classList.add("hidden");
-    }
+  const FIREBASE_URL = "https://lumina-pro-1188f-default-rtdb.firebaseio.com";
 
-    /* Extrae y separa el texto explicativo del código para evitar duplicados */
-    function separarTextoYCodigo(texto) {
-      if (!texto) return { texto: "", codigo: "" };
-      
-      const regexBloques = /```(?:[a-zA-Z0-9_\-#+]*\s*\n)?([\s\S]*?)```/g;
-      const codigos = [];
-      
-      let textoLimpio = texto.replace(regexBloques, (match, codigoInterno) => {
-        if (codigoInterno && codigoInterno.trim()) {
-          codigos.push(codigoInterno.trim());
-        }
-        return ""; // Quita el código del texto superior
-      }).trim();
+  function leerReferido() {
+    const p = new URLSearchParams(window.location.search);
+    return p.get("ref") || null;
+  }
 
-      textoLimpio = textoLimpio.replace(/\n{3,}/g, "\n\n");
+  async function cargarEstado() {
+    const refId = leerReferido();
+    const badge = document.getElementById("cred-badge");
 
-      // Si no usó backticks pero tiene etiquetas HTML
-      if (codigos.length === 0) {
-        const matchHtml = texto.match(/(<!DOCTYPE[\s\S]*|<\/?[a-z][\s\S]*>)/i);
-        if (matchHtml && matchHtml.index !== undefined && matchHtml.index > 0) {
-          const antes = texto.substring(0, matchHtml.index).trim();
-          const codigo = texto.substring(matchHtml.index).trim();
-          if (codigo.length > 25) {
-            return { texto: antes, codigo: codigo };
-          }
-        }
-      }
+    let texto = "Créditos: 5 (bienvenida única)";
+    if (refId) texto += " · Referido: " + refId;
 
-      return {
-        texto: textoLimpio,
-        codigo: codigos.join("\n\n").trim()
-      };
-    }
+    badge.textContent = texto;
+  }
 
-    async function enviarConsulta() {
-      const texto = document.getElementById("consulta").value.trim();
-      const archivo = document.getElementById("archivo").files[0];
-      const modelo = document.getElementById("modelo").value;
-      const rol = document.getElementById("rol").value;
-      if (!texto && !archivo) {
-        alert("Escribe un mensaje o adjunta un archivo.");
-        return;
-      }
-      document.getElementById("respuesta-card").classList.remove("hidden");
-      document.getElementById("respuesta").textContent = "Consultando a Lumina Pro...";
-      
-      // Instrucción estricta para que el código NUNCA se corte
-      let promptOptimizado = texto;
-      if (rol === "codigo" || /c[oó]digo|html|css|javascript|script|p[aá]gina|web|crear/i.test(texto)) {
-        promptOptimizado = `${texto}\n\n[REGLA DE SALIDA: Si entregas código web, entrega un único archivo HTML 100% COMPLETO y FUNCIONAL de principio a fin, encerrado dentro de un solo bloque \`\`\`html ... \`\`\`. Incluye <!DOCTYPE html>, <head>, <style>, <body> y cierra siempre todas las etiquetas hasta </html> sin dejar partes cortadas ni pendientes.]`;
-      }
+  function cambiarRol() {
+    document.getElementById("copiar-codigo-box").classList.add("hidden");
+  }
 
-      try {
-        const url = `/api/gemini?model=${encodeURIComponent(modelo)}`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: promptOptimizado, role: rol, fileName: archivo ? archivo.name : null })
-        });
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error("Respuesta no válida del proxy: " + res.status);
-        }
-        const data = await res.json();
-        let reply = "";
-        if (data && data.respuesta) reply = data.respuesta;
-        else if (data && data.reply) reply = data.reply;
-        else if (data && data.text) reply = data.text;
-        else reply = JSON.stringify(data, null, 2);
+  /* Separa la explicación del código sin duplicarlo */
+  function separarTextoYCodigo(texto) {
+    if (!texto) return { texto: "", codigo: "" };
 
-        // Separar explicación de código
-        const parsed = separarTextoYCodigo(reply);
-        const hayCodigo = parsed.codigo && parsed.codigo.length > 0;
-        const esRolCodigo = rol === "codigo";
+    const codigos = [];
 
-        // Mostrar solo texto explicativo arriba
-        if (parsed.texto) {
-          document.getElementById("respuesta").textContent = parsed.texto;
-        } else if (!hayCodigo) {
-          document.getElementById("respuesta").textContent = reply;
-        } else {
-          document.getElementById("respuesta").textContent = "Aquí tienes el código completo solicitado:";
+    let textoLimpio = texto
+      .replace(/```([\s\S]*?)```/g, (match, bloque) => {
+        const bloqueLimpio = bloque.replace(/^\s+/, "");
+        const primeraLinea = bloqueLimpio.split(/\r?\n/, 1)[0].trim();
+
+        let codigo = bloqueLimpio;
+
+        if (
+          /^[a-zA-Z0-9_+\-#]+$/.test(primeraLinea) &&
+          bloqueLimpio.includes("\n")
+        ) {
+          codigo = bloqueLimpio.slice(bloqueLimpio.indexOf("\n") + 1);
         }
 
-        // Mostrar código en el editor negro
-        if (hayCodigo || (esRolCodigo && reply.length > 0)) {
-          const codigoFinal = hayCodigo ? parsed.codigo : reply.trim();
-          const inner = document.getElementById("bloque-codigo-inner");
-          inner.textContent = codigoFinal;
-          
-          // Actualizar nombre de archivo en la barra
-          const filename = document.getElementById("editor-filename");
-          if (/<!DOCTYPE|<html/i.test(codigoFinal)) filename.textContent = "index.html";
-          else if (/function|const|let|var/i.test(codigoFinal)) filename.textContent = "script.js";
-          else if (/body\s*\{|\.[\w-]+\s*\{/i.test(codigoFinal)) filename.textContent = "styles.css";
-          else filename.textContent = "codigo.txt";
+        codigos.push(codigo.trim());
+        return "";
+      })
+      .trim();
 
-          try {
-            inner.className = "language-auto";
-            hljs.highlightElement(inner);
-          } catch (e) {
-            inner.className = "language-plaintext";
-            inner.textContent = codigoFinal;
-          }
+    textoLimpio = textoLimpio.replace(/\n{3,}/g, "\n\n");
 
-          document.getElementById("copiar-codigo-box").classList.remove("hidden");
-          
-          // Asegurar que el scroll del editor inicie arriba en <!DOCTYPE html>
-          const preContainer = document.getElementById("pre-codigo-container");
-          if (preContainer) preContainer.scrollTop = 0;
-        } else {
-          document.getElementById("copiar-codigo-box").classList.add("hidden");
+    /* Si no usó backticks, intenta detectar HTML completo o fragmentos */
+    if (codigos.length === 0) {
+      const match = texto.match(
+        /<!DOCTYPE\s+html[\s\S]*|<html[\s\S]*|<body[\s\S]*|<h[1-6][\s\S]*|<div[\s\S]*|<script[\s\S]*|<style[\s\S]*/i
+      );
+
+      if (match && match.index !== undefined) {
+        const antes = texto.slice(0, match.index).trim();
+        const codigo = texto.slice(match.index).trim();
+
+        if (codigo.length > 20) {
+          return { texto: antes, codigo: codigo };
         }
-      } catch (err) {
-        document.getElementById("respuesta").textContent = "Error: " + err.message + "\nVerifica que /api/gemini esté funcionando.";
-        console.error(err);
       }
     }
 
-    function copiarCodigo() {
-      const inner = document.getElementById("bloque-codigo-inner");
-      const texto = inner ? inner.textContent : "";
-      if (!texto) return;
-      navigator.clipboard.writeText(texto).then(() => alert("Código copiado al portapapeles"));
-    }
+    return {
+      texto: textoLimpio,
+      codigo: codigos.join("\n\n").trim()
+    };
+  }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      cargarEstado();
-      cambiarRol();
+  function htmlEstaCompleto(codigo) {
+    return (
+      /<!DOCTYPE\s+html/i.test(codigo) &&
+      /<html[\s>]/i.test(codigo) &&
+      /<\/html>\s*$/i.test(codigo)
+    );
+  }
+
+  async function consultarGemini(prompt, modelo, rol, fileName) {
+    const url = `/api/gemini?model=${encodeURIComponent(modelo)}`;
+
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt: prompt,
+        role: rol,
+        fileName: fileName
+      })
     });
-  </script>
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(
+        "Respuesta no válida del proxy: " + res.status + " " + errText
+      );
+    }
+
+    const data = await res.json();
+
+    return (
+      data.respuesta ||
+      data.reply ||
+      data.text ||
+      JSON.stringify(data, null, 2)
+    );
+  }
+
+  async function enviarConsulta() {
+    const texto = document.getElementById("consulta").value.trim();
+    const archivo = document.getElementById("archivo").files[0];
+    const modelo = document.getElementById("modelo").value;
+    const rol = document.getElementById("rol").value;
+
+    if (!texto && !archivo) {
+      alert("Escribe un mensaje o adjunta un archivo.");
+      return;
+    }
+
+    document.getElementById("respuesta-card").classList.remove("hidden");
+    document.getElementById("respuesta").textContent =
+      "Consultando a Lumina Pro...";
+
+    let promptOptimizado = texto;
+
+    if (
+      rol === "codigo" ||
+      /c[oó]digo|html|css|javascript|script|p[aá]gina|web|crear|árbol|navidad/i.test(
+        texto
+      )
+    ) {
+      promptOptimizado = `${texto}
+
+[REGLA DE SALIDA: Si entregas código web, entrega un único archivo HTML 100% COMPLETO y FUNCIONAL de principio a fin, encerrado dentro de un solo bloque html. Debe empezar exactamente en <!DOCTYPE html> y terminar exactamente en </html>. Incluye <head>, <style>, <body> y <script>. No omitas el inicio ni el final. No devuelvas fragmentos sueltos. Si es largo, reduce efectos antes de recortar código.]`;
+    }
+
+    try {
+      let reply = await consultarGemini(
+        promptOptimizado,
+        modelo,
+        rol,
+        archivo ? archivo.name : null
+      );
+
+      let parsed = separarTextoYCodigo(reply);
+
+      const pareceHtml =
+        /<[a-z][\s\S]*>/i.test(parsed.codigo || reply) ||
+        /html|css|javascript|p[aá]gina|web|árbol|navidad/i.test(texto);
+
+      /* Si llegó incompleto, se reintenta automáticamente */
+      if (pareceHtml && parsed.codigo && !htmlEstaCompleto(parsed.codigo)) {
+        document.getElementById("respuesta").textContent =
+          "La respuesta anterior venía incompleta. Regenerando el archivo HTML completo...";
+
+        const retryPrompt = `El usuario pidió: ${texto}
+
+Tu respuesta anterior estaba incompleta o era solo un fragmento. Vuelve a generar TODO el archivo HTML desde cero, completo y funcional, en un único bloque html. Debe empezar exactamente en <!DOCTYPE html> y terminar exactamente en </html>. Incluye <head>, <style>, <body> y <script>. No omitas ninguna parte. No devuelvas fragmentos sueltos. Si es largo, reduce efectos antes de recortar código.`;
+
+        reply = await consultarGemini(
+          retryPrompt,
+          modelo,
+          rol,
+          archivo ? archivo.name : null
+        );
+
+        parsed = separarTextoYCodigo(reply);
+      }
+
+      const hayCodigo = parsed.codigo && parsed.codigo.length > 0;
+      const esRolCodigo = rol === "codigo";
+
+      if (parsed.texto) {
+        document.getElementById("respuesta").textContent = parsed.texto;
+      } else if (!hayCodigo) {
+        document.getElementById("respuesta").textContent = reply;
+      } else {
+        document.getElementById("respuesta").textContent =
+          "Aquí tienes el código completo solicitado:";
+      }
+
+      if (hayCodigo || (esRolCodigo && reply.length > 0)) {
+        const codigoFinal = hayCodigo ? parsed.codigo : reply.trim();
+        const inner = document.getElementById("bloque-codigo-inner");
+
+        inner.textContent = codigoFinal;
+        inner.removeAttribute("data-highlighted");
+
+        let lenguaje = "plaintext";
+
+        if (/<!DOCTYPE|<html|<style|<body/i.test(codigoFinal)) {
+          lenguaje = "html";
+        } else if (
+          /function\s+\w+|const\s+\w+|let\s+\w+|=>/.test(codigoFinal)
+        ) {
+          lenguaje = "javascript";
+        } else if (/^\s*[.#]?[\w-]+\s*\{/m.test(codigoFinal)) {
+          lenguaje = "css";
+        }
+
+        inner.className = `language-${lenguaje}`;
+
+        try {
+          hljs.highlightElement(inner);
+        } catch (error) {
+          inner.textContent = codigoFinal;
+        }
+
+        const filename = document.getElementById("editor-filename");
+
+        if (lenguaje === "html") {
+          filename.textContent = "index.html";
+        } else if (lenguaje === "javascript") {
+          filename.textContent = "script.js";
+        } else if (lenguaje === "css") {
+          filename.textContent = "styles.css";
+        } else {
+          filename.textContent = "codigo.txt";
+        }
+
+        document.getElementById("copiar-codigo-box").classList.remove("hidden");
+
+        requestAnimationFrame(() => {
+          const pre = document.getElementById("pre-codigo-container");
+          if (pre) pre.scrollTop = 0;
+        });
+
+        if (pareceHtml && !htmlEstaCompleto(codigoFinal)) {
+          document.getElementById("respuesta").textContent +=
+            "\n\n⚠️ El modelo todavía no devolvió el cierre </html>. Intenta pedir una versión más corta o usar un modelo más capaz.";
+        }
+      } else {
+        document.getElementById("copiar-codigo-box").classList.add("hidden");
+      }
+    } catch (err) {
+      document.getElementById("respuesta").textContent =
+        "Error: " + err.message +
+        "\nVerifica que /api/gemini esté funcionando.";
+      console.error(err);
+    }
+  }
+
+  function copiarCodigo() {
+    const inner = document.getElementById("bloque-codigo-inner");
+    const texto = inner ? inner.textContent : "";
+
+    if (!texto) return;
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard
+        .writeText(texto)
+        .then(() => alert("Código copiado al portapapeles"));
+    } else {
+      const area = document.createElement("textarea");
+      area.value = texto;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+      alert("Código copiado al portapapeles");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    cargarEstado();
+    cambiarRol();
+  });
+</script>
 </body>
 </html>
