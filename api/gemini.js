@@ -1,4 +1,4 @@
-// api/gemini.js - Proxy Lumina Pro con verificación de API Keys y cascada de respaldo
+// api/gemini.js - Proxy Lumina Pro con Doble API Key y Cascada Antifallos
 export default async function handler(req, res) {
     // Cabeceras CORS
     res.setHeader('Access-Control-Allow-Credentials', 'true');
@@ -13,31 +13,16 @@ export default async function handler(req, res) {
         return res.status(200).end();
     }
 
-    // 1. Detección y limpieza de las claves en Vercel
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Método no permitido. Utiliza POST.' });
+    }
+
+    // Detección y limpieza de las claves en Vercel
     const envKeys = process.env.GEMINI_API_KEY || '';
     const apiKeys = envKeys
         .split(',')
         .map((k) => k.trim())
         .filter((k) => k.length > 5);
-
-    // =========================================================================
-    // BLOQUE TEMPORAL DE COMPROBACIÓN (Se activa cuando abres el enlace en el navegador)
-    // =========================================================================
-    if (req.method === 'GET') {
-        return res.status(200).json({
-            ok: true,
-            clavesCargadas: apiKeys.length,
-            mensaje:
-                apiKeys.length === 2
-                    ? '¡Perfecto! Ambas claves están correctamente conectadas y activas.'
-                    : `Se han detectado ${apiKeys.length} clave(s). Si querías 2, asegúrate de pegarlas separadas por coma en Vercel.`
-        });
-    }
-    // =========================================================================
-
-    if (req.method !== 'POST') {
-        return res.status(405).json({ error: 'Método no permitido. Utiliza POST.' });
-    }
 
     if (apiKeys.length === 0) {
         return res.status(500).json({
@@ -47,7 +32,7 @@ export default async function handler(req, res) {
 
     const { model, prompt, contents, systemInstruction, history } = req.body || {};
 
-    // 2. Cascada contra saturación de Google
+    // Cascada jerárquica: si el modelo primario se satura, pasa de inmediato al siguiente
     const CASCADA_MODELOS = {
         'gemini-3.5-flash': [
             'gemini-2.0-flash',
@@ -74,7 +59,7 @@ export default async function handler(req, res) {
         'gemini-1.5-flash-8b'
     ];
 
-    // 3. Normalización del historial y prompt
+    // Formateo y validación de contenidos para Gemini
     let formattedContents = [];
 
     if (Array.isArray(contents) && contents.length > 0) {
@@ -123,7 +108,7 @@ export default async function handler(req, res) {
     let ultimoErrorHttp = null;
     let ultimoMensaje = '';
 
-    // 4. Intentar con cada clave y cada modelo
+    // Rotación inteligente: prueba clave 1 -> clave 2 y salta entre modelos disponibles
     for (let k = 0; k < apiKeys.length; k++) {
         const apiKeyActual = apiKeys[k];
 
@@ -150,7 +135,7 @@ export default async function handler(req, res) {
                 ultimoErrorHttp = response.status;
                 ultimoMensaje = errorData.error?.message || response.statusText || 'Error desconocido';
 
-                // Si Google está saturado (503) o con límite (429), pasa al siguiente modelo
+                // Si un modelo está saturado o da error, el bucle continúa automáticamente al siguiente
                 continue;
             } catch (errRed) {
                 ultimoErrorHttp = 500;
@@ -159,6 +144,7 @@ export default async function handler(req, res) {
         }
     }
 
+    // Respuesta en caso de que Google tenga caída masiva en todos sus centros
     if (
         ultimoErrorHttp === 503 ||
         String(ultimoMensaje).toLowerCase().includes('demand') ||
