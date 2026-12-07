@@ -1,4 +1,4 @@
-// api/gemini.js - Proxy Lumina Pro con tolerancia a fallos 503 de Google
+// api/gemini.js - Proxy Lumina Pro con verificación de API Keys y cascada de respaldo
 export default async function handler(req, res) {
     // Cabeceras CORS
     res.setHeader('Access-Control-Allow-Credentials', 'true');
@@ -13,16 +13,31 @@ export default async function handler(req, res) {
         return res.status(200).end();
     }
 
-    if (req.method !== 'POST') {
-        return res.status(405).json({ error: 'Método no permitido. Utiliza POST.' });
-    }
-
-    // Comprobación de API Keys en Vercel
+    // 1. Detección y limpieza de las claves en Vercel
     const envKeys = process.env.GEMINI_API_KEY || '';
     const apiKeys = envKeys
         .split(',')
         .map((k) => k.trim())
         .filter((k) => k.length > 5);
+
+    // =========================================================================
+    // BLOQUE TEMPORAL DE COMPROBACIÓN (Se activa cuando abres el enlace en el navegador)
+    // =========================================================================
+    if (req.method === 'GET') {
+        return res.status(200).json({
+            ok: true,
+            clavesCargadas: apiKeys.length,
+            mensaje:
+                apiKeys.length === 2
+                    ? '¡Perfecto! Ambas claves están correctamente conectadas y activas.'
+                    : `Se han detectado ${apiKeys.length} clave(s). Si querías 2, asegúrate de pegarlas separadas por coma en Vercel.`
+        });
+    }
+    // =========================================================================
+
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Método no permitido. Utiliza POST.' });
+    }
 
     if (apiKeys.length === 0) {
         return res.status(500).json({
@@ -32,8 +47,7 @@ export default async function handler(req, res) {
 
     const { model, prompt, contents, systemInstruction, history } = req.body || {};
 
-    // Modelos estables y probados en Google AI Studio
-    // Si el modelo principal está saturado (503), salta a gemini-1.5-flash que tiene 99.9% de disponibilidad
+    // 2. Cascada contra saturación de Google
     const CASCADA_MODELOS = {
         'gemini-3.5-flash': [
             'gemini-2.0-flash',
@@ -60,7 +74,7 @@ export default async function handler(req, res) {
         'gemini-1.5-flash-8b'
     ];
 
-    // Formateo del contenido compatible con la API de Google
+    // 3. Normalización del historial y prompt
     let formattedContents = [];
 
     if (Array.isArray(contents) && contents.length > 0) {
@@ -87,7 +101,7 @@ export default async function handler(req, res) {
             }
         ];
     } else {
-        return res.status(400).json({ error: 'No se envió contenido válido para procesar.' });
+        return res.status(400).json({ error: 'No se envió contenido válido.' });
     }
 
     const payload = {
@@ -109,7 +123,7 @@ export default async function handler(req, res) {
     let ultimoErrorHttp = null;
     let ultimoMensaje = '';
 
-    // Ciclo de respaldo con salto inmediato ante saturación
+    // 4. Intentar con cada clave y cada modelo
     for (let k = 0; k < apiKeys.length; k++) {
         const apiKeyActual = apiKeys[k];
 
@@ -117,7 +131,9 @@ export default async function handler(req, res) {
             const modeloActual = listaModelos[m];
 
             try {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modeloActual)}:generateContent?key=${apiKeyActual}`;
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+                    modeloActual
+                )}:generateContent?key=${apiKeyActual}`;
 
                 const response = await fetch(url, {
                     method: 'POST',
@@ -134,23 +150,22 @@ export default async function handler(req, res) {
                 ultimoErrorHttp = response.status;
                 ultimoMensaje = errorData.error?.message || response.statusText || 'Error desconocido';
 
-                console.warn(`[Lumina Proxy] ${modeloActual} dio error ${response.status}: ${ultimoMensaje}. Pasando al siguiente modelo...`);
-
-                // Si el servidor de Google dice 503 (ocupado) o 429 (límite por minuto), salta de inmediato al siguiente modelo
+                // Si Google está saturado (503) o con límite (429), pasa al siguiente modelo
                 continue;
-
             } catch (errRed) {
                 ultimoErrorHttp = 500;
                 ultimoMensaje = errRed.message;
-                console.error(`[Lumina Proxy] Error de red con ${modeloActual}:`, errRed.message);
             }
         }
     }
 
-    // Si fallaron todas las opciones
-    if (ultimoErrorHttp === 503 || String(ultimoMensaje).toLowerCase().includes('demand') || String(ultimoMensaje).toLowerCase().includes('overloaded')) {
+    if (
+        ultimoErrorHttp === 503 ||
+        String(ultimoMensaje).toLowerCase().includes('demand') ||
+        String(ultimoMensaje).toLowerCase().includes('overloaded')
+    ) {
         return res.status(503).json({
-            error: 'Los servidores de Google se encuentran ocupados momentáneamente. Por favor, cambia el selector a "Flash 2.5" o reintenta en unos segundos.'
+            error: 'Los servidores de Google se encuentran ocupados momentáneamente. Por favor, reintenta tu pregunta en unos segundos.'
         });
     }
 
