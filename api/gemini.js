@@ -1,227 +1,192 @@
-// api/gemini.js - Proxy Lumina Pro con timeouts, modelos estables y respuestas validadas
-const TIMEOUT_POR_INTENTO = 20000;
-const PRESUPUESTO_TOTAL = 45000;
-const TTL_CACHE = 10 * 60 * 1000;
+const TIMEOUT_POR_INTENTO = 20000;   // ms por cada modelo intentado
+const PRESUPUESTO_TOTAL = 45000;     // ms máximos para toda la petición
+const TTL_CACHE = 10 * 60 * 1000;    // 10 min de caché para la lista de modelos
+const MAX_INTENTOS = 4;
 
+// Modelo que envía el frontend -> nivel de respaldo
+const NIVEL_POR_MODELO = {
+    'gemini-2.5-flash': 'flash',
+    'gemini-3.5-flash': 'pro',
+    'gemini-3.5-flash-lite': 'lite'
+};
+
+// Modelos de respaldo por nivel (solo nombres que existen para esta clave)
 const PREFERIDOS = {
     flash: ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'],
     lite: ['gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash'],
     pro: ['gemini-pro-latest', 'gemini-2.5-flash', 'gemini-flash-latest']
 };
 
-const cacheModelos = new Map();
+let cacheModelos = null;
+let cacheModelosTiempo = 0;
 
-async function listarModelos(apiKey) {
-    const c = cacheModelos.get(apiKey);
-    if (c && Date.now() - c.tiempo < TTL_CACHE) return c.lista;
-
-    const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${apiKey}`
-    );
-    if (!r.ok) throw new Error(`ListModels HTTP ${r.status}`);
-
-    const d = await r.json();
-    const lista = (d.models || [])
-        .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
-        .map((m) => m.name.replace('models/', ''));
-
-    cacheModelos.set(apiKey, { lista, tiempo: Date.now() });
-    return lista;
+function obtenerClaves() {
+    return (process.env.GEMINI_API_KEY || '')
+        .split(',')
+        .map(k => k.trim())
+        .filter(Boolean);
 }
 
+async function fetchConTimeout(url, opciones, ms) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    try {
+        return await fetch(url, { ...opciones, signal: controller.signal });
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+// Devuelve los nombres de modelos que soportan generateContent (con caché)
+async function listarModelos(apiKey) {
+    const ahora = Date.now();
+    if (cacheModelos && ahora - cacheModelosTiempo < TTL_CACHE) return cacheModelos;
+    try {
+        const r = await fetchConTimeout(
+            `https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${apiKey}`,
+            { method: 'GET' },
+            10000
+        );
+        if (!r.ok) return cacheModelos || [];
+        const data = await r.json();
+        const nombres = (data.models || [])
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => String(m.name || '').replace(/^models\//, ''));
+        cacheModelos = nombres;
+        cacheModelosTiempo = ahora;
+        return nombres;
+    } catch (e) {
+        return cacheModelos || [];
+    }
+}
+
+// Ordena los modelos a intentar: primero el pedido, luego los de respaldo del mismo nivel
 function elegirModelos(solicitado, disponibles) {
-    const s = String(solicitado || '').toLowerCase();
-    const tier = s.includes('lite') ? 'lite' : s.includes('pro') ? 'pro' : 'flash';
-    const preferidos = PREFERIDOS[tier];
+    const nivel = NIVEL_POR_MODELO[solicitado] || 'flash';
+    const candidatos = [...new Set([solicitado, ...PREFERIDOS[nivel]].filter(Boolean))];
+    let lista = disponibles && disponibles.length
+        ? candidatos.filter(c => disponibles.includes(c))
+        : candidatos;
+    if (lista.length === 0) lista = candidatos;
+    return lista.slice(0, MAX_INTENTOS);
+}
 
-    // Si no pudimos consultar la lista, usamos los preferidos directamente
-    if (disponibles.length === 0) return preferidos;
+// Convierte el historial del frontend al formato de Gemini
+function prepararContenido(history) {
+    if (!Array.isArray(history)) return [];
+    return history
+        .map(turno => {
+            const role = turno && turno.role === 'model' ? 'model' : 'user';
+            const parts = turno && Array.isArray(turno.parts)
+                ? turno.parts.filter(p => p && (typeof p.text === 'string' ? p.text.trim() !== '' : p.inlineData))
+                : [];
+            return { role, parts };
+        })
+        .filter(turno => turno.parts.length > 0);
+}
 
-    const elegidos = preferidos.filter((m) => disponibles.includes(m));
-    if (elegidos.length > 0) return elegidos;
-
-    // Respaldo: cualquier modelo flash estable disponible
-    return disponibles
-        .filter((m) => m.includes('flash') && !/preview|exp|tts|image|live|audio|omni|nano|transcribe|customtools|robotics/.test(m))
-        .slice(0, 3);
+// Extrae solo el texto visible (omite partes de pensamiento)
+function extraerTexto(data) {
+    const candidato = data && data.candidates && data.candidates[0];
+    const partes = candidato && candidato.content && Array.isArray(candidato.content.parts)
+        ? candidato.content.parts
+        : [];
+    return partes
+        .filter(p => p && !p.thought && typeof p.text === 'string')
+        .map(p => p.text)
+        .join('')
+        .trim();
 }
 
 export default async function handler(req, res) {
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
-    res.setHeader(
-        'Access-Control-Allow-Headers',
-        'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-    );
-
-    if (req.method === 'OPTIONS') return res.status(200).end();
-
-    const apiKeys = (process.env.GEMINI_API_KEY || '')
-        .split(',')
-        .map((k) => k.trim())
-        .filter((k) => k.length > 5);
-
-    if (apiKeys.length === 0) {
-        return res.status(500).json({ error: 'Falta configurar la variable GEMINI_API_KEY en Vercel.' });
-    }
-
+    // Diagnóstico: confirma cuántas claves están cargadas y qué modelos ve la clave
     if (req.method === 'GET') {
-        let modelos = [];
-        try {
-            modelos = await listarModelos(apiKeys[0]);
-        } catch (e) {
-            return res.status(200).json({ clavesCargadas: apiKeys.length, error: e.message });
-        }
-        return res.status(200).json({ clavesCargadas: apiKeys.length, modelosDisponibles: modelos });
-    }
-
-    if (req.method !== 'POST') {
-        return res.status(405).json({ error: 'Método no permitido. Utiliza POST.' });
-    }
-
-    // Parser del cuerpo de la petición
-    let body = req.body;
-    if (typeof body === 'string') {
-        try { body = JSON.parse(body); } catch (e) { body = {}; }
-    }
-    body = body || {};
-
-    const rawItems =
-        Array.isArray(body.contents) && body.contents.length > 0 ? body.contents :
-        Array.isArray(body.messages) && body.messages.length > 0 ? body.messages :
-        Array.isArray(body.history) && body.history.length > 0 ? body.history : [];
-
-    const promptText = (
-        typeof body.prompt === 'string' ? body.prompt :
-        typeof body.message === 'string' ? body.message :
-        typeof body.text === 'string' ? body.text : ''
-    ).trim();
-
-    const formattedContents = [];
-    for (const item of rawItems) {
-        if (!item) continue;
-        const role = item.role === 'model' || item.role === 'assistant' ? 'model' : 'user';
-        const parts = [];
-
-        if (Array.isArray(item.parts)) {
-            for (const p of item.parts) {
-                if (typeof p === 'string' && p.trim()) parts.push({ text: p });
-                else if (p && typeof p === 'object') {
-                    if (p.text !== undefined && String(p.text).trim()) parts.push({ text: String(p.text) });
-                    else if (p.inlineData) parts.push({ inlineData: p.inlineData });
-                }
-            }
-        } else if (typeof item.text === 'string' && item.text.trim()) {
-            parts.push({ text: item.text.trim() });
-        } else if (typeof item.content === 'string' && item.content.trim()) {
-            parts.push({ text: item.content.trim() });
-        }
-
-        if (parts.length > 0) formattedContents.push({ role, parts });
-    }
-
-    if (promptText) {
-        const ultimo = formattedContents[formattedContents.length - 1];
-        const yaEsta = ultimo && ultimo.role === 'user' &&
-            ultimo.parts.some((p) => p.text && p.text.trim() === promptText);
-        if (!yaEsta) formattedContents.push({ role: 'user', parts: [{ text: promptText }] });
-    }
-
-    if (formattedContents.length === 0) {
-        return res.status(400).json({ error: 'No se detectó texto en la solicitud.' });
-    }
-
-    // Alternancia estricta usuario <-> modelo
-    const turnos = [];
-    for (const turno of formattedContents) {
-        const prev = turnos[turnos.length - 1];
-        if (prev && prev.role === turno.role) prev.parts.push(...turno.parts);
-        else turnos.push({ role: turno.role, parts: [...turno.parts] });
-    }
-    while (turnos.length > 0 && turnos[0].role !== 'user') turnos.shift();
-    while (turnos.length > 0 && turnos[turnos.length - 1].role !== 'user') turnos.pop();
-    if (turnos.length === 0) turnos.push({ role: 'user', parts: [{ text: promptText || 'Hola' }] });
-
-    const payload = {
-        contents: turnos,
-        generationConfig: { temperature: 0.7, topK: 40, topP: 0.95, maxOutputTokens: 8192 }
-    };
-
-    const sysInstruction = typeof body.systemInstruction === 'string' ? body.systemInstruction.trim() : '';
-    if (sysInstruction) payload.systemInstruction = { parts: [{ text: sysInstruction }] };
-
-    const inicio = Date.now();
-    let ultimoError = { status: 500, msg: 'Sin respuesta de Google' };
-    let saturado = false;
-
-    for (const apiKey of apiKeys) {
-        let disponibles = [];
-        try {
-            disponibles = await listarModelos(apiKey);
-        } catch (e) {
-            disponibles = [];
-        }
-
-        const modelos = elegirModelos(body.model, disponibles).slice(0, 3);
-
-        for (const modelo of modelos) {
-            if (Date.now() - inicio > PRESUPUESTO_TOTAL) break;
-
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), TIMEOUT_POR_INTENTO);
-
-            try {
-                const r = await fetch(
-                    `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKey}`,
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload),
-                        signal: controller.signal
-                    }
-                );
-                clearTimeout(timer);
-
-                const data = await r.json().catch(() => ({}));
-
-                if (r.ok) {
-                    const texto = (data.candidates?.[0]?.content?.parts || [])
-                        .map((p) => p.text || '')
-                        .join('')
-                        .trim();
-
-                    if (texto) return res.status(200).json(data);
-
-                    ultimoError = {
-                        status: 502,
-                        msg: 'El modelo no devolvió texto (posible filtro de seguridad). Reformula tu pregunta.'
-                    };
-                    continue;
-                }
-
-                const msg = data.error?.message || r.statusText || 'Error desconocido';
-                ultimoError = { status: r.status, msg };
-
-                if (r.status === 503 || /demand|overloaded/i.test(msg)) saturado = true;
-                if (r.status === 429 || r.status === 403) break;
-            } catch (e) {
-                clearTimeout(timer);
-                ultimoError = {
-                    status: 504,
-                    msg: e.name === 'AbortError' ? 'El modelo tardó demasiado en responder' : e.message
-                };
-            }
-        }
-    }
-
-    if (saturado) {
-        return res.status(503).json({
-            error: 'Los servidores de Google se encuentran ocupados momentáneamente. Reintenta en unos segundos.'
+        const claves = obtenerClaves();
+        const modelos = claves.length ? await listarModelos(claves[0]) : [];
+        return res.status(200).json({
+            clavesCargadas: claves.length,
+            modelosDisponibles: modelos
         });
     }
 
-    return res.status(ultimoError.status || 500).json({
-        error: `Error al conectar con los servidores de IA (${ultimoError.msg}).`
-    });
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Método no permitido.' });
+    }
+
+    let body = req.body;
+    if (typeof body === 'string') {
+        try {
+            body = JSON.parse(body);
+        } catch (e) {
+            body = {};
+        }
+    }
+    body = body || {};
+
+    const claves = obtenerClaves();
+    if (claves.length === 0) {
+        return res.status(500).json({ error: 'El servidor no tiene configurada la clave de la API (GEMINI_API_KEY).' });
+    }
+
+    const contents = prepararContenido(body.history);
+    if (contents.length === 0) {
+        return res.status(400).json({ error: 'No se envió contenido válido.' });
+    }
+
+    const payload = {
+        contents,
+        generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 8192
+        }
+    };
+    if (typeof body.systemInstruction === 'string' && body.systemInstruction.trim()) {
+        payload.systemInstruction = { parts: [{ text: body.systemInstruction }] };
+    }
+
+    const inicio = Date.now();
+    const modelos = elegirModelos(body.model, await listarModelos(claves[0]));
+    let ultimoError = 'No fue posible obtener respuesta del modelo.';
+
+    for (let intento = 0; intento < modelos.length; intento++) {
+        const modelo = modelos[intento];
+        const transcurrido = Date.now() - inicio;
+        if (transcurrido >= PRESUPUESTO_TOTAL) break;
+
+        // Alterna entre las claves disponibles (ayuda con límites de cuota)
+        const apiKey = claves[intento % claves.length];
+        const ms = Math.min(TIMEOUT_POR_INTENTO, PRESUPUESTO_TOTAL - transcurrido);
+
+        try {
+            const r = await fetchConTimeout(
+                `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKey}`,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                },
+                ms
+            );
+
+            const data = await r.json().catch(() => ({}));
+
+            if (!r.ok) {
+                ultimoError = (data.error && data.error.message) || `Error ${r.status} en ${modelo}.`;
+                continue;
+            }
+
+            const texto = extraerTexto(data);
+            if (texto) {
+                return res.status(200).json({ text: texto, modelo });
+            }
+
+            ultimoError = 'El modelo no devolvió texto (posible filtro de seguridad). Reformula la pregunta.';
+        } catch (e) {
+            ultimoError = e.name === 'AbortError'
+                ? 'El modelo tardó demasiado en responder. Intenta de nuevo.'
+                : 'Error de conexión con el servicio de IA.';
+        }
+    }
+
+    return res.status(502).json({ error: ultimoError });
 }
