@@ -160,6 +160,11 @@
         </div>
         <!-- Insignia de Plan Activo / Créditos (Header Derecho) -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Botón Nuevo Chat -->
+            <button id="btn-nuevo-chat" onclick="nuevoChat()" title="Nuevo chat" class="h-8 sm:h-9 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95">
+                <i class="fa-solid fa-plus text-[11px]"></i>
+                <span class="hidden sm:inline">Nuevo chat</span>
+            </button>
             <!-- Botón Referidos Desktop -->
             <button id="pill-gratis" onclick="abrirModalReferidos()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition-all">
                 <i class="fa-solid fa-gift"></i>
@@ -313,7 +318,7 @@
                     </div>
                     <div class="mt-1 flex items-center justify-between px-2 text-[10px] text-slate-500">
                         <span>Lumina Pro v3.5 · Contexto Multi-turno</span>
-                        <button onclick="abrirModalReferidos()" class="sm:hidden text-emerald-400 hover:underline">
+                        <button id="btn-creditos-movil" onclick="abrirModalReferidos()" class="sm:hidden text-emerald-400 hover:underline">
                             +2 Créditos gratis
                         </button>
                     </div>
@@ -576,16 +581,58 @@
                 sistema: 'Eres un Auditor de Ciberseguridad de Lumina Pro. Identifica vulnerabilidades, riesgos y mitigaciones precisas.'
             }
         };
+        const FRASES_BIENVENIDA = [
+            '¿Qué quieres resolver hoy con Lumina Pro?',
+            'Analiza PDFs, imágenes y documentos con Lumina Pro',
+            'Genera una app web y pruébala en el Sandbox',
+            'Resuelve fórmulas con renderizado matemático KaTeX',
+            'Tu conversación se mantiene con memoria multi-turno',
+            'Pide código, revísalo y ejecútalo en un solo lugar',
+            'Cambia de especialidad y obtén respuestas a tu medida'
+        ];
         let modeloActual = localStorage.getItem('lumina_selected_model') || 'gemini-3.5-flash-lite';
         let rolActual = localStorage.getItem('lumina_selected_role') || 'profesor';
         let adjuntoActual = null;
         let chatMemory = [];
         let cronometroActivo = null;
+        let enviando = false;
         document.addEventListener('DOMContentLoaded', () => {
             inicializarIdentidadYCreditos();
             inicializarSelectores();
             verificarEstadoSuscripcion();
+            rotarBienvenida();
         });
+        function rotarBienvenida() {
+            const titulo = document.querySelector('#chat-welcome h2');
+            if (!titulo) return;
+            const indice = Math.floor(Math.random() * FRASES_BIENVENIDA.length);
+            titulo.textContent = FRASES_BIENVENIDA[indice];
+        }
+        function nuevoChat() {
+            if (enviando) {
+                mostrarToast('Espera a que termine la respuesta actual.', 'error');
+                return;
+            }
+            chatMemory = [];
+            detenerCronometro();
+            quitarAdjunto();
+            cerrarVistaCodigoMovil();
+            const contenedor = document.getElementById('chat-messages');
+            const welcome = document.getElementById('chat-welcome');
+            if (contenedor) {
+                Array.from(contenedor.children).forEach(el => {
+                    if (el !== welcome) el.remove();
+                });
+            }
+            if (welcome) welcome.style.display = '';
+            rotarBienvenida();
+            const input = document.getElementById('prompt-input');
+            if (input) {
+                input.value = '';
+                autoResizeTextarea(input);
+            }
+            mostrarToast('Nuevo chat iniciado.', 'success');
+        }
         function inicializarIdentidadYCreditos() {
             let deviceId = localStorage.getItem('lumina_device_id_v1');
             if (!deviceId || !/^\d{4}$/.test(deviceId)) {
@@ -660,6 +707,11 @@
                 if (pillGratis) {
                     pillGratis.classList.toggle('hidden', refsUsados >= 3);
                 }
+            }
+            // Botón de créditos móvil: visible solo sin plan y con referidos disponibles
+            const btnCreditosMovil = document.getElementById('btn-creditos-movil');
+            if (btnCreditosMovil) {
+                btnCreditosMovil.classList.toggle('hidden', !!plan || refsUsados >= 3);
             }
         }
         function canjearLicencia() {
@@ -821,6 +873,7 @@
         // ENVÍO Y COMUNICACIÓN API CON MEMORIA
         // ==========================================
         async function enviarMensaje() {
+            if (enviando) return;
             const inputPrompt = document.getElementById('prompt-input');
             const promptTexto = (inputPrompt ? inputPrompt.value : '').trim();
             if (!promptTexto && !adjuntoActual) return;
@@ -856,6 +909,7 @@
             const idRespuesta = `msg-${Date.now()}`;
             renderizarBurbujaEspera(idRespuesta);
             scrollChatAlFondo();
+            enviando = true;
             try {
                 const response = await fetch('/api/gemini', {
                     method: 'POST',
@@ -900,6 +954,8 @@
                     `;
                 }
                 mostrarToast('Error al procesar la respuesta', 'error');
+            } finally {
+                enviando = false;
             }
         }
         // Extrae el texto de la respuesta del proxy (formato simple o formato crudo de Gemini)
