@@ -1,51 +1,52 @@
-// api/gemini.js - Proxy Lumina Pro con descubrimiento automático de modelos
-const cacheModelos = new Map();
+// api/gemini.js - Proxy Lumina Pro con timeouts, modelos estables y respuestas validadas
+const TIMEOUT_POR_INTENTO = 20000;
+const PRESUPUESTO_TOTAL = 45000;
 const TTL_CACHE = 10 * 60 * 1000;
 
-const EXCLUIR = ['tts', 'image', 'embedding', 'live', 'audio', 'robotics', 'computer-use', 'aqa', 'native'];
+const PREFERIDOS = {
+    flash: ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'],
+    lite: ['gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash'],
+    pro: ['gemini-pro-latest', 'gemini-2.5-flash', 'gemini-flash-latest']
+};
 
-async function obtenerModelos(apiKey) {
-    const ahora = Date.now();
-    const cache = cacheModelos.get(apiKey);
-    if (cache && ahora - cache.tiempo < TTL_CACHE) return cache.lista;
+const cacheModelos = new Map();
+
+async function listarModelos(apiKey) {
+    const c = cacheModelos.get(apiKey);
+    if (c && Date.now() - c.tiempo < TTL_CACHE) return c.lista;
 
     const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}&pageSize=200`
+        `https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${apiKey}`
     );
-    if (!r.ok) {
-        const err = await r.json().catch(() => ({}));
-        throw new Error(err.error?.message || `ListModels HTTP ${r.status}`);
-    }
+    if (!r.ok) throw new Error(`ListModels HTTP ${r.status}`);
 
-    const data = await r.json();
-    const lista = (data.models || [])
+    const d = await r.json();
+    const lista = (d.models || [])
         .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
-        .map((m) => m.name.replace('models/', ''))
-        .filter((n) => n.startsWith('gemini') && !EXCLUIR.some((e) => n.includes(e)));
+        .map((m) => m.name.replace('models/', ''));
 
-    cacheModelos.set(apiKey, { lista, tiempo: ahora });
+    cacheModelos.set(apiKey, { lista, tiempo: Date.now() });
     return lista;
 }
 
-function ordenarModelos(lista, solicitado) {
+function elegirModelos(solicitado, disponibles) {
     const s = String(solicitado || '').toLowerCase();
-    const preferencia = s.includes('lite') ? 'lite' : s.includes('pro') ? 'pro' : 'flash';
+    const tier = s.includes('lite') ? 'lite' : s.includes('pro') ? 'pro' : 'flash';
+    const preferidos = PREFERIDOS[tier];
 
-    const puntaje = (n) => {
-        let p = 0;
-        if (n.includes(preferencia)) p += 10;
-        if (preferencia === 'flash' && n.includes('lite')) p -= 2;
-        if (n.includes('preview') || n.includes('exp')) p -= 3;
-        if (n.includes('latest')) p += 1;
-        if (n.includes('8b')) p -= 1;
-        return p;
-    };
+    // Si no pudimos consultar la lista, usamos los preferidos directamente
+    if (disponibles.length === 0) return preferidos;
 
-    return [...lista].sort((a, b) => puntaje(b) - puntaje(a));
+    const elegidos = preferidos.filter((m) => disponibles.includes(m));
+    if (elegidos.length > 0) return elegidos;
+
+    // Respaldo: cualquier modelo flash estable disponible
+    return disponibles
+        .filter((m) => m.includes('flash') && !/preview|exp|tts|image|live|audio|omni|nano|transcribe|customtools|robotics/.test(m))
+        .slice(0, 3);
 }
 
 export default async function handler(req, res) {
-    // Cabeceras CORS
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
@@ -54,9 +55,7 @@ export default async function handler(req, res) {
         'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
     );
 
-    if (req.method === 'OPTIONS') {
-        return res.status(200).end();
-    }
+    if (req.method === 'OPTIONS') return res.status(200).end();
 
     const apiKeys = (process.env.GEMINI_API_KEY || '')
         .split(',')
@@ -67,41 +66,31 @@ export default async function handler(req, res) {
         return res.status(500).json({ error: 'Falta configurar la variable GEMINI_API_KEY en Vercel.' });
     }
 
-    // Diagnóstico: abre /api/gemini en el navegador para ver los modelos disponibles
     if (req.method === 'GET') {
-        const info = { clavesCargadas: apiKeys.length, modelosDisponibles: [] };
+        let modelos = [];
         try {
-            info.modelosDisponibles = await obtenerModelos(apiKeys[0]);
+            modelos = await listarModelos(apiKeys[0]);
         } catch (e) {
-            info.error = e.message;
+            return res.status(200).json({ clavesCargadas: apiKeys.length, error: e.message });
         }
-        return res.status(200).json(info);
+        return res.status(200).json({ clavesCargadas: apiKeys.length, modelosDisponibles: modelos });
     }
 
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Método no permitido. Utiliza POST.' });
     }
 
-    // Parser universal del cuerpo de la petición
+    // Parser del cuerpo de la petición
     let body = req.body;
     if (typeof body === 'string') {
-        try {
-            body = JSON.parse(body);
-        } catch (e) {
-            body = {};
-        }
+        try { body = JSON.parse(body); } catch (e) { body = {}; }
     }
     body = body || {};
 
-    const model = body.model;
     const rawItems =
-        Array.isArray(body.contents) && body.contents.length > 0
-            ? body.contents
-            : Array.isArray(body.messages) && body.messages.length > 0
-            ? body.messages
-            : Array.isArray(body.history) && body.history.length > 0
-            ? body.history
-            : [];
+        Array.isArray(body.contents) && body.contents.length > 0 ? body.contents :
+        Array.isArray(body.messages) && body.messages.length > 0 ? body.messages :
+        Array.isArray(body.history) && body.history.length > 0 ? body.history : [];
 
     const promptText = (
         typeof body.prompt === 'string' ? body.prompt :
@@ -110,7 +99,6 @@ export default async function handler(req, res) {
     ).trim();
 
     const formattedContents = [];
-
     for (const item of rawItems) {
         if (!item) continue;
         const role = item.role === 'model' || item.role === 'assistant' ? 'model' : 'user';
@@ -118,14 +106,10 @@ export default async function handler(req, res) {
 
         if (Array.isArray(item.parts)) {
             for (const p of item.parts) {
-                if (typeof p === 'string' && p.trim()) {
-                    parts.push({ text: p });
-                } else if (p && typeof p === 'object') {
-                    if (p.text !== undefined && String(p.text).trim()) {
-                        parts.push({ text: String(p.text) });
-                    } else if (p.inlineData) {
-                        parts.push({ inlineData: p.inlineData });
-                    }
+                if (typeof p === 'string' && p.trim()) parts.push({ text: p });
+                else if (p && typeof p === 'object') {
+                    if (p.text !== undefined && String(p.text).trim()) parts.push({ text: String(p.text) });
+                    else if (p.inlineData) parts.push({ inlineData: p.inlineData });
                 }
             }
         } else if (typeof item.text === 'string' && item.text.trim()) {
@@ -152,78 +136,81 @@ export default async function handler(req, res) {
     const turnos = [];
     for (const turno of formattedContents) {
         const prev = turnos[turnos.length - 1];
-        if (prev && prev.role === turno.role) {
-            prev.parts.push(...turno.parts);
-        } else {
-            turnos.push({ role: turno.role, parts: [...turno.parts] });
-        }
+        if (prev && prev.role === turno.role) prev.parts.push(...turno.parts);
+        else turnos.push({ role: turno.role, parts: [...turno.parts] });
     }
     while (turnos.length > 0 && turnos[0].role !== 'user') turnos.shift();
     while (turnos.length > 0 && turnos[turnos.length - 1].role !== 'user') turnos.pop();
-    if (turnos.length === 0) {
-        turnos.push({ role: 'user', parts: [{ text: promptText || 'Hola' }] });
-    }
+    if (turnos.length === 0) turnos.push({ role: 'user', parts: [{ text: promptText || 'Hola' }] });
 
     const payload = {
         contents: turnos,
-        generationConfig: {
-            temperature: 0.7,
-            topK: 40,
-            topP: 0.95,
-            maxOutputTokens: 8192
-        }
+        generationConfig: { temperature: 0.7, topK: 40, topP: 0.95, maxOutputTokens: 8192 }
     };
 
     const sysInstruction = typeof body.systemInstruction === 'string' ? body.systemInstruction.trim() : '';
-    if (sysInstruction) {
-        payload.systemInstruction = { parts: [{ text: sysInstruction }] };
-    }
+    if (sysInstruction) payload.systemInstruction = { parts: [{ text: sysInstruction }] };
 
-    let ultimoError = { status: 500, msg: 'Sin respuesta' };
+    const inicio = Date.now();
+    let ultimoError = { status: 500, msg: 'Sin respuesta de Google' };
     let saturado = false;
 
     for (const apiKey of apiKeys) {
-        let modelos;
+        let disponibles = [];
         try {
-            modelos = ordenarModelos(await obtenerModelos(apiKey), model).slice(0, 4);
+            disponibles = await listarModelos(apiKey);
         } catch (e) {
-            ultimoError = { status: 500, msg: e.message };
-            continue;
+            disponibles = [];
         }
 
-        if (modelos.length === 0) {
-            ultimoError = { status: 404, msg: 'Esta clave no tiene modelos de texto disponibles' };
-            continue;
-        }
+        const modelos = elegirModelos(body.model, disponibles).slice(0, 3);
 
         for (const modelo of modelos) {
+            if (Date.now() - inicio > PRESUPUESTO_TOTAL) break;
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), TIMEOUT_POR_INTENTO);
+
             try {
                 const r = await fetch(
                     `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKey}`,
                     {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
                     }
                 );
+                clearTimeout(timer);
+
+                const data = await r.json().catch(() => ({}));
 
                 if (r.ok) {
-                    const data = await r.json();
-                    return res.status(200).json(data);
+                    const texto = (data.candidates?.[0]?.content?.parts || [])
+                        .map((p) => p.text || '')
+                        .join('')
+                        .trim();
+
+                    if (texto) return res.status(200).json(data);
+
+                    ultimoError = {
+                        status: 502,
+                        msg: 'El modelo no devolvió texto (posible filtro de seguridad). Reformula tu pregunta.'
+                    };
+                    continue;
                 }
 
-                const err = await r.json().catch(() => ({}));
-                const msg = err.error?.message || r.statusText || 'Error desconocido';
+                const msg = data.error?.message || r.statusText || 'Error desconocido';
                 ultimoError = { status: r.status, msg };
 
                 if (r.status === 503 || /demand|overloaded/i.test(msg)) saturado = true;
-
-                // Cuota agotada o clave rechazada: pasar a la siguiente clave
                 if (r.status === 429 || r.status === 403) break;
-
-                // Modelo no disponible o saturado: probar el siguiente modelo
             } catch (e) {
-                ultimoError = { status: 500, msg: e.message };
+                clearTimeout(timer);
+                ultimoError = {
+                    status: 504,
+                    msg: e.name === 'AbortError' ? 'El modelo tardó demasiado en responder' : e.message
+                };
             }
         }
     }
