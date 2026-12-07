@@ -1,4 +1,4 @@
-// api/gemini.js - Proxy Lumina Pro con soporte Multi-Versión (v1 / v1beta) y modelos canónicos
+// api/gemini.js - Proxy Lumina Pro con soporte nativo Gemini 2.5 y rotación de claves
 export default async function handler(req, res) {
     // Cabeceras CORS
     res.setHeader('Access-Control-Allow-Credentials', 'true');
@@ -17,7 +17,7 @@ export default async function handler(req, res) {
         return res.status(405).json({ error: 'Método no permitido. Utiliza POST.' });
     }
 
-    // Extracción limpia de API keys
+    // Extracción limpia de API Keys
     const envKeys = process.env.GEMINI_API_KEY || '';
     const apiKeys = envKeys
         .split(',')
@@ -32,38 +32,65 @@ export default async function handler(req, res) {
 
     const { model, prompt, contents, systemInstruction, history } = req.body || {};
 
-    // 1. Normalización de contenidos
-    let formattedContents = [];
+    // 1. Recolección de turnos de la conversación
+    let turnosCrudos = [];
 
     if (Array.isArray(contents) && contents.length > 0) {
-        formattedContents = contents.map((c) => ({
-            role: c.role === 'assistant' ? 'model' : (c.role || 'user'),
-            parts: Array.isArray(c.parts) ? c.parts : [{ text: String(c.text || c.content || '') }]
-        }));
-    } else if (Array.isArray(history) && history.length > 0) {
-        formattedContents = history.map((h) => ({
-            role: h.role === 'assistant' ? 'model' : (h.role || 'user'),
-            parts: [{ text: String(h.content || h.text || '') }]
-        }));
-        if (prompt) {
-            formattedContents.push({
-                role: 'user',
-                parts: [{ text: String(prompt) }]
-            });
+        for (const c of contents) {
+            const role = c.role === 'assistant' || c.role === 'model' ? 'model' : 'user';
+            const text = Array.isArray(c.parts)
+                ? c.parts.map((p) => p.text || '').join('')
+                : String(c.text || c.content || '');
+            if (text.trim()) turnosCrudos.push({ role, text: text.trim() });
         }
-    } else if (prompt) {
-        formattedContents = [
-            {
-                role: 'user',
-                parts: [{ text: String(prompt) }]
+    } else if (Array.isArray(history) && history.length > 0) {
+        for (const h of history) {
+            const role = h.role === 'assistant' || h.role === 'model' ? 'model' : 'user';
+            const text = String(h.content || h.text || '').trim();
+            if (text) turnosCrudos.push({ role, text });
+        }
+        if (prompt && typeof prompt === 'string' && prompt.trim()) {
+            const ultimoTurno = turnosCrudos[turnosCrudos.length - 1];
+            if (!ultimoTurno || ultimoTurno.text !== prompt.trim()) {
+                turnosCrudos.push({ role: 'user', text: prompt.trim() });
             }
-        ];
-    } else {
-        return res.status(400).json({ error: 'No se envió contenido válido.' });
+        }
+    } else if (prompt && typeof prompt === 'string' && prompt.trim()) {
+        turnosCrudos.push({ role: 'user', text: prompt.trim() });
+    }
+
+    // 2. Sanitización estricta para Google: alternancia usuario <-> modelo
+    const turnosFusionados = [];
+    for (const turno of turnosCrudos) {
+        const ultimo = turnosFusionados[turnosFusionados.length - 1];
+        if (ultimo && ultimo.role === turno.role) {
+            ultimo.text += '\n\n' + turno.text;
+        } else {
+            turnosFusionados.push({ role: turno.role, text: turno.text });
+        }
+    }
+
+    // Debe comenzar con turno de usuario y terminar con turno de usuario
+    while (turnosFusionados.length > 0 && turnosFusionados[0].role !== 'user') {
+        turnosFusionados.shift();
+    }
+    while (turnosFusionados.length > 0 && turnosFusionados[turnosFusionados.length - 1].role !== 'user') {
+        turnosFusionados.pop();
+    }
+
+    if (turnosFusionados.length === 0) {
+        if (prompt && typeof prompt === 'string' && prompt.trim()) {
+            turnosFusionados.push({ role: 'user', text: prompt.trim() });
+        } else {
+            return res.status(400).json({ error: 'No se envió contenido válido para procesar.' });
+        }
     }
 
     const payload = {
-        contents: formattedContents,
+        contents: turnosFusionados.map((t) => ({
+            role: t.role,
+            parts: [{ text: t.text }]
+        })),
         generationConfig: {
             temperature: 0.7,
             topK: 40,
@@ -78,29 +105,49 @@ export default async function handler(req, res) {
         };
     }
 
-    // Lista de modelos ordenada por máxima compatibilidad y disponibilidad global
-    // Usamos los alias canónicos que Google garantiza en todas las cuentas
-    const MODELOS_A_PROBAR = [
-        { name: 'gemini-1.5-flash-latest', apiVer: 'v1beta' },
-        { name: 'gemini-1.5-flash', apiVer: 'v1' },
-        { name: 'gemini-1.5-flash', apiVer: 'v1beta' },
-        { name: 'gemini-2.0-flash', apiVer: 'v1beta' },
-        { name: 'gemini-1.5-pro-latest', apiVer: 'v1beta' },
-        { name: 'gemini-1.5-flash-8b', apiVer: 'v1beta' }
+    // 3. Modelos oficiales activos y vigentes de Google
+    const CASCADA_MODELOS = {
+        'gemini-3.5-flash': [
+            'gemini-2.5-flash',
+            'gemini-1.5-flash',
+            'gemini-2.5-flash-lite',
+            'gemini-1.5-pro'
+        ],
+        'gemini-2.5-flash': [
+            'gemini-2.5-flash',
+            'gemini-1.5-flash',
+            'gemini-2.5-flash-lite'
+        ],
+        'gemini-3.5-flash-lite': [
+            'gemini-2.5-flash-lite',
+            'gemini-1.5-flash',
+            'gemini-2.5-flash'
+        ]
+    };
+
+    const modeloSolicitado = model || 'gemini-3.5-flash';
+    const listaModelos = CASCADA_MODELOS[modeloSolicitado] || [
+        'gemini-2.5-flash',
+        'gemini-1.5-flash',
+        'gemini-2.5-flash-lite'
     ];
 
     let ultimoErrorHttp = null;
     let ultimoMensaje = '';
+    let huboSaturacion = false;
 
-    // Probar a través de cada API Key y cada combinación de Modelo / Versión de API
+    // 4. Ejecución con rotación inteligente de claves y modelos
     for (let k = 0; k < apiKeys.length; k++) {
         const apiKeyActual = apiKeys[k];
+        let claveAgotada = false;
 
-        for (let m = 0; m < MODELOS_A_PROBAR.length; m++) {
-            const { name: modeloActual, apiVer } = MODELOS_A_PROBAR[m];
+        for (let m = 0; m < listaModelos.length; m++) {
+            if (claveAgotada) break;
+
+            const modeloActual = listaModelos[m];
 
             try {
-                const url = `https://generativelanguage.googleapis.com/${apiVer}/models/${encodeURIComponent(
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
                     modeloActual
                 )}:generateContent?key=${apiKeyActual}`;
 
@@ -116,10 +163,27 @@ export default async function handler(req, res) {
                 }
 
                 const errorData = await response.json().catch(() => ({}));
-                ultimoErrorHttp = response.status;
-                ultimoMensaje = errorData.error?.message || response.statusText || 'Error desconocido';
+                const errStatus = response.status;
+                const errMsg = errorData.error?.message || response.statusText || 'Error desconocido';
 
-                // Si este modelo o versión falla (404, 503, 429), salta silenciosamente al siguiente
+                ultimoErrorHttp = errStatus;
+                ultimoMensaje = errMsg;
+
+                // Si la clave agotó su cuota por minuto (429), salta inmediatamente a la siguiente clave
+                if (errStatus === 429) {
+                    claveAgotada = true;
+                    break;
+                }
+
+                if (
+                    errStatus === 503 ||
+                    errMsg.toLowerCase().includes('demand') ||
+                    errMsg.toLowerCase().includes('overloaded')
+                ) {
+                    huboSaturacion = true;
+                }
+
+                // Si fue 404 u otro error, continúa al siguiente modelo de la lista
                 continue;
             } catch (errRed) {
                 ultimoErrorHttp = 500;
@@ -128,18 +192,13 @@ export default async function handler(req, res) {
         }
     }
 
-    // Si todos fallaron
-    if (
-        ultimoErrorHttp === 503 ||
-        String(ultimoMensaje).toLowerCase().includes('demand') ||
-        String(ultimoMensaje).toLowerCase().includes('overloaded')
-    ) {
+    if (huboSaturacion) {
         return res.status(503).json({
-            error: 'Los servidores de Google se encuentran ocupados momentáneamente. Por favor, reintenta en unos segundos.'
+            error: 'Los servidores de Google se encuentran ocupados momentáneamente. Por favor, reintenta tu pregunta en unos segundos.'
         });
     }
 
     return res.status(ultimoErrorHttp || 500).json({
-        error: `Servidores de Google no disponibles temporalmente (${ultimoMensaje}).`
+        error: `Error de conexión con Google AI (${ultimoMensaje}).`
     });
 }
