@@ -1,4 +1,49 @@
-// api/gemini.js - Proxy Lumina Pro con Parser Universal, Gemini 2.5 y Doble API Key
+// api/gemini.js - Proxy Lumina Pro con descubrimiento automático de modelos
+const cacheModelos = new Map();
+const TTL_CACHE = 10 * 60 * 1000;
+
+const EXCLUIR = ['tts', 'image', 'embedding', 'live', 'audio', 'robotics', 'computer-use', 'aqa', 'native'];
+
+async function obtenerModelos(apiKey) {
+    const ahora = Date.now();
+    const cache = cacheModelos.get(apiKey);
+    if (cache && ahora - cache.tiempo < TTL_CACHE) return cache.lista;
+
+    const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}&pageSize=200`
+    );
+    if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        throw new Error(err.error?.message || `ListModels HTTP ${r.status}`);
+    }
+
+    const data = await r.json();
+    const lista = (data.models || [])
+        .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map((m) => m.name.replace('models/', ''))
+        .filter((n) => n.startsWith('gemini') && !EXCLUIR.some((e) => n.includes(e)));
+
+    cacheModelos.set(apiKey, { lista, tiempo: ahora });
+    return lista;
+}
+
+function ordenarModelos(lista, solicitado) {
+    const s = String(solicitado || '').toLowerCase();
+    const preferencia = s.includes('lite') ? 'lite' : s.includes('pro') ? 'pro' : 'flash';
+
+    const puntaje = (n) => {
+        let p = 0;
+        if (n.includes(preferencia)) p += 10;
+        if (preferencia === 'flash' && n.includes('lite')) p -= 2;
+        if (n.includes('preview') || n.includes('exp')) p -= 3;
+        if (n.includes('latest')) p += 1;
+        if (n.includes('8b')) p -= 1;
+        return p;
+    };
+
+    return [...lista].sort((a, b) => puntaje(b) - puntaje(a));
+}
+
 export default async function handler(req, res) {
     // Cabeceras CORS
     res.setHeader('Access-Control-Allow-Credentials', 'true');
@@ -13,24 +58,31 @@ export default async function handler(req, res) {
         return res.status(200).end();
     }
 
-    if (req.method !== 'POST') {
-        return res.status(405).json({ error: 'Método no permitido. Utiliza POST.' });
-    }
-
-    // 1. Detección y limpieza de API Keys configuradas en Vercel
-    const envKeys = process.env.GEMINI_API_KEY || '';
-    const apiKeys = envKeys
+    const apiKeys = (process.env.GEMINI_API_KEY || '')
         .split(',')
         .map((k) => k.trim())
         .filter((k) => k.length > 5);
 
     if (apiKeys.length === 0) {
-        return res.status(500).json({
-            error: 'Falta configurar la variable GEMINI_API_KEY en Vercel.'
-        });
+        return res.status(500).json({ error: 'Falta configurar la variable GEMINI_API_KEY en Vercel.' });
     }
 
-    // 2. Parser Universal: asegura decodificación correcta aunque Vercel lo reciba como string
+    // Diagnóstico: abre /api/gemini en el navegador para ver los modelos disponibles
+    if (req.method === 'GET') {
+        const info = { clavesCargadas: apiKeys.length, modelosDisponibles: [] };
+        try {
+            info.modelosDisponibles = await obtenerModelos(apiKeys[0]);
+        } catch (e) {
+            info.error = e.message;
+        }
+        return res.status(200).json(info);
+    }
+
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Método no permitido. Utiliza POST.' });
+    }
+
+    // Parser universal del cuerpo de la petición
     let body = req.body;
     if (typeof body === 'string') {
         try {
@@ -41,14 +93,15 @@ export default async function handler(req, res) {
     }
     body = body || {};
 
-    // 3. Extracción tolerante a cualquier formato de entrada
-    const rawItems = Array.isArray(body.contents) && body.contents.length > 0
-        ? body.contents
-        : Array.isArray(body.messages) && body.messages.length > 0
-        ? body.messages
-        : Array.isArray(body.history) && body.history.length > 0
-        ? body.history
-        : [];
+    const model = body.model;
+    const rawItems =
+        Array.isArray(body.contents) && body.contents.length > 0
+            ? body.contents
+            : Array.isArray(body.messages) && body.messages.length > 0
+            ? body.messages
+            : Array.isArray(body.history) && body.history.length > 0
+            ? body.history
+            : [];
 
     const promptText = (
         typeof body.prompt === 'string' ? body.prompt :
@@ -56,18 +109,12 @@ export default async function handler(req, res) {
         typeof body.text === 'string' ? body.text : ''
     ).trim();
 
-    let formattedContents = [];
+    const formattedContents = [];
 
-    // Procesar historial existente
     for (const item of rawItems) {
         if (!item) continue;
-
-        let role = 'user';
-        if (item.role === 'model' || item.role === 'assistant') {
-            role = 'model';
-        }
-
-        let parts = [];
+        const role = item.role === 'model' || item.role === 'assistant' ? 'model' : 'user';
+        const parts = [];
 
         if (Array.isArray(item.parts)) {
             for (const p of item.parts) {
@@ -87,65 +134,38 @@ export default async function handler(req, res) {
             parts.push({ text: item.content.trim() });
         }
 
-        if (parts.length > 0) {
-            formattedContents.push({ role, parts });
-        }
+        if (parts.length > 0) formattedContents.push({ role, parts });
     }
 
-    // Si llegó un prompt independiente, adjuntarlo
     if (promptText) {
-        const lastTurn = formattedContents[formattedContents.length - 1];
-        const alreadyHasIt = lastTurn && lastTurn.role === 'user' &&
-            lastTurn.parts.some(p => p.text && p.text.trim() === promptText);
-
-        if (!alreadyHasIt) {
-            formattedContents.push({
-                role: 'user',
-                parts: [{ text: promptText }]
-            });
-        }
+        const ultimo = formattedContents[formattedContents.length - 1];
+        const yaEsta = ultimo && ultimo.role === 'user' &&
+            ultimo.parts.some((p) => p.text && p.text.trim() === promptText);
+        if (!yaEsta) formattedContents.push({ role: 'user', parts: [{ text: promptText }] });
     }
 
-    // Si aún está vacío, rescatar el texto disponible
     if (formattedContents.length === 0) {
-        if (promptText) {
-            formattedContents.push({
-                role: 'user',
-                parts: [{ text: promptText }]
-            });
+        return res.status(400).json({ error: 'No se detectó texto en la solicitud.' });
+    }
+
+    // Alternancia estricta usuario <-> modelo
+    const turnos = [];
+    for (const turno of formattedContents) {
+        const prev = turnos[turnos.length - 1];
+        if (prev && prev.role === turno.role) {
+            prev.parts.push(...turno.parts);
         } else {
-            return res.status(400).json({ error: 'No se detectó texto en la solicitud.' });
+            turnos.push({ role: turno.role, parts: [...turno.parts] });
         }
     }
-
-    // 4. Normalización para Google: alternancia estricta usuario <-> modelo
-    const turnosValidados = [];
-    for (const turn of formattedContents) {
-        const prev = turnosValidados[turnosValidados.length - 1];
-        if (prev && prev.role === turn.role) {
-            prev.parts.push(...turn.parts);
-        } else {
-            turnosValidados.push({ role: turn.role, parts: [...turn.parts] });
-        }
+    while (turnos.length > 0 && turnos[0].role !== 'user') turnos.shift();
+    while (turnos.length > 0 && turnos[turnos.length - 1].role !== 'user') turnos.pop();
+    if (turnos.length === 0) {
+        turnos.push({ role: 'user', parts: [{ text: promptText || 'Hola' }] });
     }
 
-    while (turnosValidados.length > 0 && turnosValidados[0].role !== 'user') {
-        turnosValidados.shift();
-    }
-    while (turnosValidados.length > 0 && turnosValidados[turnosValidados.length - 1].role !== 'user') {
-        turnosValidados.pop();
-    }
-
-    if (turnosValidados.length === 0) {
-        turnosValidados.push({
-            role: 'user',
-            parts: [{ text: promptText || 'Hola' }]
-        });
-    }
-
-    // Configuración para la API de Google
     const payload = {
-        contents: turnosValidados,
+        contents: turnos,
         generationConfig: {
             temperature: 0.7,
             topK: 40,
@@ -154,80 +174,67 @@ export default async function handler(req, res) {
         }
     };
 
-    const sysInstruction = (typeof body.systemInstruction === 'string' ? body.systemInstruction : '').trim();
+    const sysInstruction = typeof body.systemInstruction === 'string' ? body.systemInstruction.trim() : '';
     if (sysInstruction) {
-        payload.systemInstruction = {
-            parts: [{ text: sysInstruction }]
-        };
+        payload.systemInstruction = { parts: [{ text: sysInstruction }] };
     }
 
-    // 5. Lista de modelos oficiales vigentes en Google AI
-    const MODELOS_CANDIDATOS = [
-        'gemini-2.5-flash',
-        'gemini-1.5-flash',
-        'gemini-2.0-flash',
-        'gemini-2.5-pro'
-    ];
+    let ultimoError = { status: 500, msg: 'Sin respuesta' };
+    let saturado = false;
 
-    let ultimoErrorHttp = null;
-    let ultimoMensaje = '';
+    for (const apiKey of apiKeys) {
+        let modelos;
+        try {
+            modelos = ordenarModelos(await obtenerModelos(apiKey), model).slice(0, 4);
+        } catch (e) {
+            ultimoError = { status: 500, msg: e.message };
+            continue;
+        }
 
-    // 6. Bucle de ejecución: prueba Clave 1 y Clave 2, rotando modelos si alguno se satura
-    for (let k = 0; k < apiKeys.length; k++) {
-        const apiKeyActual = apiKeys[k];
-        let claveAgotada = false;
+        if (modelos.length === 0) {
+            ultimoError = { status: 404, msg: 'Esta clave no tiene modelos de texto disponibles' };
+            continue;
+        }
 
-        for (let m = 0; m < MODELOS_CANDIDATOS.length; m++) {
-            if (claveAgotada) break;
-
-            const modeloActual = MODELOS_CANDIDATOS[m];
-
+        for (const modelo of modelos) {
             try {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-                    modeloActual
-                )}:generateContent?key=${apiKeyActual}`;
+                const r = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }
+                );
 
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                if (response.ok) {
-                    const data = await response.json();
+                if (r.ok) {
+                    const data = await r.json();
                     return res.status(200).json(data);
                 }
 
-                const errorData = await response.json().catch(() => ({}));
-                ultimoErrorHttp = response.status;
-                ultimoMensaje = errorData.error?.message || response.statusText || 'Error desconocido';
+                const err = await r.json().catch(() => ({}));
+                const msg = err.error?.message || r.statusText || 'Error desconocido';
+                ultimoError = { status: r.status, msg };
 
-                // Si la clave agotó su cuota por minuto (429), pasar inmediatamente a la siguiente clave
-                if (response.status === 429) {
-                    claveAgotada = true;
-                    break;
-                }
+                if (r.status === 503 || /demand|overloaded/i.test(msg)) saturado = true;
 
-                // Si Google da 503 (ocupado) o 404, continúa al siguiente modelo de la lista
-                continue;
-            } catch (errRed) {
-                ultimoErrorHttp = 500;
-                ultimoMensaje = errRed.message;
+                // Cuota agotada o clave rechazada: pasar a la siguiente clave
+                if (r.status === 429 || r.status === 403) break;
+
+                // Modelo no disponible o saturado: probar el siguiente modelo
+            } catch (e) {
+                ultimoError = { status: 500, msg: e.message };
             }
         }
     }
 
-    if (
-        ultimoErrorHttp === 503 ||
-        String(ultimoMensaje).toLowerCase().includes('demand') ||
-        String(ultimoMensaje).toLowerCase().includes('overloaded')
-    ) {
+    if (saturado) {
         return res.status(503).json({
-            error: 'Los servidores de Google se encuentran ocupados momentáneamente. Por favor, reintenta tu pregunta en unos segundos.'
+            error: 'Los servidores de Google se encuentran ocupados momentáneamente. Reintenta en unos segundos.'
         });
     }
 
-    return res.status(ultimoErrorHttp || 500).json({
-        error: `Error al conectar con los servidores de IA (${ultimoMensaje}).`
+    return res.status(ultimoError.status || 500).json({
+        error: `Error al conectar con los servidores de IA (${ultimoError.msg}).`
     });
 }
