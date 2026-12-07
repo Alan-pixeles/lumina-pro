@@ -271,8 +271,8 @@
             <div id="chat-messages" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 scroll-smooth">
                 <!-- Bienvenida Inicial -->
                 <div id="chat-welcome" class="max-w-lg mx-auto my-auto text-center py-8 px-4 space-y-3">
-                    <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/20">
-                        <i class="fa-solid fa-sparkles text-xl text-white"></i>
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                        <i class="fa-solid fa-atom text-white text-2xl sm:text-3xl"></i>
                     </div>
                     <h2 class="text-lg sm:text-2xl font-bold text-white tracking-tight">
                         ¿En qué te puede ayudar Lumina Pro hoy?
@@ -695,7 +695,6 @@
                         </span>
                     </button>
                 `;
-                if (pillGratis) pillGratis.classList.add('hidden');
             } else {
                 const creditos = Number(localStorage.getItem('lumina_trial_credits_v5') || 0);
                 badgePlan.innerHTML = `
@@ -704,9 +703,12 @@
                         <span>${creditos} créditos</span>
                     </button>
                 `;
-                if (pillGratis) {
-                    pillGratis.classList.toggle('hidden', refsUsados >= 3);
-                }
+            }
+            // Botón de créditos del header (escritorio): oculto con plan activo o con 3 referidos usados.
+            // Se usa display en línea porque el botón ya trae la clase "hidden" (para móvil) y
+            // "sm:inline-flex" la anula en pantallas anchas; el estilo en línea se impone a ambas.
+            if (pillGratis) {
+                pillGratis.style.display = (!!plan || refsUsados >= 3) ? 'none' : '';
             }
             // Botón de créditos móvil: visible solo sin plan y con referidos disponibles
             const btnCreditosMovil = document.getElementById('btn-creditos-movil');
