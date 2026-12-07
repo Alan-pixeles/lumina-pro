@@ -160,6 +160,11 @@
         </div>
         <!-- Insignia de Plan Activo / Créditos (Header Derecho) -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Botón Historial -->
+            <button id="btn-historial" onclick="abrirModalHistorial()" title="Historial de chats" class="h-8 sm:h-9 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95">
+                <i class="fa-solid fa-clock-rotate-left text-[11px]"></i>
+                <span class="hidden sm:inline">Historial</span>
+            </button>
             <!-- Botón Nuevo Chat -->
             <button id="btn-nuevo-chat" onclick="nuevoChat()" title="Nuevo chat" class="h-8 sm:h-9 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95">
                 <i class="fa-solid fa-plus text-[11px]"></i>
@@ -494,6 +499,22 @@
             </div>
         </div>
     </div>
+    <!-- MODAL DE HISTORIAL -->
+    <div id="modal-historial" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto animate-fade-in">
+        <div class="bg-[#0f172a] border border-white/15 rounded-2xl w-full max-w-sm p-4 sm:p-5 shadow-2xl relative space-y-3.5 my-auto">
+            <button onclick="cerrarModalHistorial()" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-white transition-colors">
+                <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+            <div class="text-center space-y-1">
+                <div class="inline-flex p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400">
+                    <i class="fa-solid fa-clock-rotate-left text-xl"></i>
+                </div>
+                <h3 class="text-base font-bold text-white">Historial de chats</h3>
+                <p class="text-xs text-slate-400">Guardado en este dispositivo (máximo 20 conversaciones).</p>
+            </div>
+            <div id="lista-historial" class="space-y-2 max-h-[55vh] overflow-y-auto"></div>
+        </div>
+    </div>
     <!-- TOAST NOTIFICACIONES -->
     <div id="toast-msg" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none transition-all duration-300 translate-y-24 opacity-0">
         <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800/95 border border-white/15 text-xs text-white shadow-2xl backdrop-blur-md">
@@ -507,6 +528,9 @@
     <script>
         const SALT_SECRETO = 7391;
         const NUMERO_WHATSAPP = '50366793318';
+        const CLAVE_HISTORIAL = 'lumina_historial_v1';
+        const CLAVE_CHAT_ACTIVO = 'lumina_chat_activo_v1';
+        const MAX_CONVERSACIONES = 20;
         const MODELOS = {
             'gemini-2.5-flash': { 
                 nombre: 'Lumina Flash 2.5', 
@@ -594,12 +618,14 @@
         let rolActual = localStorage.getItem('lumina_selected_role') || 'profesor';
         let adjuntoActual = null;
         let chatMemory = [];
+        let conversacionActual = null;
         let cronometroActivo = null;
         let enviando = false;
         document.addEventListener('DOMContentLoaded', () => {
             inicializarIdentidadYCreditos();
             inicializarSelectores();
             verificarEstadoSuscripcion();
+            restaurarChatActivo();
             rotarBienvenida();
         });
         function rotarBienvenida() {
@@ -608,23 +634,19 @@
             const indice = Math.floor(Math.random() * FRASES_BIENVENIDA.length);
             titulo.textContent = FRASES_BIENVENIDA[indice];
         }
+        // ==========================================
+        // NUEVO CHAT Y VISTA DEL CHAT
+        // ==========================================
         function nuevoChat() {
             if (enviando) {
                 mostrarToast('Espera a que termine la respuesta actual.', 'error');
                 return;
             }
-            chatMemory = [];
+            reiniciarChatActual();
             detenerCronometro();
             quitarAdjunto();
             cerrarVistaCodigoMovil();
-            const contenedor = document.getElementById('chat-messages');
-            const welcome = document.getElementById('chat-welcome');
-            if (contenedor) {
-                Array.from(contenedor.children).forEach(el => {
-                    if (el !== welcome) el.remove();
-                });
-            }
-            if (welcome) welcome.style.display = '';
+            limpiarVistaChat(true);
             rotarBienvenida();
             const input = document.getElementById('prompt-input');
             if (input) {
@@ -632,6 +654,199 @@
                 autoResizeTextarea(input);
             }
             mostrarToast('Nuevo chat iniciado.', 'success');
+        }
+        function reiniciarChatActual() {
+            conversacionActual = null;
+            chatMemory = [];
+            localStorage.removeItem(CLAVE_CHAT_ACTIVO);
+        }
+        function limpiarVistaChat(mostrarBienvenida) {
+            const contenedor = document.getElementById('chat-messages');
+            const welcome = document.getElementById('chat-welcome');
+            if (contenedor) {
+                Array.from(contenedor.children).forEach(el => {
+                    if (el !== welcome) el.remove();
+                });
+            }
+            if (welcome) welcome.style.display = mostrarBienvenida ? '' : 'none';
+        }
+        // ==========================================
+        // HISTORIAL DE CHATS (LOCALSTORAGE)
+        // ==========================================
+        function leerHistorial() {
+            try {
+                const raw = localStorage.getItem(CLAVE_HISTORIAL);
+                const lista = raw ? JSON.parse(raw) : [];
+                return Array.isArray(lista) ? lista : [];
+            } catch (e) {
+                return [];
+            }
+        }
+        function escribirHistorial(lista) {
+            let copia = lista.slice(0, MAX_CONVERSACIONES);
+            while (true) {
+                try {
+                    localStorage.setItem(CLAVE_HISTORIAL, JSON.stringify(copia));
+                    return true;
+                } catch (e) {
+                    // Si no hay espacio, se descartan las conversaciones más antiguas
+                    if (copia.length <= 1) return false;
+                    copia = copia.slice(0, -1);
+                }
+            }
+        }
+        function guardarConversacionActual() {
+            if (!conversacionActual) return;
+            conversacionActual.actualizadoEn = Date.now();
+            const lista = leerHistorial().filter(c => c.id !== conversacionActual.id);
+            lista.unshift(JSON.parse(JSON.stringify(conversacionActual)));
+            lista.sort((a, b) => b.actualizadoEn - a.actualizadoEn);
+            const ok = escribirHistorial(lista);
+            if (!ok) {
+                mostrarToast('No hay espacio para guardar el historial.', 'error');
+            }
+            localStorage.setItem(CLAVE_CHAT_ACTIVO, conversacionActual.id);
+        }
+        function registrarIntercambioEnHistorial(promptTexto, adjunto, respuesta) {
+            if (!conversacionActual) {
+                const base = (promptTexto || (adjunto ? adjunto.nombre : 'Conversación'))
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                conversacionActual = {
+                    id: `chat-${Date.now()}`,
+                    titulo: base.length > 40 ? base.slice(0, 40) + '…' : base,
+                    creadoEn: Date.now(),
+                    actualizadoEn: Date.now(),
+                    mensajes: []
+                };
+            }
+            conversacionActual.mensajes.push({
+                role: 'user',
+                texto: promptTexto || '',
+                adjuntoNombre: adjunto ? adjunto.nombre : null
+            });
+            conversacionActual.mensajes.push({ role: 'model', texto: respuesta });
+            guardarConversacionActual();
+        }
+        function abrirConversacion(convId) {
+            if (enviando) {
+                mostrarToast('Espera a que termine la respuesta actual.', 'error');
+                return false;
+            }
+            const conv = leerHistorial().find(c => c.id === convId);
+            if (!conv || !Array.isArray(conv.mensajes)) {
+                mostrarToast('No se encontró esa conversación.', 'error');
+                return false;
+            }
+            conversacionActual = JSON.parse(JSON.stringify(conv));
+            chatMemory = conv.mensajes.map(m => ({
+                role: m.role,
+                parts: [{
+                    text: (m.role === 'user' && m.adjuntoNombre ? `[Archivo adjunto previo: ${m.adjuntoNombre}]\n` : '') + (m.texto || '')
+                }]
+            }));
+            detenerCronometro();
+            quitarAdjunto();
+            cerrarVistaCodigoMovil();
+            limpiarVistaChat(false);
+            conv.mensajes.forEach((m, i) => {
+                if (m.role === 'user') {
+                    renderizarBurbujaUsuario(m.texto, m.adjuntoNombre ? { tipo: 'texto', nombre: m.adjuntoNombre } : null);
+                } else {
+                    const domId = `hist-${convId}-${i}`;
+                    crearContenedorRespuesta(domId);
+                    renderizarRespuestaModelo(domId, m.texto);
+                }
+            });
+            localStorage.setItem(CLAVE_CHAT_ACTIVO, convId);
+            scrollChatAlFondo();
+            return true;
+        }
+        function restaurarChatActivo() {
+            const activoId = localStorage.getItem(CLAVE_CHAT_ACTIVO);
+            if (!activoId) return;
+            const existe = leerHistorial().some(c => c.id === activoId);
+            if (!existe) {
+                localStorage.removeItem(CLAVE_CHAT_ACTIVO);
+                return;
+            }
+            abrirConversacion(activoId);
+        }
+        function eliminarConversacion(convId) {
+            if (enviando) {
+                mostrarToast('Espera a que termine la respuesta actual.', 'error');
+                return;
+            }
+            escribirHistorial(leerHistorial().filter(c => c.id !== convId));
+            if (conversacionActual && conversacionActual.id === convId) {
+                reiniciarChatActual();
+                detenerCronometro();
+                quitarAdjunto();
+                cerrarVistaCodigoMovil();
+                limpiarVistaChat(true);
+                rotarBienvenida();
+            }
+            renderizarListaHistorial();
+            mostrarToast('Conversación eliminada.', 'success');
+        }
+        function seleccionarConversacion(convId) {
+            if (abrirConversacion(convId)) {
+                cerrarModalHistorial();
+            }
+        }
+        function renderizarListaHistorial() {
+            const contenedor = document.getElementById('lista-historial');
+            if (!contenedor) return;
+            const lista = leerHistorial();
+            if (!lista.length) {
+                contenedor.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">Aún no tienes conversaciones guardadas.</div>`;
+                return;
+            }
+            contenedor.innerHTML = lista.map(c => {
+                const fecha = new Date(c.actualizadoEn).toLocaleString('es', {
+                    day: '2-digit',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                const abierto = conversacionActual && conversacionActual.id === c.id;
+                const numMensajes = Array.isArray(c.mensajes) ? c.mensajes.length : 0;
+                return `
+                    <div class="flex items-center gap-2 p-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors">
+                        <button onclick="seleccionarConversacion('${c.id}')" class="flex-1 min-w-0 text-left">
+                            <div class="text-xs font-semibold text-white truncate">${escaparHTML(c.titulo)}${abierto ? ' · <span class="text-cyan-300">Abierto</span>' : ''}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${escaparHTML(fecha)} · ${numMensajes} mensajes</div>
+                        </button>
+                        <button onclick="eliminarConversacion('${c.id}')" title="Eliminar" class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center transition-colors">
+                            <i class="fa-regular fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+        function abrirModalHistorial() {
+            cerrarModalPlanes();
+            cerrarModalReferidos();
+            renderizarListaHistorial();
+            document.getElementById('modal-historial').classList.remove('hidden');
+        }
+        function cerrarModalHistorial() {
+            document.getElementById('modal-historial').classList.add('hidden');
+        }
+        function obtenerPlanActivo() {
+            const raw = localStorage.getItem('lumina_plan_activo_v1');
+            if (!raw) return null;
+            try {
+                const plan = JSON.parse(raw);
+                if (!plan || !plan.expiraEn || Date.now() > Number(plan.expiraEn)) {
+                    localStorage.removeItem('lumina_plan_activo_v1');
+                    return null;
+                }
+                return plan;
+            } catch (e) {
+                localStorage.removeItem('lumina_plan_activo_v1');
+                return null;
+            }
         }
         function inicializarIdentidadYCreditos() {
             let deviceId = localStorage.getItem('lumina_device_id_v1');
@@ -651,21 +866,6 @@
             }
             if (localStorage.getItem('lumina_claimed_refs_v1') === null) {
                 localStorage.setItem('lumina_claimed_refs_v1', JSON.stringify([]));
-            }
-        }
-        function obtenerPlanActivo() {
-            const raw = localStorage.getItem('lumina_plan_activo_v1');
-            if (!raw) return null;
-            try {
-                const plan = JSON.parse(raw);
-                if (!plan || !plan.expiraEn || Date.now() > Number(plan.expiraEn)) {
-                    localStorage.removeItem('lumina_plan_activo_v1');
-                    return null;
-                }
-                return plan;
-            } catch (e) {
-                localStorage.removeItem('lumina_plan_activo_v1');
-                return null;
             }
         }
         // ==========================================
@@ -934,6 +1134,7 @@
                     throw new Error('El modelo no devolvió texto. Intenta de nuevo o cambia de motor.');
                 }
                 chatMemory.push({ role: 'model', parts: [{ text: textoGenerado }] });
+                registrarIntercambioEnHistorial(promptTexto, adjuntoTemporal, textoGenerado);
                 detenerCronometro();
                 renderizarRespuestaModelo(idRespuesta, textoGenerado);
                 desplazarAlPrincipioDeRespuesta(idRespuesta);
@@ -1050,6 +1251,14 @@
         // ==========================================
         // RENDERIZADO CON KATEX Y BLOQUES DE CÓDIGO
         // ==========================================
+        function crearContenedorRespuesta(domId) {
+            const contenedor = document.getElementById('chat-messages');
+            if (!contenedor) return;
+            const div = document.createElement('div');
+            div.className = 'flex justify-start w-full animate-fade-in scroll-mt-6';
+            div.id = domId;
+            contenedor.appendChild(div);
+        }
         function renderizarRespuestaModelo(id, textoCompleto) {
             const el = document.getElementById(id);
             if (!el) return;
@@ -1231,6 +1440,7 @@
         }
         function abrirModalPlanes() {
             cerrarModalReferidos();
+            cerrarModalHistorial();
             document.getElementById('modal-planes').classList.remove('hidden');
         }
         function cerrarModalPlanes() {
@@ -1238,6 +1448,7 @@
         }
         function abrirModalReferidos() {
             cerrarModalPlanes();
+            cerrarModalHistorial();
             document.getElementById('modal-referidos').classList.remove('hidden');
         }
         function cerrarModalReferidos() {
