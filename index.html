@@ -529,6 +529,7 @@
         const SALT_SECRETO = 7391;
         const NUMERO_WHATSAPP = '50366793318';
         const CLAVE_HISTORIAL = 'lumina_historial_v1';
+        // Clave de versiones anteriores: ya no se usa para reabrir chats, solo se limpia al cargar
         const CLAVE_CHAT_ACTIVO = 'lumina_chat_activo_v1';
         const MAX_CONVERSACIONES = 20;
         const MODELOS = {
@@ -625,7 +626,7 @@
             inicializarIdentidadYCreditos();
             inicializarSelectores();
             verificarEstadoSuscripcion();
-            restaurarChatActivo();
+            iniciarSinChatAbierto();
             rotarBienvenida();
         });
         function rotarBienvenida() {
@@ -658,7 +659,6 @@
         function reiniciarChatActual() {
             conversacionActual = null;
             chatMemory = [];
-            localStorage.removeItem(CLAVE_CHAT_ACTIVO);
         }
         function limpiarVistaChat(mostrarBienvenida) {
             const contenedor = document.getElementById('chat-messages');
@@ -705,7 +705,6 @@
             if (!ok) {
                 mostrarToast('No hay espacio para guardar el historial.', 'error');
             }
-            localStorage.setItem(CLAVE_CHAT_ACTIVO, conversacionActual.id);
         }
         function registrarIntercambioEnHistorial(promptTexto, adjunto, respuesta) {
             if (!conversacionActual) {
@@ -758,19 +757,16 @@
                     renderizarRespuestaModelo(domId, m.texto);
                 }
             });
-            localStorage.setItem(CLAVE_CHAT_ACTIVO, convId);
             scrollChatAlFondo();
             return true;
         }
-        function restaurarChatActivo() {
-            const activoId = localStorage.getItem(CLAVE_CHAT_ACTIVO);
-            if (!activoId) return;
-            const existe = leerHistorial().some(c => c.id === activoId);
-            if (!existe) {
-                localStorage.removeItem(CLAVE_CHAT_ACTIVO);
-                return;
-            }
-            abrirConversacion(activoId);
+        // Al entrar de nuevo se muestra la bienvenida, sin conversación abierta.
+        // Las conversaciones siguen guardadas y se abren desde el botón Historial.
+        function iniciarSinChatAbierto() {
+            localStorage.removeItem(CLAVE_CHAT_ACTIVO);
+            conversacionActual = null;
+            chatMemory = [];
+            limpiarVistaChat(true);
         }
         function eliminarConversacion(convId) {
             if (enviando) {
