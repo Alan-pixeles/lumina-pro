@@ -18,7 +18,6 @@
             height: 100vh;
             height: 100dvh;
         }
-
         /* Ocultar barra de desplazamiento en el input manteniendo su función */
         #prompt-input {
             scrollbar-width: none;
@@ -27,7 +26,6 @@
         #prompt-input::-webkit-scrollbar {
             display: none;
         }
-
         /* Scrollbars minimalistas oscuras para el chat */
         ::-webkit-scrollbar {
             width: 4px;
@@ -40,7 +38,6 @@
             background: rgba(51, 65, 85, 0.7);
             border-radius: 9999px;
         }
-
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(5px); }
             to { opacity: 1; transform: translateY(0); }
@@ -48,7 +45,6 @@
         .animate-fade-in {
             animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
-
         @keyframes brainGlow {
             0%, 100% { transform: scale(1); filter: drop-shadow(0 0 3px rgba(59, 130, 246, 0.5)); }
             50% { transform: scale(1.08); filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.9)); }
@@ -56,7 +52,6 @@
         .animate-brain {
             animation: brainGlow 1.8s infinite ease-in-out;
         }
-
         .message-math .katex-display {
             margin: 0.5rem 0;
             overflow-x: auto;
@@ -69,7 +64,6 @@
     </style>
 </head>
 <body class="bg-[#090d16] text-slate-100 app-height flex flex-col overflow-hidden font-sans antialiased select-none sm:select-auto">
-
     <!-- ========================================== -->
     <!-- HEADER SUPERIOR                            -->
     <!-- ========================================== -->
@@ -84,7 +78,6 @@
                 <div class="text-[9px] font-semibold text-blue-400 uppercase tracking-widest mt-0.5">AI Studio</div>
             </div>
         </div>
-
         <!-- Selectores en Desktop (Ocultos en móvil) -->
         <div class="hidden lg:flex items-center gap-2">
             <!-- Selector de Modelo Desktop -->
@@ -125,7 +118,6 @@
                     </button>
                 </div>
             </div>
-
             <!-- Selector de Rol Desktop -->
             <div class="relative dropdown-container">
                 <button onclick="toggleDropdown('dropdown-roles')" class="h-9 flex items-center gap-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 transition-all">
@@ -166,7 +158,6 @@
                 </div>
             </div>
         </div>
-
         <!-- Insignia de Plan Activo / Créditos (Header Derecho) -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <!-- Botón Referidos Desktop -->
@@ -174,14 +165,12 @@
                 <i class="fa-solid fa-gift"></i>
                 <span>+2 Créditos</span>
             </button>
-
             <!-- Badge del Plan / Insignia Activa -->
             <div id="badge-plan-status" class="flex items-center">
                 <!-- Inyectado por JavaScript -->
             </div>
         </div>
     </header>
-
     <!-- Barra de Selección Móvil (Compacta debajo del Header) -->
     <div class="lg:hidden px-2.5 py-1.5 bg-[#0b101d] border-b border-white/5 flex gap-1.5 shrink-0 z-20">
         <!-- Selector Móvil Modelo -->
@@ -224,7 +213,6 @@
                 </button>
             </div>
         </div>
-
         <!-- Selector Móvil Rol -->
         <div class="relative dropdown-container flex-1 min-w-0">
             <button onclick="toggleDropdown('dropdown-roles-mobile')" class="w-full h-8 flex items-center justify-between gap-1.5 px-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-200">
@@ -267,12 +255,10 @@
             </div>
         </div>
     </div>
-
     <!-- ========================================== -->
     <!-- ÁREA DE CHAT PRINCIPAL                     -->
     <!-- ========================================== -->
     <main class="flex-1 flex overflow-hidden relative">
-
         <!-- PANEL DE CHAT -->
         <section class="flex-1 flex flex-col h-full bg-[#090d16] relative overflow-hidden">
             
@@ -291,7 +277,6 @@
                     </p>
                 </div>
             </div>
-
             <!-- BARRA DE ENTRADA FIJA INFERIOR (SIN SCROLLBAR INTERNO) -->
             <div class="shrink-0 p-2 sm:p-3.5 bg-[#0d1322]/95 border-t border-white/10 backdrop-blur-xl z-20">
                 <div class="max-w-4xl mx-auto">
@@ -304,7 +289,6 @@
                             <i class="fa-solid fa-xmark text-xs"></i>
                         </button>
                     </div>
-
                     <!-- Input Bar Rediseñada -->
                     <div class="flex items-end gap-1.5 sm:gap-2 bg-[#12192c] border border-white/15 focus-within:border-blue-500/60 rounded-2xl p-1.5 shadow-xl transition-all">
                         
@@ -313,7 +297,6 @@
                             <i class="fa-solid fa-paperclip text-sm sm:text-base"></i>
                         </button>
                         <input type="file" id="file-input" onchange="manejarSeleccionArchivo(event)" class="hidden" accept="image/*,.txt,.js,.py,.html,.css,.json,.pdf,.csv">
-
                         <!-- Textarea sin scrollbar -->
                         <textarea 
                             id="prompt-input" 
@@ -323,25 +306,20 @@
                             onkeydown="manejarEnter(event)" 
                             class="flex-1 bg-transparent text-slate-100 text-xs sm:text-sm focus:outline-none resize-none py-2 px-2 max-h-32 placeholder:text-slate-500 leading-relaxed overflow-hidden"
                         ></textarea>
-
                         <!-- Botón Enviar -->
                         <button onclick="enviarMensaje()" id="btn-enviar" title="Enviar mensaje" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-600/30 transition-all active:scale-95">
                             <i class="fa-solid fa-arrow-up text-sm sm:text-base"></i>
                         </button>
                     </div>
-
                     <div class="mt-1 flex items-center justify-between px-2 text-[10px] text-slate-500">
                         <span>Lumina Pro v3.5 · Contexto Multi-turno</span>
                         <button onclick="abrirModalReferidos()" class="sm:hidden text-emerald-400 hover:underline">
                             +2 Créditos gratis
                         </button>
                     </div>
-
                 </div>
             </div>
-
         </section>
-
         <!-- PANEL DE SANDBOX / CÓDIGO (Derecha) -->
         <aside id="sandbox-panel" class="hidden fixed inset-0 sm:relative sm:w-1/2 lg:w-5/12 bg-[#0c111e] border-l border-white/10 z-40 flex flex-col animate-fade-in">
             <div class="h-11 border-b border-white/10 px-3.5 flex items-center justify-between bg-[#111827]">
@@ -367,9 +345,7 @@
                 <textarea id="sandbox-code-editor" readonly class="flex-1 bg-transparent p-2 text-xs font-mono text-emerald-400 resize-none focus:outline-none overflow-y-auto"></textarea>
             </div>
         </aside>
-
     </main>
-
     <!-- ========================================== -->
     <!-- MODAL DE SUSCRIPCIÓN (PROPORCIÓN MÓVIL EXACTA) -->
     <!-- ========================================== -->
@@ -381,13 +357,11 @@
                 <button onclick="cerrarModalPlanes()" class="absolute right-4 top-4 w-8 h-8 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors flex items-center justify-center">
                     <i class="fa-solid fa-xmark text-base"></i>
                 </button>
-
                 <!-- Encabezado del Modal -->
                 <div class="text-center pt-2 px-2">
                     <h3 class="text-base sm:text-lg font-bold text-white tracking-tight">Desbloquea Lumina Pro</h3>
                     <p class="text-xs text-slate-400 mt-1 leading-relaxed">Accede a todos los modelos avanzados sin restricciones de créditos.</p>
                 </div>
-
                 <!-- CONTENEDOR DE TARJETAS -->
                 <div class="space-y-3.5">
                     
@@ -428,7 +402,6 @@
                             <span>Adquirir por $1.00</span>
                         </button>
                     </div>
-
                     <!-- TARJETA 2: PASE MENSUAL VIP -->
                     <div class="rounded-2xl border border-blue-400/40 bg-gradient-to-b from-[#122244] to-[#0a1329] p-4 relative shadow-xl">
                         <!-- Cinta Más Popular -->
@@ -471,9 +444,7 @@
                             <span>Adquirir por $2.50</span>
                         </button>
                     </div>
-
                 </div>
-
                 <!-- CANJEAR CLAVE -->
                 <div class="rounded-xl border border-white/10 bg-black/40 p-3 space-y-2">
                     <div class="flex items-center justify-between text-xs">
@@ -487,11 +458,9 @@
                         </button>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
-
     <!-- MODAL DE REFERIDOS -->
     <div id="modal-referidos" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto animate-fade-in">
         <div class="bg-[#0f172a] border border-white/15 rounded-2xl w-full max-w-sm p-4 sm:p-5 shadow-2xl relative space-y-3.5 my-auto">
@@ -520,7 +489,6 @@
             </div>
         </div>
     </div>
-
     <!-- TOAST NOTIFICACIONES -->
     <div id="toast-msg" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none transition-all duration-300 translate-y-24 opacity-0">
         <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800/95 border border-white/15 text-xs text-white shadow-2xl backdrop-blur-md">
@@ -528,14 +496,12 @@
             <span id="toast-text">Notificación</span>
         </div>
     </div>
-
     <!-- ========================================== -->
     <!-- MOTOR JAVASCRIPT                           -->
     <!-- ========================================== -->
     <script>
         const SALT_SECRETO = 7391;
         const NUMERO_WHATSAPP = '50366793318';
-
         const MODELOS = {
             'gemini-2.5-flash': { 
                 nombre: 'Lumina Flash 2.5', 
@@ -559,7 +525,6 @@
                 desc: 'Rápido y ágil' 
             }
         };
-
         const ROLES = {
             general: {
                 nombre: 'Asistente General',
@@ -611,32 +576,26 @@
                 sistema: 'Eres un Auditor de Ciberseguridad de Lumina Pro. Identifica vulnerabilidades, riesgos y mitigaciones precisas.'
             }
         };
-
         let modeloActual = localStorage.getItem('lumina_selected_model') || 'gemini-3.5-flash-lite';
         let rolActual = localStorage.getItem('lumina_selected_role') || 'profesor';
         let adjuntoActual = null;
         let chatMemory = [];
         let cronometroActivo = null;
-
         document.addEventListener('DOMContentLoaded', () => {
             inicializarIdentidadYCreditos();
             inicializarSelectores();
             verificarEstadoSuscripcion();
         });
-
         function inicializarIdentidadYCreditos() {
             let deviceId = localStorage.getItem('lumina_device_id_v1');
             if (!deviceId || !/^\d{4}$/.test(deviceId)) {
                 deviceId = String(Math.floor(1000 + Math.random() * 9000));
                 localStorage.setItem('lumina_device_id_v1', deviceId);
             }
-
             const modalDevBadge = document.getElementById('modal-device-id');
             if (modalDevBadge) modalDevBadge.textContent = deviceId;
-
             const miIdRefTxt = document.getElementById('mi-id-referido-txt');
             if (miIdRefTxt) miIdRefTxt.textContent = deviceId;
-
             if (localStorage.getItem('lumina_trial_credits_v5') === null) {
                 localStorage.setItem('lumina_trial_credits_v5', '5');
             }
@@ -647,7 +606,6 @@
                 localStorage.setItem('lumina_claimed_refs_v1', JSON.stringify([]));
             }
         }
-
         function obtenerPlanActivo() {
             const raw = localStorage.getItem('lumina_plan_activo_v1');
             if (!raw) return null;
@@ -663,7 +621,6 @@
                 return null;
             }
         }
-
         // ==========================================
         // INSIGNIA SEGÚN LA LICENCIA
         // ==========================================
@@ -672,7 +629,6 @@
             const badgePlan = document.getElementById('badge-plan-status');
             const pillGratis = document.getElementById('pill-gratis');
             const refsUsados = Number(localStorage.getItem('lumina_referidos_count_v1') || 0);
-
             if (plan) {
                 const diasRestantes = Math.max(1, Math.ceil((Number(plan.expiraEn) - Date.now()) / 86400000));
                 const esVip = plan.tipo === 'mensual';
@@ -683,7 +639,6 @@
                 const fondoBorde = esVip 
                     ? 'bg-amber-500/10 border-amber-500/30' 
                     : 'bg-blue-500/10 border-blue-500/30';
-
                 badgePlan.innerHTML = `
                     <button onclick="abrirModalPlanes()" class="inline-flex items-center gap-1.5 px-2.5 py-1 sm:py-1.5 rounded-xl ${fondoBorde} border transition-all">
                         <i class="${iconoInsignia} ${colorInsignia} text-xs"></i>
@@ -707,22 +662,18 @@
                 }
             }
         }
-
         function canjearLicencia() {
             const input = document.getElementById('input-licencia');
             const clave = (input ? input.value : '').trim().toUpperCase();
             const deviceId = localStorage.getItem('lumina_device_id_v1');
-
             if (!clave) {
                 mostrarToast('Escribe tu clave de activación.', 'error');
                 return;
             }
-
             const idNum = Number.parseInt(deviceId, 10);
             const codigo7Esperado = `LP7-${((idNum * 19 + SALT_SECRETO) % 8999) + 1000}`;
             const codigo30Esperado = `LP30-${((idNum * 37 + SALT_SECRETO + 105) % 8999) + 1000}`;
             const ahora = Date.now();
-
             if (clave === codigo7Esperado) {
                 localStorage.setItem('lumina_plan_activo_v1', JSON.stringify({
                     tipo: 'semanal',
@@ -737,7 +688,6 @@
                 verificarEstadoSuscripcion();
                 return;
             }
-
             if (clave === codigo30Esperado) {
                 localStorage.setItem('lumina_plan_activo_v1', JSON.stringify({
                     tipo: 'mensual',
@@ -752,10 +702,8 @@
                 verificarEstadoSuscripcion();
                 return;
             }
-
             mostrarToast('Clave incorrecta para este dispositivo.', 'error');
         }
-
         function comprarPorWhatsApp(tipo) {
             const deviceId = localStorage.getItem('lumina_device_id_v1');
             const planText = tipo === 'semanal' 
@@ -764,12 +712,10 @@
             const mensaje = `Hola Lumina Pro, deseo adquirir el ${planText} para mi Dispositivo ID: ${deviceId}`;
             window.open(`https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`, '_blank');
         }
-
         function canjearReferido() {
             const input = document.getElementById('input-referido');
             const refId = (input ? input.value : '').trim();
             const myDeviceId = localStorage.getItem('lumina_device_id_v1');
-
             if (!/^\d{4}$/.test(refId)) {
                 mostrarToast('Ingresa un ID válido de 4 números.', 'error');
                 return;
@@ -778,10 +724,8 @@
                 mostrarToast('No puedes ingresar tu propio ID.', 'error');
                 return;
             }
-
             const claimed = JSON.parse(localStorage.getItem('lumina_claimed_refs_v1') || '[]');
             let refsUsados = Number(localStorage.getItem('lumina_referidos_count_v1') || 0);
-
             if (refsUsados >= 3) {
                 mostrarToast('Ya alcanzaste el máximo de 3 referidos.', 'error');
                 return;
@@ -790,51 +734,42 @@
                 mostrarToast('Ese ID ya fue canjeado.', 'error');
                 return;
             }
-
             claimed.push(refId);
             refsUsados += 1;
             const creditos = Number(localStorage.getItem('lumina_trial_credits_v5') || 0) + 2;
-
             localStorage.setItem('lumina_claimed_refs_v1', JSON.stringify(claimed));
             localStorage.setItem('lumina_referidos_count_v1', String(refsUsados));
             localStorage.setItem('lumina_trial_credits_v5', String(creditos));
-
             mostrarToast('¡Canje correcto! Recibiste +2 créditos.', 'success');
             if (input) input.value = '';
             cerrarModalReferidos();
             verificarEstadoSuscripcion();
         }
-
         // ==========================================
         // SELECTORES CON ÍCONOS Y DESCRIPCIÓN
         // ==========================================
         function inicializarSelectores() {
             const modelo = MODELOS[modeloActual] || MODELOS['gemini-3.5-flash-lite'];
             const rol = ROLES[rolActual] || ROLES.profesor;
-
             // Desktop
             const mName = document.getElementById('selected-model-name');
             const mIcon = document.getElementById('selected-model-icon');
             if (mName) mName.textContent = modelo.nombre;
             if (mIcon) mIcon.className = `fa-solid ${modelo.icono} ${modelo.color} text-xs`;
-
             const rName = document.getElementById('selected-role-name');
             const rIcon = document.getElementById('selected-role-icon');
             if (rName) rName.textContent = rol.nombre;
             if (rIcon) rIcon.className = `fa-solid ${rol.icono} ${rol.color} text-xs`;
-
             // Mobile
             const mMName = document.getElementById('selected-model-name-mobile');
             const mMIcon = document.getElementById('selected-model-icon-mobile');
             if (mMName) mMName.textContent = modelo.nombreCorto;
             if (mMIcon) mMIcon.className = `fa-solid ${modelo.icono} ${modelo.color} text-[11px]`;
-
             const rMName = document.getElementById('selected-role-name-mobile');
             const rMIcon = document.getElementById('selected-role-icon-mobile');
             if (rMName) rMName.textContent = rol.nombre;
             if (rMIcon) rMIcon.className = `fa-solid ${rol.icono} ${rol.color} text-[11px]`;
         }
-
         function cambiarModelo(key) {
             if (!MODELOS[key]) return;
             modeloActual = key;
@@ -843,7 +778,6 @@
             cerrarDropdowns();
             mostrarToast(`Modelo: ${MODELOS[key].nombre}`);
         }
-
         function cambiarRol(key) {
             if (!ROLES[key]) return;
             rolActual = key;
@@ -852,7 +786,6 @@
             cerrarDropdowns();
             mostrarToast(`Especialidad: ${ROLES[key].nombre}`);
         }
-
         function toggleDropdown(id) {
             const el = document.getElementById(id);
             if (!el) return;
@@ -860,17 +793,14 @@
             cerrarDropdowns();
             if (hidden) el.classList.remove('hidden');
         }
-
         function cerrarDropdowns() {
             document.querySelectorAll('.dropdown-menu').forEach(menu => menu.classList.add('hidden'));
         }
-
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.dropdown-container')) {
                 cerrarDropdowns();
             }
         });
-
         // ==========================================
         // AUTO-RESIZE DEL TEXTAREA SIN BARRAS DE SCROLL
         // ==========================================
@@ -881,14 +811,12 @@
             el.style.height = newHeight + 'px';
             el.style.overflowY = el.scrollHeight > 120 ? 'auto' : 'hidden';
         }
-
         function manejarEnter(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 enviarMensaje();
             }
         }
-
         // ==========================================
         // ENVÍO Y COMUNICACIÓN API CON MEMORIA
         // ==========================================
@@ -896,10 +824,8 @@
             const inputPrompt = document.getElementById('prompt-input');
             const promptTexto = (inputPrompt ? inputPrompt.value : '').trim();
             if (!promptTexto && !adjuntoActual) return;
-
             const plan = obtenerPlanActivo();
             let creditos = Number(localStorage.getItem('lumina_trial_credits_v5') || 0);
-
             if (!plan) {
                 if (creditos <= 0) {
                     abrirModalPlanes();
@@ -910,15 +836,12 @@
                 localStorage.setItem('lumina_trial_credits_v5', String(creditos));
                 verificarEstadoSuscripcion();
             }
-
             const adjuntoTemporal = adjuntoActual;
             quitarAdjunto();
             inputPrompt.value = '';
             autoResizeTextarea(inputPrompt);
-
             const welcome = document.getElementById('chat-welcome');
             if (welcome) welcome.style.display = 'none';
-
             const userParts = [];
             if (adjuntoTemporal) {
                 if (adjuntoTemporal.tipo === 'imagen') {
@@ -928,14 +851,11 @@
                 }
             }
             if (promptTexto) userParts.push({ text: promptTexto });
-
             renderizarBurbujaUsuario(promptTexto, adjuntoTemporal);
             chatMemory.push({ role: 'user', parts: userParts });
-
             const idRespuesta = `msg-${Date.now()}`;
             renderizarBurbujaEspera(idRespuesta);
             scrollChatAlFondo();
-
             try {
                 const response = await fetch('/api/gemini', {
                     method: 'POST',
@@ -946,21 +866,30 @@
                         history: podarHistorialParaEnvio(chatMemory)
                     })
                 });
-
                 const data = await response.json();
                 if (!response.ok || data.error) {
-                    throw new Error(data.error || 'No fue posible conectar con el servidor.');
+                    const mensajeError = typeof data.error === 'string'
+                        ? data.error
+                        : (data.error && data.error.message) || 'No fue posible conectar con el servidor.';
+                    throw new Error(mensajeError);
                 }
-
-                const textoGenerado = data.text || '';
+                const textoGenerado = extraerTextoRespuesta(data).trim();
+                if (!textoGenerado) {
+                    throw new Error('El modelo no devolvió texto. Intenta de nuevo o cambia de motor.');
+                }
                 chatMemory.push({ role: 'model', parts: [{ text: textoGenerado }] });
                 detenerCronometro();
                 renderizarRespuestaModelo(idRespuesta, textoGenerado);
                 desplazarAlPrincipioDeRespuesta(idRespuesta);
-
             } catch (err) {
                 detenerCronometro();
                 chatMemory.pop();
+                // Devolver el crédito si la respuesta falló (usuarios sin plan)
+                if (!plan) {
+                    const creditosActuales = Number(localStorage.getItem('lumina_trial_credits_v5') || 0);
+                    localStorage.setItem('lumina_trial_credits_v5', String(creditosActuales + 1));
+                    verificarEstadoSuscripcion();
+                }
                 const placeholder = document.getElementById(idRespuesta);
                 if (placeholder) {
                     placeholder.innerHTML = `
@@ -973,9 +902,29 @@
                 mostrarToast('Error al procesar la respuesta', 'error');
             }
         }
-
+        // Extrae el texto de la respuesta del proxy (formato simple o formato crudo de Gemini)
+        function extraerTextoRespuesta(data) {
+            if (!data) return '';
+            // Formato simplificado (por si el proxy lo devuelve así)
+            if (typeof data.text === 'string' && data.text.trim()) return data.text;
+            // Formato crudo de Google Gemini
+            const candidato = data.candidates && data.candidates[0];
+            const partes = candidato && candidato.content && Array.isArray(candidato.content.parts)
+                ? candidato.content.parts
+                : [];
+            // Se omiten las partes de "pensamiento" (thought) de los modelos 2.5/3.x
+            return partes
+                .filter(p => p && !p.thought && typeof p.text === 'string')
+                .map(p => p.text)
+                .join('');
+        }
+        // Gemini exige que el historial empiece con un turno del usuario
         function podarHistorialParaEnvio(historialCompleto) {
-            return historialCompleto.slice(-14).map((turno, index, arr) => {
+            let ventana = historialCompleto.slice(-14);
+            while (ventana.length && ventana[0].role !== 'user') {
+                ventana = ventana.slice(1);
+            }
+            return ventana.map((turno, index, arr) => {
                 if (index === arr.length - 1) return turno;
                 return {
                     role: turno.role,
@@ -983,14 +932,11 @@
                 };
             });
         }
-
         function renderizarBurbujaUsuario(texto, adjunto) {
             const contenedor = document.getElementById('chat-messages');
             if (!contenedor) return;
-
             const div = document.createElement('div');
             div.className = 'flex justify-end w-full animate-fade-in';
-
             let htmlAdjunto = '';
             if (adjunto) {
                 if (adjunto.tipo === 'imagen') {
@@ -999,7 +945,6 @@
                     htmlAdjunto = `<div class="mb-2 flex items-center gap-2 p-2 rounded-lg bg-black/20 text-xs text-blue-200"><i class="fa-solid fa-file-code"></i><span class="truncate max-w-[180px]">${escaparHTML(adjunto.nombre)}</span></div>`;
                 }
             }
-
             div.innerHTML = `
                 <div class="max-w-[85%] sm:max-w-[72%] bg-blue-600 text-white px-3.5 py-2.5 rounded-2xl rounded-br-xs shadow-md text-xs sm:text-sm leading-relaxed break-words">
                     ${htmlAdjunto}
@@ -1008,11 +953,9 @@
             `;
             contenedor.appendChild(div);
         }
-
         function renderizarBurbujaEspera(id) {
             const contenedor = document.getElementById('chat-messages');
             if (!contenedor) return;
-
             const div = document.createElement('div');
             div.className = 'flex justify-start w-full animate-fade-in scroll-mt-6';
             div.id = id;
@@ -1033,7 +976,6 @@
                 </div>
             `;
             contenedor.appendChild(div);
-
             const inicio = Date.now();
             detenerCronometro();
             cronometroActivo = setInterval(() => {
@@ -1041,24 +983,20 @@
                 if (timer) timer.textContent = `${((Date.now() - inicio) / 1000).toFixed(1)}s`;
             }, 100);
         }
-
         function detenerCronometro() {
             if (cronometroActivo) {
                 clearInterval(cronometroActivo);
                 cronometroActivo = null;
             }
         }
-
         // ==========================================
         // RENDERIZADO CON KATEX Y BLOQUES DE CÓDIGO
         // ==========================================
         function renderizarRespuestaModelo(id, textoCompleto) {
             const el = document.getElementById(id);
             if (!el) return;
-
             const { textoLimpio, bloquesCodigo } = extraerYProcesarCodigo(textoCompleto);
             let htmlBloques = '';
-
             bloquesCodigo.forEach((bloque, index) => {
                 const idCodigo = `code-${id}-${index}`;
                 window[idCodigo] = bloque.codigo;
@@ -1077,17 +1015,14 @@
                     </div>
                 `;
             });
-
             el.innerHTML = `
                 <div class="max-w-[94%] sm:max-w-[85%] bg-slate-900/90 text-slate-100 px-3.5 py-3.5 rounded-2xl rounded-bl-xs border border-white/10 text-xs sm:text-sm leading-relaxed shadow-lg">
                     <div class="message-math break-words space-y-1.5">${renderizarMarkdownYMatematicas(textoLimpio)}</div>
                     ${htmlBloques}
                 </div>
             `;
-
             renderizarMatematicas(el);
         }
-
         function extraerYProcesarCodigo(texto) {
             const bloquesCodigo = [];
             const regex = /```([a-zA-Z0-9_+\-]*)\n?([\s\S]*?)```/g;
@@ -1102,12 +1037,10 @@
             });
             return { textoLimpio, bloquesCodigo };
         }
-
         function renderizarMarkdownYMatematicas(texto) {
             if (!texto) return '';
             const bloques = [];
             let salida = escaparHTML(texto);
-
             salida = salida.replace(/`([^`\n]+)`/g, '<code class="rounded bg-white/10 px-1 py-0.5 font-mono text-[0.9em] text-cyan-200">$1</code>');
             salida = salida.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
             salida = salida.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, '$1<em class="text-slate-200">$2</em>');
@@ -1118,10 +1051,8 @@
             salida = salida.replace(/\n{2,}/g, '</p><p class="mt-2">');
             salida = salida.replace(/\n/g, '<br>');
             salida = `<p>${salida}</p>`;
-
             return salida;
         }
-
         function renderizarMatematicas(contenedor) {
             if (!contenedor || typeof renderMathInElement !== 'function') return;
             renderMathInElement(contenedor, {
@@ -1136,14 +1067,12 @@
                 ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
             });
         }
-
         function desplazarAlPrincipioDeRespuesta(id) {
             setTimeout(() => {
                 const target = document.getElementById(id);
                 if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 60);
         }
-
         function escaparHTML(value) {
             return String(value == null ? '' : value)
                 .replace(/&/g, '&amp;')
@@ -1152,31 +1081,25 @@
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
         }
-
         function copiarCodigoMemoria(idMemoria) {
             const codigo = window[idMemoria];
             if (!codigo) return;
             navigator.clipboard.writeText(codigo).then(() => mostrarToast('Código copiado al portapapeles', 'success'));
         }
-
         function copiarCodigoSandbox() {
             const editor = document.getElementById('sandbox-code-editor');
             if (!editor || !editor.value) return;
             navigator.clipboard.writeText(editor.value).then(() => mostrarToast('Código copiado al portapapeles', 'success'));
         }
-
         function abrirSandboxDesdeChat(idMemoria) {
             const codigo = window[idMemoria];
             if (!codigo) return;
-
             const panel = document.getElementById('sandbox-panel');
             const iframe = document.getElementById('sandbox-iframe');
             const editor = document.getElementById('sandbox-code-editor');
             if (!panel || !iframe) return;
-
             panel.classList.remove('hidden');
             if (editor) editor.value = codigo;
-
             let contenido = codigo;
             if (!/<!doctype html>|<html[\s>]/i.test(codigo)) {
                 contenido = `<!DOCTYPE html>
@@ -1193,12 +1116,10 @@
             }
             iframe.srcdoc = contenido;
         }
-
         function cerrarVistaCodigoMovil() {
             const panel = document.getElementById('sandbox-panel');
             if (panel) panel.classList.add('hidden');
         }
-
         function manejarSeleccionArchivo(e) {
             const archivo = e.target.files && e.target.files[0];
             if (!archivo) return;
@@ -1207,12 +1128,10 @@
                 e.target.value = '';
                 return;
             }
-
             const nombre = archivo.name;
             const extension = nombre.split('.').pop().toLowerCase();
             const esImagen = ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(extension);
             const reader = new FileReader();
-
             if (esImagen) {
                 reader.onload = () => {
                     adjuntoActual = {
@@ -1236,10 +1155,8 @@
                 };
                 reader.readAsText(archivo);
             }
-
             e.target.value = '';
         }
-
         function mostrarPillAdjunto(nombre, icono) {
             const pill = document.getElementById('attachment-preview-pill');
             const label = document.getElementById('attachment-preview-name');
@@ -1249,47 +1166,38 @@
             icon.className = `fa-solid ${icono} text-xs text-blue-400`;
             pill.classList.remove('hidden');
         }
-
         function quitarAdjunto() {
             adjuntoActual = null;
             const pill = document.getElementById('attachment-preview-pill');
             if (pill) pill.classList.add('hidden');
         }
-
         function abrirModalPlanes() {
             cerrarModalReferidos();
             document.getElementById('modal-planes').classList.remove('hidden');
         }
-
         function cerrarModalPlanes() {
             document.getElementById('modal-planes').classList.add('hidden');
         }
-
         function abrirModalReferidos() {
             cerrarModalPlanes();
             document.getElementById('modal-referidos').classList.remove('hidden');
         }
-
         function cerrarModalReferidos() {
             document.getElementById('modal-referidos').classList.add('hidden');
         }
-
         function scrollChatAlFondo() {
             const pane = document.getElementById('chat-messages');
             if (pane) pane.scrollTop = pane.scrollHeight;
         }
-
         function mostrarToast(mensaje, tipo = 'info') {
             const toast = document.getElementById('toast-msg');
             const toastText = document.getElementById('toast-text');
             const toastIcon = document.getElementById('toast-icon');
             if (!toast || !toastText || !toastIcon) return;
-
             toastText.textContent = mensaje;
             if (tipo === 'success') toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-xs';
             else if (tipo === 'error') toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400 text-xs';
             else toastIcon.className = 'fa-solid fa-circle-info text-blue-400 text-xs';
-
             toast.classList.remove('translate-y-24', 'opacity-0');
             toast.classList.add('translate-y-0', 'opacity-100');
             clearTimeout(mostrarToast._timer);
