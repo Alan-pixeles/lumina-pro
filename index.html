@@ -482,21 +482,34 @@
                     <i class="fa-solid fa-gift text-xl"></i>
                 </div>
                 <h3 class="text-base font-bold text-white">Créditos de Regalo</h3>
-                <p class="text-xs text-slate-400">Ingresa el ID de un amigo para ganar +2 créditos gratis (máximo 3 amigos).</p>
+                <p class="text-xs text-slate-400">Comparte tu link. Por cada amigo que haga su primera consulta desde tu link, recibes +2 créditos (máximo 3 amigos).</p>
             </div>
             <div class="p-2.5 bg-white/5 rounded-xl border border-white/10 text-center">
                 <div class="text-[10px] text-slate-400 uppercase tracking-wider">Tu ID de Dispositivo</div>
                 <div id="mi-id-referido-txt" class="text-xl font-mono font-bold text-emerald-400 tracking-wider">----</div>
             </div>
+            <div id="ref-progreso-bloque" class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300">Amigos que usaron tu link</span>
+                    <span id="ref-progreso-txt" class="font-mono font-semibold text-emerald-400">0 de 3 amigos</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div id="ref-progreso-barra" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
             <div class="space-y-1.5">
-                <label class="text-xs font-medium text-slate-300">ID del amigo:</label>
+                <label class="text-xs font-medium text-slate-300">Tu link de invitación:</label>
                 <div class="flex gap-2">
-                    <input type="text" id="input-referido" maxlength="4" placeholder="Ej: 4821" class="flex-1 bg-white/5 border border-white/15 focus:border-emerald-500 text-sm px-3 py-2 rounded-lg text-white font-mono uppercase text-center outline-none">
-                    <button onclick="canjearReferido()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors">
-                        Canjear
+                    <input type="text" id="ref-link-txt" readonly class="flex-1 min-w-0 bg-white/5 border border-white/15 text-[11px] px-2.5 py-2 rounded-lg text-slate-200 font-mono outline-none">
+                    <button onclick="copiarLinkReferido()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
+                        Copiar
                     </button>
                 </div>
             </div>
+            <button onclick="compartirReferidoWhatsApp()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span>Enviar por WhatsApp</span>
+            </button>
         </div>
     </div>
     <!-- MODAL DE HISTORIAL -->
@@ -532,6 +545,12 @@
         // Clave de versiones anteriores: ya no se usa para reabrir chats, solo se limpia al cargar
         const CLAVE_CHAT_ACTIVO = 'lumina_chat_activo_v1';
         const MAX_CONVERSACIONES = 20;
+        // Referidos: el conteo y la validación viven en el servidor (api/referidos.js)
+        const MAX_REFERIDOS = 3;
+        const CLAVE_DEVICE_ID = 'lumina_device_id_v1';
+        const CLAVE_REF_PENDIENTE = 'lumina_ref_pendiente_v2';
+        const CLAVE_REF_REGISTRADO = 'lumina_ref_registrado_v2';
+        const CLAVE_REF_TOTAL = 'lumina_ref_total_v2';
         const MODELOS = {
             'gemini-2.5-flash': { 
                 nombre: 'Lumina Flash 2.5', 
@@ -624,10 +643,12 @@
         let enviando = false;
         document.addEventListener('DOMContentLoaded', () => {
             inicializarIdentidadYCreditos();
+            capturarReferidoDesdeURL();
             inicializarSelectores();
             verificarEstadoSuscripcion();
             iniciarSinChatAbierto();
             rotarBienvenida();
+            sincronizarReferidos();
         });
         function rotarBienvenida() {
             const titulo = document.querySelector('#chat-welcome h2');
@@ -845,10 +866,10 @@
             }
         }
         function inicializarIdentidadYCreditos() {
-            let deviceId = localStorage.getItem('lumina_device_id_v1');
+            let deviceId = localStorage.getItem(CLAVE_DEVICE_ID);
             if (!deviceId || !/^\d{4}$/.test(deviceId)) {
                 deviceId = String(Math.floor(1000 + Math.random() * 9000));
-                localStorage.setItem('lumina_device_id_v1', deviceId);
+                localStorage.setItem(CLAVE_DEVICE_ID, deviceId);
             }
             const modalDevBadge = document.getElementById('modal-device-id');
             if (modalDevBadge) modalDevBadge.textContent = deviceId;
@@ -856,12 +877,6 @@
             if (miIdRefTxt) miIdRefTxt.textContent = deviceId;
             if (localStorage.getItem('lumina_trial_credits_v5') === null) {
                 localStorage.setItem('lumina_trial_credits_v5', '5');
-            }
-            if (localStorage.getItem('lumina_referidos_count_v1') === null) {
-                localStorage.setItem('lumina_referidos_count_v1', '0');
-            }
-            if (localStorage.getItem('lumina_claimed_refs_v1') === null) {
-                localStorage.setItem('lumina_claimed_refs_v1', JSON.stringify([]));
             }
         }
         // ==========================================
@@ -871,7 +886,7 @@
             const plan = obtenerPlanActivo();
             const badgePlan = document.getElementById('badge-plan-status');
             const pillGratis = document.getElementById('pill-gratis');
-            const refsUsados = Number(localStorage.getItem('lumina_referidos_count_v1') || 0);
+            const refsUsados = Number(localStorage.getItem(CLAVE_REF_TOTAL) || 0);
             if (plan) {
                 const diasRestantes = Math.max(1, Math.ceil((Number(plan.expiraEn) - Date.now()) / 86400000));
                 const esVip = plan.tipo === 'mensual';
@@ -904,18 +919,18 @@
             // Se usa display en línea porque el botón ya trae la clase "hidden" (para móvil) y
             // "sm:inline-flex" la anula en pantallas anchas; el estilo en línea se impone a ambas.
             if (pillGratis) {
-                pillGratis.style.display = (!!plan || refsUsados >= 3) ? 'none' : '';
+                pillGratis.style.display = (!!plan || refsUsados >= MAX_REFERIDOS) ? 'none' : '';
             }
             // Botón de créditos móvil: visible solo sin plan y con referidos disponibles
             const btnCreditosMovil = document.getElementById('btn-creditos-movil');
             if (btnCreditosMovil) {
-                btnCreditosMovil.classList.toggle('hidden', !!plan || refsUsados >= 3);
+                btnCreditosMovil.classList.toggle('hidden', !!plan || refsUsados >= MAX_REFERIDOS);
             }
         }
         function canjearLicencia() {
             const input = document.getElementById('input-licencia');
             const clave = (input ? input.value : '').trim().toUpperCase();
-            const deviceId = localStorage.getItem('lumina_device_id_v1');
+            const deviceId = localStorage.getItem(CLAVE_DEVICE_ID);
             if (!clave) {
                 mostrarToast('Escribe tu clave de activación.', 'error');
                 return;
@@ -955,45 +970,111 @@
             mostrarToast('Clave incorrecta para este dispositivo.', 'error');
         }
         function comprarPorWhatsApp(tipo) {
-            const deviceId = localStorage.getItem('lumina_device_id_v1');
+            const deviceId = localStorage.getItem(CLAVE_DEVICE_ID);
             const planText = tipo === 'semanal' 
                 ? 'Pase Semanal ($1.00 USD - 7 días)' 
                 : 'Pase Mensual VIP ($2.50 USD - 30 días)';
             const mensaje = `Hola Lumina Pro, deseo adquirir el ${planText} para mi Dispositivo ID: ${deviceId}`;
             window.open(`https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`, '_blank');
         }
-        function canjearReferido() {
-            const input = document.getElementById('input-referido');
-            const refId = (input ? input.value : '').trim();
-            const myDeviceId = localStorage.getItem('lumina_device_id_v1');
-            if (!/^\d{4}$/.test(refId)) {
-                mostrarToast('Ingresa un ID válido de 4 números.', 'error');
-                return;
+        // ==========================================
+        // REFERIDOS (CONTROL EN SERVIDOR)
+        // ==========================================
+        // Llama al endpoint de referidos. Lanza error si no hay respuesta válida.
+        async function llamarReferidos(payload) {
+            const response = await fetch('/api/referidos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error(`Referidos HTTP ${response.status}`);
+            return response.json();
+        }
+        // Guarda el ID de quien invitó (desde ?ref=) y limpia la URL.
+        // Solo se guarda si no es el propio ID y si este dispositivo aún no fue registrado como invitado.
+        function capturarReferidoDesdeURL() {
+            const params = new URLSearchParams(window.location.search);
+            const ref = params.get('ref');
+            if (!ref) return;
+            history.replaceState(null, '', window.location.pathname);
+            const miId = localStorage.getItem(CLAVE_DEVICE_ID);
+            if (!/^\d{4}$/.test(ref) || ref === miId) return;
+            if (localStorage.getItem(CLAVE_REF_REGISTRADO)) return;
+            localStorage.setItem(CLAVE_REF_PENDIENTE, ref);
+        }
+        // Se llama tras una consulta exitosa. Registra al invitado una sola vez.
+        async function registrarReferidoPendiente() {
+            const refId = localStorage.getItem(CLAVE_REF_PENDIENTE);
+            if (!refId || localStorage.getItem(CLAVE_REF_REGISTRADO)) return;
+            const miId = localStorage.getItem(CLAVE_DEVICE_ID);
+            try {
+                const resultado = await llamarReferidos({ action: 'registrar', miId, refId });
+                // Si el invitador aún no existe en el servidor, se reintenta en la siguiente consulta
+                if (resultado && resultado.motivo === 'referidor_desconocido') return;
+                localStorage.setItem(CLAVE_REF_REGISTRADO, '1');
+                localStorage.removeItem(CLAVE_REF_PENDIENTE);
+            } catch (e) {
+                // Sin respuesta del servidor: queda pendiente para reintentar
             }
-            if (refId === myDeviceId) {
-                mostrarToast('No puedes ingresar tu propio ID.', 'error');
-                return;
+        }
+        // Pide al servidor cuántos amigos usaron el link y aplica +2 créditos por cada uno nuevo.
+        // Solo aplica créditos a usuarios sin plan; con plan no se consume nada.
+        async function sincronizarReferidos() {
+            if (obtenerPlanActivo()) return;
+            const miId = localStorage.getItem(CLAVE_DEVICE_ID);
+            try {
+                const resultado = await llamarReferidos({ action: 'sincronizar', miId });
+                localStorage.setItem(CLAVE_REF_TOTAL, String(resultado.total || 0));
+                if (resultado.nuevos > 0) {
+                    const bonus = resultado.nuevos * 2;
+                    const creditos = Number(localStorage.getItem('lumina_trial_credits_v5') || 0) + bonus;
+                    localStorage.setItem('lumina_trial_credits_v5', String(creditos));
+                    mostrarToast(`¡Un amigo usó tu link! +${bonus} créditos.`, 'success');
+                }
+            } catch (e) {
+                // Sin conexión con el servidor: se conserva el último valor conocido
             }
-            const claimed = JSON.parse(localStorage.getItem('lumina_claimed_refs_v1') || '[]');
-            let refsUsados = Number(localStorage.getItem('lumina_referidos_count_v1') || 0);
-            if (refsUsados >= 3) {
-                mostrarToast('Ya alcanzaste el máximo de 3 referidos.', 'error');
-                return;
-            }
-            if (claimed.includes(refId)) {
-                mostrarToast('Ese ID ya fue canjeado.', 'error');
-                return;
-            }
-            claimed.push(refId);
-            refsUsados += 1;
-            const creditos = Number(localStorage.getItem('lumina_trial_credits_v5') || 0) + 2;
-            localStorage.setItem('lumina_claimed_refs_v1', JSON.stringify(claimed));
-            localStorage.setItem('lumina_referidos_count_v1', String(refsUsados));
-            localStorage.setItem('lumina_trial_credits_v5', String(creditos));
-            mostrarToast('¡Canje correcto! Recibiste +2 créditos.', 'success');
-            if (input) input.value = '';
-            cerrarModalReferidos();
             verificarEstadoSuscripcion();
+            renderizarProgresoReferidos();
+        }
+        function construirLinkReferido() {
+            const miId = localStorage.getItem(CLAVE_DEVICE_ID) || '';
+            return `${window.location.origin}${window.location.pathname}?ref=${miId}`;
+        }
+        function renderizarProgresoReferidos() {
+            const total = Math.min(Number(localStorage.getItem(CLAVE_REF_TOTAL) || 0), MAX_REFERIDOS);
+            const txt = document.getElementById('ref-progreso-txt');
+            if (txt) txt.textContent = `${total} de ${MAX_REFERIDOS} amigos`;
+            const barra = document.getElementById('ref-progreso-barra');
+            if (barra) barra.style.width = `${(total / MAX_REFERIDOS) * 100}%`;
+            // La barra solo se muestra a usuarios sin plan
+            const bloque = document.getElementById('ref-progreso-bloque');
+            if (bloque) bloque.classList.toggle('hidden', !!obtenerPlanActivo());
+            const link = document.getElementById('ref-link-txt');
+            if (link) link.value = construirLinkReferido();
+        }
+        function copiarLinkReferido() {
+            const link = construirLinkReferido();
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(link)
+                    .then(() => mostrarToast('Link copiado al portapapeles', 'success'))
+                    .catch(() => mostrarToast('No se pudo copiar el link.', 'error'));
+                return;
+            }
+            // Respaldo para navegadores sin Clipboard API
+            const input = document.getElementById('ref-link-txt');
+            if (input) {
+                input.removeAttribute('readonly');
+                input.select();
+            }
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            if (input) input.setAttribute('readonly', '');
+            mostrarToast(ok ? 'Link copiado al portapapeles' : 'No se pudo copiar el link.', ok ? 'success' : 'error');
+        }
+        function compartirReferidoWhatsApp() {
+            const mensaje = `Prueba Lumina Pro, una suite de inteligencia artificial. Entra con mi link: ${construirLinkReferido()}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank');
         }
         // ==========================================
         // SELECTORES CON ÍCONOS Y DESCRIPCIÓN
@@ -1134,6 +1215,8 @@
                 detenerCronometro();
                 renderizarRespuestaModelo(idRespuesta, textoGenerado);
                 desplazarAlPrincipioDeRespuesta(idRespuesta);
+                // Primera consulta exitosa: cuenta para el referidor si llegó desde un link
+                registrarReferidoPendiente();
             } catch (err) {
                 detenerCronometro();
                 chatMemory.pop();
@@ -1445,7 +1528,10 @@
         function abrirModalReferidos() {
             cerrarModalPlanes();
             cerrarModalHistorial();
+            renderizarProgresoReferidos();
             document.getElementById('modal-referidos').classList.remove('hidden');
+            // Actualiza el conteo desde el servidor cada vez que se abre
+            sincronizarReferidos();
         }
         function cerrarModalReferidos() {
             document.getElementById('modal-referidos').classList.add('hidden');
