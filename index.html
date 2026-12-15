@@ -544,7 +544,6 @@
     <!-- MOTOR JAVASCRIPT                           -->
     <!-- ========================================== -->
     <script>
-        const SALT_SECRETO = 7391;
         const NUMERO_WHATSAPP = '50366793318';
         const CLAVE_HISTORIAL = 'lumina_historial_v1';
         // Clave de versiones anteriores: ya no se usa para reabrir chats, solo se limpia al cargar
@@ -646,6 +645,7 @@
         let conversacionActual = null;
         let cronometroActivo = null;
         let enviando = false;
+        let canjeandoLicencia = false;
         document.addEventListener('DOMContentLoaded', () => {
             inicializarIdentidadYCreditos();
             capturarReferidoDesdeURL();
@@ -937,7 +937,13 @@
                 btnCreditosMovil.classList.toggle('hidden', !!plan || refsUsados >= MAX_REFERIDOS);
             }
         }
-        function canjearLicencia() {
+        // ==========================================
+        // ACTIVACIÓN DE PASES (VALIDACIÓN EN SERVIDOR)
+        // ==========================================
+        // La clave se envía a /api/activar, que la verifica con LICENCIA_SECRET.
+        // El navegador ya no calcula ni conoce ninguna fórmula de claves.
+        async function canjearLicencia() {
+            if (canjeandoLicencia) return;
             const input = document.getElementById('input-licencia');
             const clave = (input ? input.value : '').trim().toUpperCase();
             const deviceId = localStorage.getItem(CLAVE_DEVICE_ID);
@@ -945,39 +951,35 @@
                 mostrarToast('Escribe tu clave de activación.', 'error');
                 return;
             }
-            const idNum = Number.parseInt(deviceId, 10);
-            const codigo7Esperado = `LP7-${((idNum * 19 + SALT_SECRETO) % 8999) + 1000}`;
-            const codigo30Esperado = `LP30-${((idNum * 37 + SALT_SECRETO + 105) % 8999) + 1000}`;
-            const ahora = Date.now();
-            if (clave === codigo7Esperado) {
+            canjeandoLicencia = true;
+            try {
+                const response = await fetch('/api/activar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ deviceId, clave })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || !data.ok) {
+                    mostrarToast(data.error || 'Clave incorrecta para este dispositivo.', 'error');
+                    return;
+                }
                 localStorage.setItem('lumina_plan_activo_v1', JSON.stringify({
-                    tipo: 'semanal',
-                    nombre: 'Pase Semanal',
+                    tipo: data.tipo,
+                    nombre: data.nombre,
                     clave,
-                    activadoEn: ahora,
-                    expiraEn: ahora + (7 * 86400000)
+                    activadoEn: Date.now(),
+                    expiraEn: data.expiraEn
                 }));
-                mostrarToast('¡Pase Semanal activado por 7 días!', 'success');
+                const esVip = data.tipo === 'mensual';
+                mostrarToast(esVip ? '¡Pase VIP activado por 30 días!' : '¡Pase Semanal activado por 7 días!', 'success');
                 if (input) input.value = '';
                 cerrarModalPlanes();
                 verificarEstadoSuscripcion();
-                return;
+            } catch (e) {
+                mostrarToast('No se pudo verificar la clave. Revisa tu conexión.', 'error');
+            } finally {
+                canjeandoLicencia = false;
             }
-            if (clave === codigo30Esperado) {
-                localStorage.setItem('lumina_plan_activo_v1', JSON.stringify({
-                    tipo: 'mensual',
-                    nombre: 'Pase Mensual VIP',
-                    clave,
-                    activadoEn: ahora,
-                    expiraEn: ahora + (30 * 86400000)
-                }));
-                mostrarToast('¡Pase VIP activado por 30 días!', 'success');
-                if (input) input.value = '';
-                cerrarModalPlanes();
-                verificarEstadoSuscripcion();
-                return;
-            }
-            mostrarToast('Clave incorrecta para este dispositivo.', 'error');
         }
         function comprarPorWhatsApp(tipo) {
             const deviceId = localStorage.getItem(CLAVE_DEVICE_ID);
