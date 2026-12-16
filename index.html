@@ -555,6 +555,8 @@
         const CLAVE_REF_PENDIENTE = 'lumina_ref_pendiente_v2';
         const CLAVE_REF_REGISTRADO = 'lumina_ref_registrado_v2';
         const CLAVE_REF_TOTAL = 'lumina_ref_total_v2';
+        // Códigos que devuelve el servidor cuando el pase ya no sirve: se retira del dispositivo
+        const PASE_RECHAZADO = ['pase_vencido', 'pase_invalido'];
         const MODELOS = {
             'gemini-2.5-flash': { 
                 nombre: 'Lumina Flash 2.5', 
@@ -1206,13 +1208,21 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
+                        deviceId: localStorage.getItem(CLAVE_DEVICE_ID),
+                        clave: plan ? plan.clave : null,
                         model: modeloActual,
                         systemInstruction: ROLES[rolActual].sistema,
                         history: podarHistorialParaEnvio(chatMemory)
                     })
                 });
-                const data = await response.json();
+                const data = await response.json().catch(() => ({}));
                 if (!response.ok || data.error) {
+                    // El servidor rechazó el pase (vencido o inválido): se retira del dispositivo
+                    if (PASE_RECHAZADO.includes(data.codigo)) {
+                        localStorage.removeItem('lumina_plan_activo_v1');
+                        verificarEstadoSuscripcion();
+                        abrirModalPlanes();
+                    }
                     const mensajeError = typeof data.error === 'string'
                         ? data.error
                         : (data.error && data.error.message) || 'No fue posible conectar con el servidor.';
