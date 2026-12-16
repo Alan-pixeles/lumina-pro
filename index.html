@@ -1217,8 +1217,10 @@
                 });
                 const data = await response.json().catch(() => ({}));
                 if (!response.ok || data.error) {
-                    // El servidor rechazó el pase (vencido o inválido): se retira del dispositivo
-                    if (PASE_RECHAZADO.includes(data.codigo)) {
+                    // El servidor rechazó el pase (vencido o inválido): se retira del dispositivo y se abren los planes.
+                    // Se acepta el código del servidor o el estado 403, que solo usa la verificación de pases.
+                    const pasePerdido = PASE_RECHAZADO.includes(data.codigo) || response.status === 403;
+                    if (pasePerdido) {
                         localStorage.removeItem('lumina_plan_activo_v1');
                         verificarEstadoSuscripcion();
                         abrirModalPlanes();
