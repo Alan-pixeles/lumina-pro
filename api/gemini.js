@@ -1,30 +1,50 @@
+import admin from 'firebase-admin';
+import { validarClave } from '../lib/licencias.js';
+
 const TIMEOUT_POR_INTENTO = 20000;   // ms por cada modelo intentado
 const PRESUPUESTO_TOTAL = 45000;     // ms máximos para toda la petición
 const TTL_CACHE = 10 * 60 * 1000;    // 10 min de caché para la lista de modelos
 const MAX_INTENTOS = 4;
-
 // Modelo que envía el frontend -> nivel de respaldo
 const NIVEL_POR_MODELO = {
     'gemini-2.5-flash': 'flash',
     'gemini-3.5-flash': 'pro',
     'gemini-3.5-flash-lite': 'lite'
 };
-
 // Modelos de respaldo por nivel (solo nombres que existen para esta clave)
 const PREFERIDOS = {
     flash: ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'],
     lite: ['gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash'],
     pro: ['gemini-pro-latest', 'gemini-2.5-flash', 'gemini-flash-latest']
 };
-
 let cacheModelos = null;
 let cacheModelosTiempo = 0;
+let dbFirestore = null;
 
 function obtenerClaves() {
     return (process.env.GEMINI_API_KEY || '')
         .split(',')
         .map(k => k.trim())
         .filter(Boolean);
+}
+
+// Inicializa Firebase una sola vez (misma variable que usan activar, crm y referidos)
+function obtenerDb() {
+    if (!dbFirestore) {
+        if (!admin.apps.length) {
+            const cuenta = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+            admin.initializeApp({ credential: admin.credential.cert(cuenta) });
+        }
+        dbFirestore = admin.firestore();
+    }
+    return dbFirestore;
+}
+
+function convertirAMilisegundos(valor) {
+    if (typeof valor === 'number') return valor;
+    if (valor && typeof valor.toMillis === 'function') return valor.toMillis();
+    const n = Number(valor);
+    return Number.isFinite(n) ? n : 0;
 }
 
 async function fetchConTimeout(url, opciones, ms) {
@@ -37,7 +57,51 @@ async function fetchConTimeout(url, opciones, ms) {
     }
 }
 
-// Devuelve los nombres de modelos que soportan generateContent (con caché)
+// Verifica el pase en el servidor.
+// Devuelve null si el pase es válido, o { status, codigo, error } si debe rechazarse.
+// Lanza error si Firestore no responde (en ese caso no se borra el pase del dispositivo).
+async function verificarPase(deviceId, clave) {
+    const id = String(deviceId || '');
+    const claveCanonica = String(clave || '').trim().toUpperCase();
+    const invalido = {
+        status: 403,
+        codigo: 'pase_invalido',
+        error: 'Clave incorrecta para este dispositivo. Vuelve a activar tu clave.'
+    };
+    if (!/^\d{4}$/.test(id) || !claveCanonica) return invalido;
+
+    let tipo = null;
+    try {
+        tipo = validarClave(id, claveCanonica);
+    } catch (e) {
+        tipo = null;
+    }
+    if (!tipo) return invalido;
+
+    const snap = await obtenerDb().collection('licencias_activadas').doc(claveCanonica).get();
+    if (!snap.exists) {
+        return {
+            status: 403,
+            codigo: 'pase_invalido',
+            error: 'Tu pase no está activado en el servidor. Vuelve a escribir tu clave en Planes para activarlo.'
+        };
+    }
+
+    const datos = snap.data() || {};
+    if (datos.deviceId && String(datos.deviceId) !== id) return invalido;
+
+    const expiraEn = convertirAMilisegundos(datos.expiraEn);
+    if (!expiraEn || Date.now() >= expiraEn) {
+        return {
+            status: 403,
+            codigo: 'pase_vencido',
+            error: 'Tu pase venció. Adquiere uno nuevo para seguir usando Lumina Pro.'
+        };
+    }
+
+    return null;
+}
+
 async function listarModelos(apiKey) {
     const ahora = Date.now();
     if (cacheModelos && ahora - cacheModelosTiempo < TTL_CACHE) return cacheModelos;
@@ -123,6 +187,20 @@ export default async function handler(req, res) {
     }
     body = body || {};
 
+    // Control del pase: si el dispositivo envía una clave, se verifica en el servidor.
+    // Sin clave se trata como usuario de créditos gratis (ese control sigue en el navegador).
+    if (body.clave) {
+        let rechazo = null;
+        try {
+            rechazo = await verificarPase(body.deviceId, body.clave);
+        } catch (e) {
+            return res.status(503).json({ error: 'No se pudo verificar tu pase en este momento. Intenta de nuevo.' });
+        }
+        if (rechazo) {
+            return res.status(rechazo.status).json({ error: rechazo.error, codigo: rechazo.codigo });
+        }
+    }
+
     const claves = obtenerClaves();
     if (claves.length === 0) {
         return res.status(500).json({ error: 'El servidor no tiene configurada la clave de la API (GEMINI_API_KEY).' });
@@ -179,7 +257,6 @@ export default async function handler(req, res) {
             if (texto) {
                 return res.status(200).json({ text: texto, modelo });
             }
-
             ultimoError = 'El modelo no devolvió texto (posible filtro de seguridad). Reformula la pregunta.';
         } catch (e) {
             ultimoError = e.name === 'AbortError'
