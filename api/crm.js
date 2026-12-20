@@ -3,9 +3,10 @@
 // Solo responde con la cabecera x-admin-token (ADMIN_TOKEN).
 // Acciones (POST, body JSON): registrar | consultar | eliminar
 
-const crypto = require('crypto');
-const admin = require('firebase-admin');
-const { claveDe, DURACION_DIAS, NOMBRES } = require('../lib/licencias');
+import crypto from 'node:crypto';
+import { database as obtenerDb } from '../lib/db.js';
+import { DURACION_DIAS, NOMBRES } from '../lib/licencias.js';
+import { emitir } from '../lib/pases.js';
 
 // Precios fijados en el servidor: el panel no puede cambiarlos
 const PRECIOS = { semanal: 1.0, mensual: 2.5 };
@@ -14,15 +15,6 @@ const COLECCION = 'crm_ventas';
 const LIMITE_CONSULTA = 500;
 const ID_DISPOSITIVO = /^\d{4}$/;
 const ID_DOCUMENTO = /^[A-Za-z0-9_-]{1,100}$/;
-
-function obtenerDb() {
-  if (!admin.apps.length) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
-    });
-  }
-  return admin.firestore();
-}
 
 function tokenValido(recibido) {
   const esperado = process.env.ADMIN_TOKEN || '';
@@ -64,9 +56,7 @@ async function registrarVenta(db, body, res) {
     return res.status(400).json({ ok: false, error: 'Método de pago inválido.' });
   }
 
-  const clave = claveDe(tipo, deviceId);
   const venta = {
-    clave,
     deviceId,
     cliente,
     tipo,
@@ -79,8 +69,8 @@ async function registrarVenta(db, body, res) {
     expiraEn: null,
   };
 
-  const ref = await db.collection(COLECCION).add(venta);
-  return res.status(200).json({ ok: true, venta: { id: ref.id, ...venta } });
+  const registrada = await emitir(db, deviceId, tipo, venta);
+  return res.status(200).json({ ok: true, venta: registrada });
 }
 
 async function consultarVentas(db, res) {
@@ -107,7 +97,8 @@ async function eliminarVenta(db, body, res) {
   return res.status(200).json({ ok: true });
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
   // Cabeceras CORS: permiten que el panel llame a la API desde el celular.
   // Sin el token, la API no responde nada útil.
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -145,7 +136,7 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ ok: false, error: 'Acción inválida' });
     }
   } catch (err) {
-    console.error('crm error:', err);
+    console.error('crm', err.name);
     return res.status(500).json({ ok: false, error: 'Servicio de ventas no disponible' });
   }
-};
+}

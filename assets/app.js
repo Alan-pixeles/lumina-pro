@@ -1,0 +1,362 @@
+import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta } from './ui.js';
+import { modelos, roles, contexto, recibir } from './conversacion.js';
+
+const phone='50366793318';
+const H='lumina_historial_v1', PLAN='lumina_plan_activo_v1', DEVICE='lumina_device_id_v1';
+const REF='lumina_ref_pendiente_v2', LEGACY='lumina_trial_credits_v5';
+const leer=(k,fallback='')=>{try{return localStorage.getItem(k)??fallback;}catch{return fallback;}};
+const guardar=(k,v)=>{try { if(v===null) localStorage.removeItem(k);else localStorage.setItem(k,v); return true; } catch { return false; }};
+const json=(k,fallback)=>{try{return JSON.parse(leer(k))??fallback;}catch{return fallback;}};
+const elegir=(map,k,otro)=>Object.hasOwn(map,k)?k:otro;
+let model=elegir(modelos,leer('lumina_selected_model'),'gemini-3.5-flash-lite');
+let rol=elegir(roles,leer('lumina_selected_role'),'general');
+let memoria=leer('lumina_memoria_v4');
+let deviceId=leer(DEVICE);
+if(!/^\d{4}$/.test(deviceId)) deviceId=String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000);
+guardar(DEVICE,deviceId);
+let plan=json(PLAN,null), saldo=null, invitaciones=0, enlace='';
+let actual=null, archivo=null, leyendo=false, peticion=null, sesion=null, visita=false;
+const scroll=$('scroll'), prompt=$('prompt'), messages=$('messages');
+const movil=matchMedia('(max-width:850px)');
+document.querySelectorAll('[data-icon]').forEach(n=>n.append(icono(n.dataset.icon)));
+
+function cambiarTema(light) {
+  document.documentElement.dataset.theme=light?'light':'dark';
+  document.querySelector('meta[name="theme-color"]').content=light?'#f8faff':'#090c14';
+  $('theme').replaceChildren(icono(light?'Moon':'Sun'));
+  guardar('lumina_tema',light?'light':'dark');
+}
+cambiarTema(leer('lumina_tema')==='light');
+$('theme').onclick=()=>cambiarTema(document.documentElement.dataset.theme!=='light');
+
+function menu(abierto) {
+  document.body.classList.toggle('open',abierto);
+  $('shade').hidden=!abierto;
+  document.querySelector('main').inert=abierto;
+  $('menu').setAttribute('aria-expanded',String(abierto || (!movil.matches && !document.body.classList.contains('compact'))));
+  if(abierto) $('closeMenu').focus();
+}
+$('menu').onclick=()=>{
+  if(movil.matches) menu(true);
+  else {document.body.classList.toggle('compact');menu(false);}
+};
+$('closeMenu').onclick=$('shade').onclick=()=>menu(false);
+movil.addEventListener('change',()=>menu(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open) menu(false);});
+
+function selectores() {
+  $('modelName').textContent=modelos[model][0];
+  $('roleName').textContent=roles[rol][0];
+  $('roleIcon').replaceChildren(icono(roles[rol][1]));
+  const [,,,inicio,fin,ideas]=roles[rol];
+  $('title').replaceChildren(inicio+' ',el('em',fin));
+  $('ideas').replaceChildren();
+  for(const [icon,titulo,desc,texto] of ideas) {
+    const b=boton('',()=>{prompt.value=texto;ajustar();prompt.focus();},null,'idea');
+    const iq=el('i','','art'),arrow=icono('ArrowUpRight');
+    iq.append(icono(icon));arrow.classList.add('arrow');
+    b.append(iq,arrow,el('strong',titulo),el('span',desc));$('ideas').append(b);
+  }
+}
+function opciones(esModelo) {
+  if(peticion) return toast('Espera a que termine la respuesta.');
+  abrir(esModelo?'Modelo de IA':'Especialidad');
+  for(const [k,[nombre,icon,desc]] of Object.entries(esModelo?modelos:roles)) {
+    const activo=k===(esModelo?model:rol);
+    const b=boton('',()=>{
+      if(esModelo) model=k; else rol=k;
+      guardar(esModelo?'lumina_selected_model':'lumina_selected_role',k);
+      selectores();modal.close();
+    },null,activo?'pick selected':'pick');
+    b.setAttribute('aria-pressed',String(activo));
+    const art=el('i','','art');art.append(icono(icon));
+    const label=el('span');label.append(el('b',nombre),el('small',desc));
+    b.append(art,label);if(activo)b.append(icono('Check'));
+    panel.append(b);
+  }
+  if(esModelo)panel.append(el('small','Si un modelo no está disponible, Lumina prueba otro y te indica cuál respondió.'));
+}
+$('model').onclick=()=>opciones(true);
+$('role').onclick=()=>opciones(false);
+$('prefs').onclick=()=>{
+  menu(false);abrir('Personalizar');
+  const input=el('textarea');input.rows=4;input.maxLength=700;input.value=memoria;
+  input.placeholder='Ejemplo: usa ejemplos de El Salvador y explica los pasos con frases cortas.';
+  const label=el('label','¿Qué quieres que Lumina recuerde?');label.append(input);
+  const tema=boton('Cambiar tema claro u oscuro',()=>$('theme').onclick(),'Sun');
+  panel.append(tema,el('hr'),label,el('p','Estas preferencias se guardan en este navegador y se envían con tus consultas. Evita incluir datos privados. Borra el texto para olvidarlas.'),
+    boton('Guardar preferencias',()=>{memoria=input.value.trim();const ok=guardar('lumina_memoria_v4',memoria);modal.close();toast(ok?'Preferencias guardadas':'Solo se aplicarán en esta pestaña.');},'Check','primary'));
+};
+
+function pago() {
+  if(plan && (!plan.clave || !(Number(plan.expiraEn)>Date.now()))) {
+    guardar(PLAN,null);plan=null;
+  }
+  return plan;
+}
+function actualizar() {
+  const vip=pago();
+  const dias=vip?Math.ceil((plan.expiraEn-Date.now())/86400000):0;
+  const texto=vip?(plan.tipo==='mensual'?'VIP':'Pase')+' · '+dias+' d':saldo===null?'Planes':saldo+(saldo===1?' crédito':' créditos');
+  $('credits').textContent=texto;
+  $('balance').setAttribute('aria-label',texto+'. Ver planes');
+  $('planTitle').textContent=vip?plan.nombre:'Ver planes';
+  $('planDetail').textContent=vip?'Vence el '+new Date(plan.expiraEn).toLocaleDateString('es-SV'):'Desde $1.00 por semana';
+  $('invite').hidden=!!vip||invitaciones>=3;
+}
+async function post(path,body) {
+  const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(16000)});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok||!data) throw new Error(data?.error||'Servicio no disponible.');
+  return data;
+}
+
+const ref=new URLSearchParams(location.search).get('ref');
+if (ref) {
+  if (/^(?:\d{4}|[0-9a-f]{24})$/.test(ref)&&ref!==deviceId&&!leer('lumina_ref_registrado_v2')) guardar(REF,ref);
+  const url=new URL(location.href);url.searchParams.delete('ref');history.replaceState(null,'',url);
+}
+function sincronizar() {
+  if(sesion) return sesion;
+  sesion=(async()=>{
+    try {
+      const body={action:'sincronizar',miId:deviceId};
+      if (leer(LEGACY)!=='') body.saldoAnterior=Number(leer(LEGACY));
+      const datos=await post('referidos',body);
+      if(!Number.isInteger(datos.saldo)||!datos.enlace) throw new Error();
+      deviceId=datos.deviceId;guardar(DEVICE,deviceId);
+      saldo=datos.saldo;enlace=datos.enlace;invitaciones=datos.total;
+      guardar(LEGACY,null);actualizar();$('notice').hidden=true;
+      if(!visita){visita=true;post('visitas',{}).catch(()=>{});}
+      return true;
+    }catch{
+      $('noticeText').textContent='No se pudo actualizar tu saldo.';
+      $('notice').hidden=false;
+      return false;
+    }finally{sesion=null;}
+  })();
+  return sesion;
+}
+$('retrySync').onclick=sincronizar;
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden && !peticion){plan=json(PLAN,null);actualizar();sincronizar();historial();}
+});
+window.addEventListener('online',sincronizar);
+
+function planes() {
+  menu(false);abrir('Pases de Lumina Pro');
+  const id=el('p','Tu ID de dispositivo es '+deviceId+'.','status');
+  const texto=el('p',pago()?'Pase activo hasta el '+new Date(plan.expiraEn).toLocaleString('es-SV')+'. Renueva el mismo plan sin perder días.':'Usa los tres modelos y las siete especialidades sin gastar créditos. Pide tu pase por WhatsApp.');
+  panel.append(texto,id);
+  for(const [nombre,dias,monto] of [['Semanal',7,'1.00'],['Mensual VIP',30,'2.50']]) {
+    const compra=boton('',()=>{
+      const msg='Hola Lumina Pro, quiero el pase '+nombre+' de '+dias+' días ($'+monto+' USD) para el dispositivo '+deviceId+'.';
+      window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
+    },null,'price');
+    compra.append(el('span',nombre+' · '+dias+' días'),el('strong','$'+monto),icono('ArrowUpRight'));panel.append(compra);
+  }
+  const campo=el('input');campo.autocomplete='off';campo.maxLength=90;campo.placeholder='Escribe o pega tu clave';
+  const msg=el('p','','error');msg.setAttribute('role','alert');
+  const label=el('label','¿Ya tienes una clave?');label.append(campo);
+  const btn=boton('Activar pase',async()=>{
+    if(!campo.value.trim()) {campo.focus();return;}
+    btn.disabled=true;
+    try {
+      const data=await post('activar',{deviceId,clave:campo.value.trim()});
+      if(!data.ok||!data.clave) throw new Error('No se pudo activar el pase.');
+      plan={...data,activadoEn:Date.now()};
+      const ok=guardar(PLAN,JSON.stringify(plan));
+      actualizar();if (campo.isConnected) modal.close();
+      toast(ok?'Pase activo hasta el '+new Date(plan.expiraEn).toLocaleDateString('es-SV'):'Pase activo. Conserva tu clave para volver a ingresar.');
+    }catch(err){msg.textContent=err.message;}
+    finally{btn.disabled=false;}
+  },'Check','primary');
+  campo.onkeydown=e=>{if(e.key==='Enter')btn.click();};
+  panel.append(el('hr'),label,btn,msg);
+}
+$('balance').onclick=$('plans').onclick=planes;
+$('invite').onclick=async()=>{
+  menu(false);
+  const guard=el('p','Actualizando tu enlace…');
+  abrir('Invita a tus amigos').append(guard);
+  const ok=await sincronizar();
+  if(!guard.isConnected) return;
+  if(!ok){guard.textContent='No se pudo crear el enlace. Vuelve a intentarlo.';return;}
+  const link=location.origin+location.pathname+'?ref='+enlace;
+  const campo=el('input');campo.readOnly=true;campo.value=link;campo.setAttribute('aria-label','Enlace personal');
+  guard.textContent='Recibe dos créditos por cada amigo que haga su primera consulta desde tu enlace y otra red. Hasta tres amigos.';
+  panel.append(el('p',invitaciones+' de 3 amigos · '+(2*invitaciones)+' créditos ganados','status'),campo,
+    boton('Copiar enlace',()=>copiar(link),'Copy'),
+    boton('Compartir por WhatsApp',()=>window.open('https://wa.me/?text='+encodeURIComponent('Prueba Lumina Pro '+link),'_blank','noopener,noreferrer'),'Share2','primary'));
+};
+
+function lista() {
+  const datos=json(H,[]);
+  return Array.isArray(datos)?datos.filter(c=>c?.id&&Array.isArray(c.mensajes)):[];
+}
+function guardarChat() {
+  let chats=[actual,...lista().filter(c=>c.id!==actual.id)].slice(0,50);
+  if (!guardar(H,JSON.stringify(chats))) toast('Sin espacio para guardar este chat. Puedes borrar chats antiguos.');
+  historial();
+}
+function historial() {
+  const q=$('search').value.trim().toLocaleLowerCase();
+  const filtrados=lista().filter(c=>!q||[c.titulo,...c.mensajes.map(m=>m.texto)].join(' ').toLocaleLowerCase().includes(q));
+  const destino=$('history');destino.replaceChildren();
+  if(!filtrados.length) destino.append(el('p',q?'No hay coincidencias.':'Tus conversaciones aparecerán aquí, en este navegador.','empty'));
+  for(const chat of filtrados) {
+    const fila=el('div','','history-item'+(chat.id===actual?.id?' active':''));
+    const b=boton('',()=>mostrarChat(chat),'MessageSquareText');
+    b.append(el('span',chat.titulo));b.title=chat.titulo;
+    const borrar=boton('',()=>{
+      if(peticion)return toast('Espera a que termine la respuesta.');
+      menu(false);abrir('¿Eliminar este chat?');
+      panel.append(el('p',chat.titulo),boton('Eliminar del historial',()=>{
+        if(!guardar(H,JSON.stringify(lista().filter(c=>c.id!==chat.id))))return toast('No se pudo eliminar.');
+        modal.close();
+        if(actual?.id===chat.id)mostrarChat(null);
+        historial();
+      },'Trash2','destructive'),boton('Cancelar',()=>modal.close()));
+    },'Trash2','icon');
+    borrar.setAttribute('aria-label','Eliminar '+chat.titulo);
+    fila.append(b,borrar);destino.append(fila);
+  }
+}
+function usuario(texto,nombre) {
+  const bubble=el('article','','user');
+  if(nombre)bubble.append(el('small','Adjunto · '+nombre));
+  bubble.append(texto);messages.append(bubble);
+}
+function asistente(modelo) {
+  const item=el('article'), by=el('div','','byline'), marca=el('img'), detalle=el('small',modelo);
+  marca.src='/assets/lumina.svg';marca.width=24;marca.alt='';
+  by.append(marca,'Lumina',detalle);
+  const content=el('div','','answer');
+  item.append(by,content);messages.append(item);
+  return {item,content,detalle};
+}
+function mostrarChat(chat) {
+  if (peticion) return toast('Espera a que termine la respuesta.');
+  menu(false);actual=chat;messages.replaceChildren();adjuntar(null);prompt.value='';ajustar();
+  messages.hidden=!chat;$('welcome').hidden=!!chat;
+  if (chat) {
+    rol=elegir(roles,chat.rol,rol);model=elegir(modelos,chat.model,model);selectores();
+    for (const m of chat.mensajes) {
+      if(m.role==='user')usuario(m.texto,m.adjuntoNombre);
+      else respuesta(asistente(m.modelo).content,m.texto||'');
+    }
+    if(chat.mensajes.some(m=>m.adjuntoNombre)) toast('Para consultar el archivo original, vuelve a adjuntarlo.');
+  }
+  historial();
+  scroll.scrollTop=chat?scroll.scrollHeight:0;
+}
+$('search').oninput=historial;
+$('new').onclick=$('newMobile').onclick=()=>{mostrarChat(null);prompt.focus();};
+scroll.onscroll=()=>{$('bottom').hidden=messages.hidden||scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<110;};
+$('bottom').onclick=()=>{scroll.scrollTop=scroll.scrollHeight;};
+
+function ajustar() {
+  prompt.style.height='auto';prompt.style.height=prompt.scrollHeight+'px';
+  $('send').disabled=!peticion&&(leyendo||(!prompt.value.trim()&&!archivo));
+}
+function adjuntar(f) {
+  archivo=f;$('attachment').hidden=!f;
+  $('attachment').querySelector('span').textContent=f?f.nombre+' · Se envía hasta que lo quites':'';
+  ajustar();
+}
+$('attach').onclick=()=>$('file').click();
+$('removeFile').onclick=()=>adjuntar(null);
+$('file').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file || peticion) return;
+  if(file.name.length>220)return toast('Acorta el nombre del archivo antes de subirlo.');
+  if(!file.size||file.size>3000000)return toast('Elige un archivo de hasta 3 MB con contenido.');
+  if(!/\.(pdf|docx|xlsx|png|jpe?g|gif|webp|md|txt|csv|js|py|html|css|json|sql|ts|xml)$/i.test(file.name)) return toast('Usa PDF, DOCX, XLSX, texto o una imagen.');
+  const original=actual;
+  leyendo=true;ajustar();
+  try {
+    const data=await new Promise((resolve,reject)=>{
+      const lector=new FileReader();
+      lector.onload=()=>resolve(String(lector.result).split(',')[1]);
+      lector.onerror=reject;lector.readAsDataURL(file);
+    });
+    if(original===actual)adjuntar({nombre:file.name,data});
+  } catch{toast('No se pudo leer el archivo.');}
+  finally{leyendo=false;ajustar();}
+};
+prompt.oninput=ajustar;
+prompt.onkeydown=e=>{
+  if (e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches) {
+    e.preventDefault();
+    if(!peticion) enviar();
+  }
+};
+function ocupado(v) {
+  $('send').replaceChildren(icono(v?'Square':'ArrowUp'));
+  $('send').setAttribute('aria-label',v?'Detener respuesta':'Enviar mensaje');
+  for(const id of ['attach','removeFile','role','model','new','newMobile'])$(id).disabled=v;
+  messages.setAttribute('aria-busy',String(v));
+  ajustar();
+}
+function reposo() {
+  peticion=null;ocupado(false);
+}
+
+async function enviar() {
+  const pregunta=prompt.value.trim()||(archivo?'Resume el archivo adjunto.':'');
+  if (leyendo||!pregunta||peticion) return;
+  const controller=new AbortController();
+  peticion=controller;ocupado(true);
+  if ((sesion || !enlace || (!pago()&&!saldo)) && !(await sincronizar())) return reposo();
+  if(controller.signal.aborted)return reposo();
+  if (!pago() && !saldo) {reposo();planes();return;}
+  const nombre=archivo?.nombre;
+  const history=contexto(actual?.mensajes||[],pregunta);
+  const body={history,model,rol,memoria,archivo,deviceId,clave:pago()?.clave,refId:leer(REF)};
+  if (new Blob([JSON.stringify(body)]).size>4400000) {
+    reposo();toast('Reduce el documento o abre un nuevo chat para enviarlo.');return;
+  }
+  $('welcome').hidden=true;messages.hidden=false;
+  usuario(pregunta,nombre);
+  prompt.value='';ajustar();
+  const {content,detalle,item}=asistente(modelos[model][0]);
+  content.classList.add('streaming');content.textContent='Preparando respuesta…';
+  scroll.scrollTop=scroll.scrollHeight;
+  let parcial='';
+  const timeout=setTimeout(()=>controller.abort(),68000);
+  try {
+    const response=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+    const data=await recibir(response,(texto,motor)=>{
+      const seguir=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<105;
+      parcial=texto;content.textContent=texto;
+      detalle.textContent=motor===model?modelos[model][0]:motor+' · respaldo';
+      if(seguir)scroll.scrollTop=scroll.scrollHeight;
+    });
+    saldo=data.saldo;actualizar();
+    if (body.refId) {guardar(REF,null);guardar('lumina_ref_registrado_v2','1');}
+    if (!actual) actual={id:crypto.randomUUID(),titulo:pregunta.replace(/\s+/g,' ').slice(0,55),creadoEn:Date.now(),mensajes:[]};
+    actual.mensajes.push({role:'user',texto:pregunta,adjuntoNombre:nombre},{role:'model',texto:data.texto,modelo:detalle.textContent});
+    Object.assign(actual,{rol,model,actualizadoEn:Date.now()});guardarChat();
+    const seguir=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<105;
+    respuesta(content,data.texto);
+    if(data.truncada)item.append(boton('Continuar',()=>{prompt.value='Continúa desde donde terminaste.';ajustar();prompt.focus();},'ArrowUpRight'));
+    if(seguir)scroll.scrollTop=scroll.scrollHeight;
+  } catch (err) {
+    content.className='answer';
+    const motivo=controller.signal.aborted?'Respuesta detenida.':err.message;
+    content.replaceChildren();
+    if(parcial)content.append(el('p',parcial));
+    item.append(el('p',motivo,'error'));
+    if (!prompt.value) prompt.value=pregunta;
+    item.append(boton('Recuperar pregunta',()=>{prompt.value=pregunta;ajustar();prompt.focus();},'RotateCw'));
+    if (['pase_invalido','pase_vencido'].includes(err.codigo)) {
+      plan=null;guardar(PLAN,null);actualizar();planes();
+    } else if(err.codigo==='sin_creditos'){saldo=0;actualizar();planes();}
+    else if(err.codigo==='sesion'||controller.signal.aborted||err instanceof TypeError)sincronizar();
+    scroll.scrollTop=scroll.scrollHeight;
+  } finally {
+    clearTimeout(timeout);reposo();
+  }
+}
+$('composer').onsubmit=e=>{e.preventDefault();if(peticion)peticion.abort();else enviar();};
+selectores();actualizar();mostrarChat(null);sincronizar();

@@ -1,19 +1,7 @@
-import admin from 'firebase-admin';
+import { database as obtenerDb } from '../lib/db.js';
+import { idSesion } from '../lib/saldo.js';
 
-const ID_VALIDO = /^\d{4}$/;
 const ZONA = 'America/El_Salvador';
-
-let db;
-
-function obtenerDb() {
-  if (!admin.apps.length) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
-    });
-  }
-  if (!db) db = admin.firestore();
-  return db;
-}
 
 // Fecha YYYY-MM-DD en zona de El Salvador, con desplazamiento de días hacia atrás
 function fechaDias(atras = 0) {
@@ -27,6 +15,7 @@ function fechaDias(atras = 0) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-token');
@@ -41,23 +30,17 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ error: 'Método no permitido' });
   } catch (error) {
-    console.error('Error en visitas:', error);
+    console.error('Visitas', error.name);
     return res.status(500).json({ error: 'Servicio de visitas no disponible' });
   }
 }
 
 async function registrarVisita(req, res, db) {
-  let body = req.body;
-  if (typeof body === 'string') {
-    try { body = JSON.parse(body); } catch { body = {}; }
+  const deviceId = idSesion(req);
+  if (!deviceId || !(await db.collection('saldos_v4').doc(deviceId).get()).exists) {
+    return res.status(401).json({ error: 'Sesión requerida' });
   }
-  body = body || {};
-
   const fecha = fechaDias(0);
-  const deviceId = typeof body.deviceId === 'string' && ID_VALIDO.test(body.deviceId)
-    ? body.deviceId
-    : null;
-
   const diaRef = db.collection('visitas_diarias').doc(fecha);
   const visitanteRef = deviceId
     ? db.collection('visitas_visitantes').doc(`${fecha}_${deviceId}`)
@@ -78,8 +61,8 @@ async function registrarVisita(req, res, db) {
       diaRef,
       {
         fecha,
-        visitas: admin.firestore.FieldValue.increment(1),
-        unicos: admin.firestore.FieldValue.increment(esNuevo ? 1 : 0),
+        visitas: db.increment(1),
+        unicos: db.increment(esNuevo ? 1 : 0),
       },
       { merge: true }
     );

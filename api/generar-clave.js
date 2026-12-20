@@ -1,5 +1,7 @@
+import { emitir } from '../lib/pases.js';
+import { database } from '../lib/db.js';
 import crypto from 'crypto';
-import { claveDe, DURACION_DIAS } from '../lib/licencias.js';
+import { DURACION_DIAS } from '../lib/licencias.js';
 
 const ID_VALIDO = /^\d{4}$/;
 
@@ -25,6 +27,7 @@ function tokenValido(recibido) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ ok: false, error: 'Método no permitido' });
@@ -64,7 +67,7 @@ export default async function handler(req, res) {
 
   // 3. Generar la clave.
   try {
-    const clave = claveDe(tipo, deviceId);
+    const { clave } = await emitir(database(), deviceId, tipo);
 
     return res.status(200).json({
       ok: true,
@@ -73,7 +76,7 @@ export default async function handler(req, res) {
       dias: DURACION_DIAS[tipo]
     });
   } catch (err) {
-    console.error('Error generando clave:', err);
+    console.error('Emisión', err.name);
     return res.status(500).json({ ok: false, error: 'Servicio no disponible' });
   }
 }
