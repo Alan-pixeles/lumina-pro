@@ -123,7 +123,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ ok: false, error: 'Solicitud inválida' });
     }
 
-    const db = obtenerDb();
+    const db = await obtenerDb();
 
     switch (body.accion) {
       case 'registrar':

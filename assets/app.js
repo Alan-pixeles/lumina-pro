@@ -107,7 +107,11 @@ function actualizar() {
 async function post(path,body) {
   const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(16000)});
   const data=await r.json().catch(()=>null);
-  if(!r.ok||!data) throw new Error(data?.error||'Servicio no disponible.');
+  if(!r.ok||!data) {
+    const mensaje = typeof data?.error === 'string' ? data.error :
+      r.redirected ? 'Vuelve a iniciar sesión en la vista previa de Vercel.' : 'Servicio no disponible.';
+    throw Object.assign(new Error(mensaje), { codigo: data?.codigo || 'servicio' });
+  }
   return data;
 }
 
@@ -129,8 +133,9 @@ function sincronizar() {
       guardar(LEGACY,null);actualizar();$('notice').hidden=true;
       if(!visita){visita=true;post('visitas',{}).catch(()=>{});}
       return true;
-    }catch{
-      $('noticeText').textContent='No se pudo actualizar tu saldo.';
+    }catch(err){
+      $('noticeText').textContent=err.codigo ? err.message :
+        'No se pudo actualizar tu saldo. Comprueba la conexión.';
       $('notice').hidden=false;
       return false;
     }finally{sesion=null;}
@@ -155,24 +160,40 @@ function planes() {
     },null,'price');
     compra.append(el('span',nombre+' · '+dias+' días'),el('strong','$'+monto),icono('ArrowUpRight'));panel.append(compra);
   }
-  const campo=el('input');campo.autocomplete='off';campo.maxLength=90;campo.placeholder='Escribe o pega tu clave';
+  const campo=el('input');
+  campo.type='password';campo.autocomplete='off';campo.maxLength=90;campo.spellcheck=false;
+  campo.autocapitalize='off';campo.placeholder='Escribe o pega tu clave';
+  const ver=boton('Mostrar',()=>{
+    const visible=campo.type==='text';
+    campo.type=visible?'password':'text';
+    ver.textContent=visible?'Mostrar':'Ocultar';
+    ver.setAttribute('aria-pressed',String(!visible));
+  });
+  ver.setAttribute('aria-pressed','false');
+  const entrada=el('div','','clave');entrada.append(campo,ver);
   const msg=el('p','','error');msg.setAttribute('role','alert');
-  const label=el('label','¿Ya tienes una clave?');label.append(campo);
+  const label=el('label','¿Ya tienes una clave?');campo.id='clave-pase';label.htmlFor=campo.id;
   const btn=boton('Activar pase',async()=>{
     if(!campo.value.trim()) {campo.focus();return;}
-    btn.disabled=true;
+    btn.disabled=true;campo.readOnly=true;msg.textContent='';btn.textContent='Verificando…';
     try {
+      if (sesion) await sesion;
+      if (!campo.isConnected) return;
       const data=await post('activar',{deviceId,clave:campo.value.trim()});
       if(!data.ok||!data.clave) throw new Error('No se pudo activar el pase.');
       plan={...data,activadoEn:Date.now()};
       const ok=guardar(PLAN,JSON.stringify(plan));
-      actualizar();if (campo.isConnected) modal.close();
+      actualizar();campo.value='';if (campo.isConnected) modal.close();
+      if (!enlace || !$('notice').hidden) sincronizar();
       toast(ok?'Pase activo hasta el '+new Date(plan.expiraEn).toLocaleDateString('es-SV'):'Pase activo. Conserva tu clave para volver a ingresar.');
-    }catch(err){msg.textContent=err.message;}
-    finally{btn.disabled=false;}
+    }catch(err){
+      msg.textContent=err.codigo ? err.message : 'No se confirmó la activación. Comprueba la conexión y vuelve a intentarlo con la misma clave.';
+    }finally{
+      btn.replaceChildren(icono('Check'),'Activar pase');btn.disabled=false;campo.readOnly=false;
+    }
   },'Check','primary');
   campo.onkeydown=e=>{if(e.key==='Enter')btn.click();};
-  panel.append(el('hr'),label,btn,msg);
+  panel.append(el('hr'),label,entrada,btn,msg);
 }
 $('balance').onclick=$('plans').onclick=planes;
 $('invite').onclick=async()=>{

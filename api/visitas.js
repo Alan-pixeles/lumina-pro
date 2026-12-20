@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   try {
-    const db = obtenerDb();
+    const db = await obtenerDb();
 
     if (req.method === 'POST') return await registrarVisita(req, res, db);
     if (req.method === 'GET') return await resumenVisitas(req, res, db);

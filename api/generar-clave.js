@@ -67,7 +67,7 @@ export default async function handler(req, res) {
 
   // 3. Generar la clave.
   try {
-    const { clave } = await emitir(database(), deviceId, tipo);
+    const { clave } = await emitir(await database(), deviceId, tipo);
 
     return res.status(200).json({
       ok: true,

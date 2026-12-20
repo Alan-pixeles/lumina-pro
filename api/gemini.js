@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     const body = bodyOf(req);
     const id = idSesion(req);
     if (!id || typeof body.deviceId !== 'string' || !/^\d{4}$/.test(body.deviceId)) throw new Problema(401, 'Actualiza la sesión e inténtalo de nuevo.', 'sesion');
-    db = database();
+    db = await database();
     const huella = red(req);
     const plan = body.clave ? await verificar(db, body.deviceId, body.clave) : null;
     reserva = await reservar(db, id, body.deviceId, !!plan);

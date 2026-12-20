@@ -6,6 +6,6 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
   try {
     const { deviceId, clave } = bodyOf(req);
-    return res.status(200).json(await activar(database(), String(deviceId || '').trim(), clave));
+    return res.status(200).json(await activar(await database(), String(deviceId || '').trim(), clave));
   } catch (err) { return fallo(res, err); }
 }
