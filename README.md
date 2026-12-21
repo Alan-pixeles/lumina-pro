@@ -34,7 +34,7 @@ La importación de preferencias e historial local es opcional. Las conversacione
 Los documentos privados de saldo, perfil, sesión y contenido usan identificadores separados en la colección de saldos existente. Solo accede el servidor. Las reglas de prueba deben seguir restringidas al UID técnico y al proveedor de contraseña. Los clientes nunca deben poder leer Firestore directamente.
 
 - `LUMINA_SOPORTE` indica el correo público de contacto de la aplicación y se inserta al compilar. El contacto de consentimiento de Google se configura por separado.
-- `LUMINA_GOOGLE_HABILITADO` se deja sin configurar hasta que el contacto de soporte esté aceptado en Google, el proveedor esté activo, Firebase permita las altas previstas y el dominio estable esté autorizado. Usar `1` exclusivamente en la vista previa configurada y volver a desplegar para probar el flujo real. El servidor comprueba el ID token de Firebase, el proveedor, la verificación de correo y la antigüedad de autenticación. Las cuentas con código y Google son independientes.
+- `LUMINA_GOOGLE_HABILITADO` se deja sin configurar hasta que el contacto de soporte esté aceptado en Google, el proveedor esté activo, Firebase permita las altas previstas y el dominio estable esté autorizado. Usar `1` exclusivamente en la vista previa configurada y volver a desplegar para probar el flujo real. El servidor comprueba el ID token de Firebase, el proveedor, la verificación de correo y la antigüedad de autenticación. Una vez habilitado Google, la cuenta con código permite añadir Google desde Mi cuenta. Se exige el código original y un acceso reciente de Google. Solo se admite una asociación por cuenta y se conservan los datos y el acceso por código.
 - En Android, abrir **Personalizar → Instalar Lumina Pro**. La aplicación web usa conexión para el chat y la sincronización. Evitar cachés de datos de cuenta o respuestas privadas.
 
 ## Consumo y límites heredados de la 4.1
@@ -75,13 +75,13 @@ En Firestore, `saldos_v4` registra el consumo de la sesión y `vigencias_v4` el 
 
 ## Créditos y datos
 
-El saldo en Firestore corresponde a un navegador identificado por una cookie HTTP. El ID visible de cuatro cifras se mantiene por compatibilidad con las ventas. No equivale a una cuenta de usuario. Borrar las cookies o cambiar de navegador puede separar el saldo del historial y de los créditos ganados.
+En modo invitado, el saldo en Firestore corresponde a un navegador identificado por una cookie HTTP. El ID visible de cuatro cifras se mantiene por compatibilidad con las ventas. No equivale a una cuenta de usuario. Borrar las cookies o cambiar de navegador puede separar el saldo del historial y de los créditos ganados.
 
 El primer registro admite el saldo local anterior hasta el límite inicial más las bonificaciones verificables. Se usa una sola vez por ID. Los perfiles nuevos empiezan con cinco créditos dentro del cupo de altas de la red, con dos adicionales por invitado válido hasta tres amigos. Los invitados deben usar una red distinta y obtener su primera respuesta. Los enlaces nuevos usan un identificador aleatorio. Los enlaces antiguos de cuatro cifras necesitan que el invitador ya haya abierto la versión nueva.
 
 Una reserva impide gastar dos veces a la vez. Se confirma el cargo al completar la generación. Las reservas abandonadas caducan a los 90 segundos. Si la conexión se pierde después de confirmar la respuesta, al recargar se verá el saldo del servidor.
 
-Se guardan hasta 50 chats en el navegador, según el espacio disponible. El navegador selecciona hasta 12 intercambios y la pregunta, con un máximo de 90 000 caracteres. El servidor condensa los turnos anteriores con extractos del objetivo inicial y del contexto reciente. Las preferencias se incluyen en cada consulta. Cada adjunto se retira tras una respuesta completa. Solo se guarda su nombre en el historial. Para volver a consultar el original, adjúntalo de nuevo.
+En modo invitado se guardan hasta 50 chats en el navegador, según el espacio disponible. El navegador selecciona hasta 12 intercambios y la pregunta, con un máximo de 90 000 caracteres. El servidor condensa los turnos anteriores con extractos del objetivo inicial y del contexto reciente. Las preferencias se incluyen en cada consulta. Cada adjunto se retira tras una respuesta completa. Solo se guarda su nombre en el historial. Para volver a consultar el original, adjúntalo de nuevo.
 
 Se acepta un archivo de hasta 3 MB. PDF e imágenes viajan en formato binario codificado. DOCX y XLSX se procesan como texto, celdas y fórmulas sin ejecutarlas, con un límite de 120 000 caracteres de texto y 40 hojas. Para documentos antiguos, gráficos o maquetación compleja usa PDF. La vista de código aísla HTML y JavaScript y limita la carga de recursos externos.
 

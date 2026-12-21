@@ -165,10 +165,37 @@ export function miCuenta({cuenta,post,refrescar,recargar,datos,pendiente,estado}
     try {await post('cuenta',{accion:'salir'});recargar();}
     catch(e){error.textContent=aviso(e);cerrar.disabled=false;}
   }
+  const asociar=boton('Vincular también con Google',async()=>{
+    abrir('Añadir acceso con Google');
+    error.textContent='';
+    const campo=el('input');
+    campo.type='password';campo.autocomplete='off';campo.maxLength=90;
+    const etiqueta=el('label','Confirma tu código privado');etiqueta.append(campo);
+    const confirmar=boton('Continuar con Google',null,'ShieldCheck','primary');
+    confirmar.disabled=true;
+    panel.append(el('p','Podrás acceder a esta misma cuenta con Google o con tu código privado. Elige una cuenta de Google que aún no uses en Lumina.'),
+      etiqueta,confirmar,error,boton('Cancelar',()=>$('account').click()));
+    try {
+      const autenticar=await prepararGoogle(post);
+      if(!autenticar) return;
+      confirmar.disabled=false;
+      confirmar.onclick=async()=>{
+        if(!campo.value.trim())return campo.focus();
+        confirmar.disabled=true;
+        try {
+          const token=await autenticar();
+          if(!modal.open || !campo.isConnected)return;
+          await post('cuenta',{accion:'asociarGoogle',codigo:campo.value,token});
+          campo.value='';cuenta.puedeAsociar=false;modal.close();toast('Google vinculado a tu cuenta Lumina.');
+        }catch(e){error.textContent=aviso(e);confirmar.disabled=false;}
+      };
+    }catch(e){error.textContent=aviso(e);}
+  },'ShieldCheck');
+  asociar.hidden=!cuenta.puedeAsociar || !!pendiente;
   const copia=boton('Descargar copia de mis chats',()=>descargar(datos().chats,datos().memoria),'Download');
   panel.append(el('h3',cuenta.nombre),avisoEstado,
     el('p','Se guardan tus últimos 50 chats, hasta 800 KB en total. Los archivos originales quedan fuera. La sesión dura siete días.'),
-    actualizar,copia,cerrar,error,contacto());
+    actualizar,asociar,copia,cerrar,error,contacto());
 }
 
 let instalar;

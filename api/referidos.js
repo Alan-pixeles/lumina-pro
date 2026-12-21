@@ -16,7 +16,8 @@ export default async function handler(req, res) {
     const s = await sesionCuenta(db,req,body.inicio===true);
     const registrado = s ? await paseCuenta(db,s) : null;
     const estado = s ? resumenSaldo(registrado, Date.now()) : await sincronizar(db, req, res, body);
-    if (s) estado.cuenta = { id:s.id, nombre:s.nombre };
+    if (s) estado.cuenta = { id:s.id, nombre:s.nombre,
+      puedeAsociar:!!s.privada && !registrado.googleVinculado && process.env.LUMINA_GOOGLE_HABILITADO==='1' };
     const clave = s ? registrado.claveCuenta : body.clave;
     if (clave) {
       try {

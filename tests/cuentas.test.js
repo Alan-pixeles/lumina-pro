@@ -4,7 +4,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { memoria } from './dobles.js';
 import { sincronizar, idSesion, reservar, finalizar } from '../lib/saldo.js';
 import { activar, emitir, verificar } from '../lib/pases.js';
-import { identidadPrivada, configWeb, datosCuenta, entrar, identidad, paseCuenta, recordarPase, salir, sesionCuenta } from '../lib/cuentas.js';
+import { asociarGoogle, identidadPrivada, configWeb, datosCuenta, entrar, identidad, paseCuenta, recordarPase, salir, sesionCuenta } from '../lib/cuentas.js';
 import handler from '../api/cuenta.js';
 
 process.env.IP_SECRET=randomUUID();
@@ -151,4 +151,28 @@ test('Dos vinculaciones simultáneas no pueden quedarse con el mismo saldo',asyn
   const resultados=await Promise.allSettled([usuario,identidadPrivada(randomBytes(24).toString('hex'))].map(u=>entrar(db,a.req,respuesta(),u,a.id,a.body)));
   assert.equal(resultados.filter(r=>r.status==='fulfilled').length,1);
   assert.equal(resultados.filter(r=>r.reason?.status===401).length,1);
+});
+
+test('Añadir Google exige código y sesión, preserva el perfil y evita unir saldos diferentes',async()=>{
+  const db=memoria(),a=await preparar(db),r=respuesta();
+  const codigo=randomBytes(24).toString('hex');
+  const propia=identidadPrivada(codigo);
+  await entrar(db,a.req,r,propia,a.id,a.body);
+  const s=await sesionCuenta(db,navegador(galleta(r)),true);
+  await assert.rejects(asociarGoogle(db,null,usuario,codigo),{status:403});
+  await assert.rejects(asociarGoogle(db,s,usuario,randomBytes(24).toString('hex')),{status:403});
+  const otro={...usuario,propietario:randomUUID()};
+  const b=await preparar(db,'6543');
+  await entrar(db,b.req,respuesta(),otro,b.id,b.body);
+  await assert.rejects(asociarGoogle(db,s,otro,codigo),{codigo:'asociacion'});
+  await asociarGoogle(db,s,usuario,codigo);
+  await asociarGoogle(db,s,usuario,codigo);
+  await assert.rejects(asociarGoogle(db,s,{...usuario,propietario:randomUUID()},codigo),{codigo:'asociacion'});
+  const restaurar=respuesta();
+  await entrar(db,navegador(),restaurar,usuario,null,{accion:'google'});
+  const google=await sesionCuenta(db,navegador(galleta(restaurar)),true);
+  assert.equal(google.saldoId,s.saldoId);
+  assert.equal(google.privada,false);
+  assert.equal((await datosCuenta(db,google)).memoria,a.body.memoria);
+  assert.equal((await paseCuenta(db,google)).deviceId,a.body.deviceId);
 });

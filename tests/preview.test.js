@@ -86,3 +86,21 @@ test('Lite sincroniza la sesión y solo cobra al completar una respuesta sin pas
     assert.equal((await abrir()).saldo, saldo);
   }
 });
+
+test('El adaptador de prueba sincroniza la cuenta y conserva el pase sin renovar la vigencia',async()=>{
+  const { identidadPrivada, entrar, sesionCuenta, datosCuenta, paseCuenta }=await import('../lib/cuentas.js');
+  const { randomBytes }=await import('node:crypto');
+  const db=simulador(),req={headers:{'x-forwarded-for':'prueba'}};
+  const res={setHeader:(_,v)=>{req.headers.cookie=v.split(';')[0];}};
+  const saldo=await sincronizar(db,req,res,{miId:'3456'});
+  const pase=await emitir(db,saldo.deviceId,'semanal');
+  const original=await activar(db,saldo.deviceId,pase.clave);
+  const usuario=identidadPrivada(randomBytes(24).toString('hex'));
+  await entrar(db,req,res,usuario,idSesion(req),{accion:'vincular',chats:[],memoria:'',deviceId:saldo.deviceId,enlace:saldo.enlace,clave:pase.clave});
+  const s=await sesionCuenta(db,req,true);
+  const cuenta=await paseCuenta(db,s);
+  assert.equal((await verificar(db,cuenta.deviceId,cuenta.claveCuenta)).expiraEn,original.expiraEn);
+  const inicial=await datosCuenta(db,s);
+  await datosCuenta(db,s,{tipo:'memoria',revision:inicial.revMemoria,memoria:'Nuevo valor'});
+  assert.equal((await datosCuenta(db,s)).memoria,'Nuevo valor');
+});
