@@ -31,6 +31,9 @@ test('Preview acepta la cuenta JSON simple y con un doble escape del panel', () 
 
 test('Activación, saldo y chat diferencian ausencia y formato de Firebase sin divulgar datos', async t => {
   process.env.VERCEL_ENV = 'preview';
+  process.env.VERCEL_GIT_COMMIT_REF = 'otra';
+  delete process.env.FIREBASE_PREVIEW_AUTH;
+  delete process.env.FIREBASE_PREVIEW_CONFIG;
   const log = t.mock.method(console,'error',()=>{});
   const datosFicticios = randomUUID();
   const casos = [

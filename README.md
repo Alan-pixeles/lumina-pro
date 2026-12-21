@@ -10,7 +10,9 @@ Configura los valores por entorno en Vercel. Mantén las credenciales fuera del 
 
 | Variable | Uso |
 | --- | --- |
-| `FIREBASE_SERVICE_ACCOUNT` | JSON de la cuenta de servicio de Firebase con acceso a Firestore. |
+| `FIREBASE_SERVICE_ACCOUNT` | Cuenta de servicio para producción o desarrollo local con su propio proyecto. La rama de pruebas 4.0 no la utiliza en Preview. |
+| `FIREBASE_PREVIEW_CONFIG` | Solo en Preview de `lumina-pro-4.0`. JSON con `projectId`, `apiKey` de la aplicación web y `uid` de la cuenta técnica autorizada. |
+| `FIREBASE_PREVIEW_AUTH` | Solo en esa vista previa. JSON protegido con `email` y `password` de la cuenta técnica de Firebase Authentication. |
 | `GEMINI_API_KEY` | Clave del proveedor o lista separada por comas para los intentos de respaldo. |
 | `LICENCIA_SECRET` | Mantén el valor anterior para los pases de 3.5. Mínimo 24 caracteres. |
 | `ADMIN_TOKEN` | Credencial del CRM y de emisión de pases. Mínimo 24 caracteres. |
@@ -18,6 +20,8 @@ Configura los valores por entorno en Vercel. Mantén las credenciales fuera del 
 | `LUMINA_ALTAS_POR_RED` | Opcional. Número de perfiles nuevos con saldo de bienvenida por red y día UTC. Por defecto 5. Ajustar para redes compartidas. |
 
 Solo `VERCEL_ENV=production` usa los nombres de colección de producción. Otros entornos anteponen `preview_v4_`, incluso al leer datos anteriores. No configures manualmente la vista previa como producción. Usa un proyecto de Firebase y una clave de Gemini separados para pruebas. Las consultas a Gemini en una vista previa real pueden consumir cuota. El prefijo separa datos, no facturación.
+
+En la vista previa de `lumina-pro-4.0` se usa el proyecto `lumina-pro-4-pruebas`. El servidor comprueba el UID antes de acceder a Firestore. Mantén el registro público desactivado y limita las reglas a ese UID, al proveedor de contraseña y a las colecciones de prueba. Al rotar la cuenta actualiza las reglas, las dos variables y vuelve a desplegar la rama. Los pases de producción y de prueba tienen secretos distintos.
 
 ## Pases y ventas
 

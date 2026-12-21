@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { database } from '../lib/db.js';
+import { adaptarFirestore, configuracionPreview } from '../lib/preview.js';
+import { activar, emitir, verificar } from '../lib/pases.js';
+import { claveDe } from '../lib/licencias.js';
+import { sincronizar, idSesion, reservar, finalizar } from '../lib/saldo.js';
+import { memoria } from './dobles.js';
+
+process.env.LICENCIA_SECRET = randomUUID();
+
+test('La conexión de prueba exige entorno, rama, proyecto y credenciales propios', async () => {
+  const config = { projectId: 'lumina-pro-4-pruebas', apiKey: randomUUID(), uid: randomUUID() };
+  const env = {
+    VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'lumina-pro-4.0',
+    FIREBASE_PREVIEW_CONFIG: JSON.stringify(config),
+    FIREBASE_PREVIEW_AUTH: JSON.stringify({ email: 'prueba@example.invalid', password: randomUUID() })
+  };
+  assert.equal(configuracionPreview(env).uid, config.uid);
+  for (const cambio of [
+    { VERCEL_ENV: 'production' }, { VERCEL_GIT_COMMIT_REF: 'otra' },
+    { FIREBASE_PREVIEW_AUTH: '' }, { FIREBASE_PREVIEW_CONFIG: '{}' },
+    { FIREBASE_PREVIEW_CONFIG: JSON.stringify({ ...config, projectId: 'otro' }) }
+  ]) assert.throws(() => configuracionPreview({ ...env, ...cambio }), { codigo: 'firebase_preview' });
+  Object.assign(process.env, env, { FIREBASE_PREVIEW_AUTH: '', FIREBASE_SERVICE_ACCOUNT: 'inaccesible' });
+  await assert.rejects(database(), { codigo: 'firebase_preview' });
+});
+
+function simulador() {
+  const almacen = memoria();
+  const lite = doc => ({ ...doc, exists: () => doc.exists });
+  const sdk = {
+    collection(db, nombre) {
+      assert.match(nombre, /^preview_v4_/);
+      return db.collection(nombre);
+    },
+    doc: (col, id) => col.doc(id),
+    getDoc: async ref => lite(await ref.get()),
+    query: (q, aplicar) => aplicar(q),
+    where: (...args) => q => q.where(...args),
+    limit: n => q => q.limit(n),
+    getDocs: async q => ({ docs: (await q.get()).docs.map(lite) }),
+    runTransaction: (db, fn) => db.runTransaction(tx => fn({
+      ...tx, get: async ref => lite(await tx.get(ref))
+    }))
+  };
+  return adaptarFirestore(sdk, almacen);
+}
+
+test('Lite admite activación, reingreso y venta anterior sin duplicar vigencia', async () => {
+  const db = simulador();
+  const anterior = claveDe('semanal', '1234');
+  const ref = db.collection('crm_ventas').doc();
+  await db.runTransaction(t => t.create(ref, { clave: anterior }));
+  const inicio = await activar(db, '1234', anterior, 10);
+  assert.equal((await ref.get()).data().expiraEn, inicio.expiraEn);
+  const { clave } = await emitir(db, '1234', 'semanal', { cliente: 'Prueba' });
+  await assert.rejects(activar(db, '4321', clave, 20), { codigo: 'pase_invalido' });
+  const fin = inicio.expiraEn + 7 * 86400000;
+  for (const hora of [30, 40]) assert.equal((await activar(db, '1234', clave, hora)).expiraEn, fin);
+  assert.equal((await verificar(db, '1234', clave, 50)).expiraEn, fin);
+});
+
+test('Lite protege las altas exclusivas y revierte el resto de la transacción', async () => {
+  const db = simulador();
+  const ref = db.collection('saldos_v4').doc('primero');
+  const otro = db.collection('saldos_v4').doc('segundo');
+  await db.runTransaction(t => t.create(ref, { saldo: 5 }));
+  await assert.rejects(db.runTransaction(t => {
+    t.set(otro, { saldo: 4 });
+    t.create(ref, { saldo: 0 });
+  }), /existente/);
+  assert.equal((await ref.get()).data().saldo, 5);
+  assert.equal((await otro.get()).exists, false);
+});
+
+test('Lite sincroniza la sesión y solo cobra al completar una respuesta sin pase', async () => {
+  const db = simulador(), req = { headers: { 'x-forwarded-for': 'prueba' } };
+  const res = { setHeader: (k, v) => { req.headers.cookie = v.split(';')[0]; } };
+  const abrir = () => sincronizar(db, req, res, { miId: '1234' });
+  assert.equal((await abrir()).saldo, 5);
+  for (const [pase, exito, saldo] of [[false, false, 5], [true, true, 5], [false, true, 4]]) {
+    const reserva = await reservar(db, idSesion(req), '1234', pase);
+    assert.equal(await finalizar(db, reserva, exito), saldo);
+    assert.equal((await abrir()).saldo, saldo);
+  }
+});
