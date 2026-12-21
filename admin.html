@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090c14">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Panel de control · Lumina Pro 4.3</title>
+  <title>Panel de control · Lumina Pro 4.4</title>
   <link rel="icon" href="/assets/lumina.svg">
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/admin.css">
@@ -15,7 +15,7 @@
 <body>
   <main>
     <nav>
-      <a href="/" aria-label="Volver a Lumina"><img src="/assets/lumina.svg" width="34" alt="">Lumina Pro <small>4.3</small></a>
+      <a href="/" aria-label="Volver a Lumina"><img src="/assets/lumina.svg" width="34" alt="">Lumina Pro <small>4.4</small></a>
       <button id="logout" hidden>Salir</button>
     </nav>
     <section id="gate">
@@ -63,20 +63,34 @@
       <section class="notes"><h2>Protección de cuota</h2><p id="limits"></p>
         <p>El contador incluye los respaldos y las mediciones de archivos. Los límites son internos de Lumina. Consulta tu cuota real en <a href="https://aistudio.google.com/rate-limit" rel="noopener noreferrer" target="_blank">Google AI Studio</a>.</p>
         <p id="minute"></p>
+        <button id="openSales" hidden>Estimar cuántos pases puedo vender <svg aria-hidden="true"><use href="/assets/icons.svg#ArrowUpRight"></use></svg></button>
         <p id="estimate"></p>
       </section>
       </div>
       <section id="sales" hidden>
-        <div class="tiles">
-          <section><h2>Ventas de hoy</h2><strong id="revenue"></strong><small id="sold"></small></section>
-          <section><h2>Este mes</h2><strong id="month"></strong><small id="monthly"></small></section>
-          <section class="capacity"><h2>Pases vigentes</h2><strong id="active"></strong><small id="pending"></small></section>
+        <div class="heading sale-head">
+          <h2>Ganancia estimada</h2>
+          <button id="expenses" disabled>Editar gastos</button>
         </div>
+        <div id="numbers" aria-live="polite"></div>
+        <small id="partial"></small>
+        <section class="notes" id="forecast" hidden>
+          <div class="heading"><h2>Capacidad diaria</h2><span id="left"></span></div>
+          <div id="projection"></div>
+          <details>
+            <summary>Ajustar la estimación</summary>
+            <label for="freeDaily">Consultas gratuitas previstas por día</label>
+            <div class="filters"><input id="freeDaily" type="number" min="0" max="100000" step="1" inputmode="numeric"><button id="resetFree">Usar promedio</button></div>
+            <p id="method"></p>
+            <p>Incluye los pases vigentes y sin activar del registro de ventas. No cuenta claves emitidas fuera del panel o CRM. Las cuotas por modelo, minuto y otros usos del proyecto pueden reducir la capacidad. <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener noreferrer">Revisar en AI Studio</a></p>
+          </details>
+        </section>
         <div class="notes">
-          <div class="heading"><h2>Ventas y pases</h2><button class="primary" id="sell">+ Nueva venta</button></div>
+          <div class="heading"><h2>Ventas y pases</h2><button class="primary" id="sell" disabled>+ Nueva venta</button></div>
+          <div id="passSummary"></div>
           <div class="filters">
             <input type="search" id="findSale" placeholder="Nombre o ID" aria-label="Buscar ventas">
-            <select id="status" aria-label="Estado del pase"><option value="">Todos</option><option>Activo</option><option>Sin activar</option><option>En pausa</option><option>Vencido</option></select>
+            <select id="status" aria-label="Estado del pase"><option value="">Todos</option><option>Activo</option><option>Por vencer</option><option>Sin activar</option><option>En pausa</option><option>Vencido</option></select>
           </div>
           <small id="saleInfo"></small>
           <div id="records"></div>

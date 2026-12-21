@@ -1,8 +1,11 @@
+import {dictar} from './dictado.js';
 import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta } from './ui.js';
-import { opcionesValidas, recordar } from './memoria.js';
+import { preferencias } from './recuerdos.js';
+import { opcionesValidas, recordar, sugerir, largoRecuerdo, maxRecuerdos } from './memoria.js';
 import { entrar, miCuenta, instalarApp, contacto } from './cuenta.js';
 import { modelos, roles, contexto, recibir } from './conversacion.js';
 
+import {vencePronto,plazo} from './negocio.js';
 import { LITE, modeloActual, planes as niveles, fechaLocal } from './planes.js';
 
 const phone='50366793318';
@@ -14,6 +17,11 @@ const json=(k,fallback)=>{try{return JSON.parse(leer(k))??fallback;}catch{return
 const elegir=(map,k,otro)=>Object.hasOwn(map,k)?k:otro;
 let model=elegir(modelos,modeloActual(leer('lumina_selected_model')),LITE);
 let rol=elegir(roles,leer('lumina_selected_role'),'general');
+let instalacion=leer('lumina_instalacion44');
+if(!/^[a-f0-9-]{36}$/.test(instalacion)) {
+  instalacion=crypto.randomUUID();
+  guardar('lumina_instalacion44',instalacion);
+}
 const OPCIONES='lumina_preferencias43';
 let memoria='', opcionesIA=opcionesValidas(), referencia='', pausa=false;
 let deviceId=leer(DEVICE);
@@ -140,6 +148,8 @@ function selectores() {
   if (!pago()) model=LITE;
   $('modelName').textContent=modelos[model][0];
   $('roleName').textContent=roles[rol][0];
+  $('role').setAttribute('aria-label','Especialidad · '+roles[rol][0]);
+  $('roleShort').textContent=({general:'General',profesor:'Tutor',software:'Software',negocios:'Negocios',traductor:'Traducir',redactor:'Redactar',seguridad:'Seguridad'})[rol];
   $('roleIcon').replaceChildren(icono(roles[rol][1]));
   const [,,,inicio,fin,ideas]=roles[rol];
   $('title').replaceChildren(inicio+' ',el('em',fin));
@@ -196,8 +206,10 @@ async function personalizar(sugerencia='') {
   menu(false);abrir('Personalizar');
   const input=el('textarea');input.rows=2;input.maxLength=700;input.value=memoria;
   input.placeholder='Por ejemplo, usa palabras sencillas y ejemplos de El Salvador.';
-  if(sugerencia) {
-    if((memoria+'\n'+sugerencia).trim().length<=700)input.value=(memoria+'\n'+sugerencia).trim();
+  const general=sugerencia && (sugerencia.length>largoRecuerdo || opcionesIA.recuerdos?.length>=maxRecuerdos);
+  const favoritos=preferencias(opcionesIA,general?'':sugerencia);
+  if(general) {
+    if((memoria+'\n'+sugerencia).trim().length<=700){input.value=(memoria+'\n'+sugerencia).trim();toast('Revisa la sugerencia en Memoria general.');}
     else toast('No hay espacio para toda la sugerencia. Revisa tu memoria.');
   }
   const label=el('label','Memoria general');label.append(input);
@@ -217,15 +229,15 @@ async function personalizar(sugerencia='') {
   stats.href='/admin.html';stats.prepend(icono('ChartNoAxesCombined'));
   const tema=boton('Cambiar tema claro u oscuro',()=>$('theme').onclick(),'Sun');
   const borrar=boton('Vaciar todas las notas',()=>{
-    input.value=nota.value='';for(const k of Object.keys(notas))delete notas[k];
+    favoritos.vaciar();input.value=nota.value='';for(const k of Object.keys(notas))delete notas[k];
     toast('Pulsa Guardar para confirmar el borrado.');
   },'Trash2');
   panel.append(el('small',cuenta?'Estas preferencias se sincronizan con tu cuenta. Evita incluir datos privados.':'Tus preferencias se guardan en este navegador. Evita incluir datos privados.'),
-    label,grupo,nota,pausar.label,ahorro.label,
+    favoritos.caja,label,grupo,nota,pausar.label,ahorro.label,
     boton('Guardar preferencias',async()=>{
       if(peticion||sesion||guardando||pendiente)return toast('Espera a que termine la sincronización.');
       memoria=input.value.trim();
-      opcionesIA=opcionesValidas({porRol:notas,pausada:!pausar.input.checked,ahorro:ahorro.input.checked});
+      opcionesIA=opcionesValidas({...favoritos.leer(),porRol:notas,pausada:!pausar.input.checked,ahorro:ahorro.input.checked});
       modo();modal.close();
       if(cuenta) {
         if(await subir({tipo:'memoria',memoria,opciones:opcionesIA,revision:nube.revMemoria})) toast('Preferencias sincronizadas');
@@ -236,8 +248,23 @@ async function personalizar(sugerencia='') {
     },'Check','primary'),borrar,el('hr'),tema,instalarApp(),contacto(),stats);
 }
 $('prefs').onclick=$('memoryMode').onclick=()=>personalizar();
+let vencido=false,ocultado='';
+function avisoPase() {
+  const ver=vencePronto(plan?.expiraEn);
+  const aviso=$('renewal');
+  aviso.hidden=pausa || (!ver&&!vencido) || ocultado===(ver?String(plan.expiraEn):'vencido');
+  if(!aviso.hidden)$('renewText').textContent=ver?plazo(plan.expiraEn):'Tu pase venció';
+}
+$('hideRenew').onclick=()=>{ocultado=plan?String(plan.expiraEn):'vencido';avisoPase();};
+$('renew').onclick=planes;
+setInterval(()=>{
+  if(document.hidden || !plan)return;
+  if(plan.expiraEn<=Date.now())actualizar();
+  else avisoPase();
+},60000);
 function pago() {
   if(plan && (!['semanal','mensual'].includes(plan.tipo) || (!cuenta && !plan.clave) || !(Number(plan.expiraEn)>Date.now()))) {
+    if(plan.expiraEn<=Date.now())vencido=true;
     if(!cuenta)guardar(PLAN,null);
     plan=null;
   }
@@ -254,13 +281,16 @@ function actualizar() {
   const hoy=restantes(vip);
   $('attach').title='Adjuntar archivo · hasta '+(vip?'3 MB':'500 KB');
   const dias=vip?Math.ceil((plan.expiraEn-Date.now())/86400000):0;
-  const texto=pausa?'En pausa':vip?(plan.tipo==='mensual'?'VIP':'Pase')+' · '+dias+' d':saldo===null?'Planes':saldo+(saldo===1?' crédito':' créditos');
+  const horas=vip?Math.ceil((plan.expiraEn-Date.now())/3600000):0;
+  const plazoCorto=horas>24?dias+' d':horas>1?horas+' h':'≤1 h';
+  const texto=pausa?'En pausa':vip?(plan.tipo==='mensual'?'VIP':'Pase')+' · '+plazoCorto:saldo===null?'Planes':saldo+(saldo===1?' crédito':' créditos');
   $('credits').textContent=texto;
   $('balance').setAttribute('aria-label',texto+'. Ver planes');
   $('planTitle').textContent=vip?plan.nombre:'Ver planes';
   $('planDetail').textContent=pausa?'En pausa · Contacta con soporte':vip?(hoy===null?'Vence el '+new Date(plan.expiraEn).toLocaleDateString('es-SV'):hoy+' de '+niveles[vip.tipo].diarias+' disponibles hoy'):'Desde $1.00 por semana';
   $('balance').title=pausa?'En pausa. Ver planes':hoy===null?'Ver planes':hoy+' consultas disponibles hoy';
   $('invite').hidden=!!vip||invitaciones>=3;
+  avisoPase();
 }
 async function post(path,body) {
   const r=await fetch('/api/'+path,{method:'POST',referrerPolicy:'same-origin',redirect:'error',headers:cabeceras(),body:JSON.stringify(body),signal:AbortSignal.timeout(16000)});
@@ -288,11 +318,15 @@ function sincronizar() {
   if(sesion) return sesion;
   sesion=(async()=>{
     try {
-      const body={action:'sincronizar',miId:deviceId,clave:iniciando?json(PLAN,null)?.clave:pago()?.clave,inicio:iniciando};
+      const body={action:'sincronizar',miId:deviceId,instalacion,clave:iniciando?json(PLAN,null)?.clave:pago()?.clave,inicio:iniciando};
       if (leer(LEGACY)!=='') body.saldoAnterior=Number(leer(LEGACY));
-      const datos=await post('referidos',body);
+      // La segunda pestaña debe esperar a que la primera reciba la cookie de invitado.
+      const consultar=()=>post('referidos',body);
+      const datos=await (iniciando && navigator.locks?.request
+        ? navigator.locks.request('lumina-inicio44',consultar) : consultar());
       if(!Number.isInteger(datos.saldo)||!datos.enlace) throw new Error();
       const primera=iniciando;iniciando=false;falloCuenta=false;deviceId=datos.deviceId;
+      if(datos.paseVencido)vencido=true;
       if(datos.cuenta) {
         if(!cuenta) {
           memoria='';nube=null;actual=null;messages.replaceChildren();$('history').replaceChildren();
@@ -311,10 +345,11 @@ function sincronizar() {
         }
         guardar(DEVICE,deviceId);
         if(datos.paseInvalido && plan?.clave===body.clave) {
-          plan=null;guardar(PLAN,null);toast('Revisa tu pase. Ya puedes usar Lumina Lite.');
+          plan=null;guardar(PLAN,null);if(!datos.paseVencido)toast('Revisa tu pase. Ya puedes usar Lumina Lite.');
         }
         guardar(LEGACY,null);
       }
+      if(plan)vencido=false;
       referencia=datos.referencia||'';pausa=!!(datos.pausado||datos.pasePausado);
       uso=datos.uso;
       saldo=datos.saldo;enlace=datos.enlace;invitaciones=datos.total;
@@ -353,7 +388,7 @@ function pintarUso(tarjeta) {
     const barra=el('progress');barra.max=niveles[vip.tipo].diarias;barra.value=hoy;
     barra.setAttribute('aria-label','Consultas disponibles hoy');tarjeta.append(barra);
   }
-  tarjeta.append(el('small',pausa?'Contacta con soporte y comparte tu referencia para revisar la pausa.':vip?'Consultas disponibles hasta medianoche en El Salvador. Tu pase vence el '+new Date(plan.expiraEn).toLocaleDateString('es-SV')+'.':
+  tarjeta.append(el('small',pausa?'Contacta con soporte y comparte tu referencia para revisar la pausa.':vip?'Consultas disponibles hasta medianoche en El Salvador. Tu pase vence el '+new Date(plan.expiraEn).toLocaleString('es-SV',{timeZone:'America/El_Salvador',dateStyle:'medium',timeStyle:'short'})+' (El Salvador).':
     '5 créditos iniciales · 7 especialidades · Archivos de hasta 500 KB'));
   const id=el('div','','device');
   id.append(el('span','ID de dispositivo'),el('b',deviceId));
@@ -404,7 +439,7 @@ function planes() {
       if (!campo.isConnected) return;
       const data=await post('activar',{deviceId,clave:campo.value.trim()});
       if(!data.ok||(!cuenta&&!data.clave)) throw new Error('No se pudo activar el pase.');
-      plan={...data,activadoEn:Date.now()};
+      vencido=false;ocultado='';plan={...data,activadoEn:Date.now()};
       const ok=!!cuenta||guardar(PLAN,JSON.stringify(plan));
       uso=null;actualizar();campo.value='';if (campo.isConnected) modal.close();
       sincronizar();
@@ -516,6 +551,7 @@ function adjuntar(f) {
   $('attachment').querySelector('span').textContent=f?f.nombre+' · Solo en este envío':'';
   ajustar();
 }
+$('dictate').onclick=()=>dictar(prompt,ajustar);
 $('attach').onclick=()=>$('file').click();
 $('removeFile').onclick=()=>adjuntar(null);
 $('file').onchange=async e=>{
@@ -547,7 +583,7 @@ prompt.onkeydown=e=>{
 function ocupado(v) {
   $('send').replaceChildren(icono(v?'Square':'ArrowUp'));
   $('send').setAttribute('aria-label',v?'Detener respuesta':'Enviar mensaje');
-  for(const id of ['attach','removeFile','role','model','new','newMobile'])$(id).disabled=v;
+  for(const id of ['attach','removeFile','role','model','new','newMobile','dictate'])$(id).disabled=v;
   messages.setAttribute('aria-busy',String(v));
   ajustar();
 }
@@ -602,8 +638,8 @@ async function enviar() {
     Object.assign(actual,{rol,model,actualizadoEn:Date.now()});guardarChat();
     const seguir=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<105;
     respuesta(content,data.texto);
-    const sugerencia=/^(?:recuerda que|ten en cuenta que|mi preferencia es)\s+(.{3,300})$/i.exec(pregunta)?.[1];
-    if(sugerencia && !opcionesIA.pausada && !memoria.includes(sugerencia)) {
+    const sugerencia=sugerir(pregunta,memoria,opcionesIA,rol);
+    if(sugerencia) {
       item.append(boton('Revisar y guardar en memoria',()=>personalizar(sugerencia),'Brain','save-note'));
     }
     if(data.truncada)item.append(boton('Continuar',()=>{prompt.value='Continúa desde donde terminaste.';ajustar();prompt.focus();},'ArrowUpRight'));
@@ -617,7 +653,7 @@ async function enviar() {
     if (!prompt.value) prompt.value=pregunta;
     item.append(boton('Recuperar pregunta',()=>{prompt.value=pregunta;ajustar();prompt.focus();},'RotateCw'));
     if (['pase_invalido','pase_vencido'].includes(err.codigo)) {
-      plan=null;if(!cuenta)guardar(PLAN,null);actualizar();planes();
+      vencido=err.codigo==='pase_vencido';plan=null;if(!cuenta)guardar(PLAN,null);actualizar();planes();
     } else if(['cupo_diario','perfil_pausado','pase_pausado'].includes(err.codigo)) {sincronizar();}
     else if(err.codigo==='sin_creditos'){saldo=0;actualizar();planes();}
     else if(err.codigo==='cuenta_sesion'||err.codigo==='sesion'||controller.signal.aborted||err instanceof TypeError)sincronizar();

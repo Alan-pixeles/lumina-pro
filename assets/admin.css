@@ -134,3 +134,46 @@ progress::-moz-progress-bar {background:var(--color,var(--accent))}
   .filters {gap:6px}
 }
 @media(max-width:360px){#sections svg {display:none} #findUser {flex-wrap:wrap} #findUser input {min-width:99px}}
+
+/* Ventas y capacidad */
+#openSales,#expenses,#resetFree,#passSummary button {color:var(--accent);background:var(--tint);font-size:13px;padding:9px 12px}
+#openSales {margin-top:14px}
+.sale-head {margin-top:20px}
+#numbers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+#numbers>div {border:1px solid var(--edge);border-radius:17px;padding:18px;background:linear-gradient(145deg,#6471db15,transparent),var(--card);display:grid;gap:4px}
+#numbers b {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+#numbers small {font-weight:400}
+#numbers strong {font-size:26px;letter-spacing:-.04em;overflow-wrap:anywhere}
+#numbers span,#partial {font-size:12px;color:var(--sub)}
+.positive {color:var(--mint)}
+.negative {color:var(--danger)}
+.caution,#panel .sale-warning,.expiry {color:var(--gold)}
+#forecast {margin-top:16px}
+#left {font-size:12px;color:var(--sub)}
+#projection strong {display:block;font-size:17px;margin:9px 0}
+#projection progress {margin-bottom:6px;--color:var(--mint)}
+#forecast details {font-size:13px;color:var(--sub)}
+#forecast summary {color:var(--accent);cursor:pointer;padding-top:10px}
+#forecast label {display:block;margin-top:12px}
+#forecast .filters {max-width:330px;margin-top:6px}
+#passSummary {display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;scroll-margin:12px}
+#passSummary button {border-radius:11px;color:var(--sub);background:var(--hover);font-size:12px}
+#passSummary .urgent,.expiry {color:var(--gold);background:#fbbc1c15}
+.expiry {padding:4px 8px;font-size:12px;border-radius:10px}
+#panel .sale-warning {border-left:2px solid currentColor;padding-left:10px}
+#panel input[type=date] {min-width:0;-webkit-appearance:none}
+@media(max-width:720px){
+  #numbers {display:block;padding:4px 14px;background:var(--card);border:1px solid var(--edge);border-radius:16px}
+  #numbers>div {background:none;border-radius:0;border:0;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:10px 0;gap:3px}
+  #numbers>div+div {border-top:1px solid var(--line)}
+  #numbers strong {font-size:17px}
+  #numbers b {font-size:13px;justify-content:start;gap:6px}
+  #numbers b small {font-size:11px}
+  #numbers span {font-size:11px}
+  #numbers :is(strong,span:last-child) {text-align:right}
+  #sales .heading {gap:6px}
+  #forecast summary {min-height:38px}
+  #passSummary button {padding:8px;min-height:38px}
+  #numbers strong {max-width:122px}
+  #sales #forecast .filters {display:flex}
+}

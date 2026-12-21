@@ -1,4 +1,6 @@
-import { planes,fechaLocal } from './planes.js';
+import {cartera,plazo} from './negocio.js';
+import {horaVentas,borrarMetricas,cargarMetricas,previsionVenta,editarGastos} from './metricas.js';
+import { planes } from './planes.js';
 
 const $=id=>document.getElementById(id);
 const el=(tag,txt='',cls='')=>{const n=document.createElement(tag);n.textContent=txt;n.className=cls;return n;};
@@ -8,16 +10,16 @@ function boton(txt,fn,cls) {
 const dinero=n=>'$'+Number(n).toFixed(2);
 const fecha=ms=>new Intl.DateTimeFormat('es-SV',{timeZone:'America/El_Salvador',dateStyle:'medium'}).format(ms);
 const pill=estado=>{const p=el('span',estado,'pill');p.dataset.state=estado;return p;};
-const estado=v=>v.expiraEn && v.expiraEn<=Date.now()?'Vencido':v.pausado?'En pausa':v.expiraEn?'Activo':'Sin activar';
+const estado=v=>v.expiraEn && v.expiraEn<=horaVentas()?'Vencido':v.pausado?'En pausa':v.expiraEn?'Activo':'Sin activar';
 const panel=$('panel'),dialogo=$('action');
 let ventas=[],parcial=false,maximo=12,indice=0,filtro='',bloqueo=false;
 let pedir,epoca=0;
 export function iniciar(solicitar) {pedir=solicitar;}
 export function limpiar() {
-  epoca++;ventas=[];indice=0;filtro='';maximo=12;bloqueo=false;
+  borrarMetricas();epoca++;ventas=[];indice=0;filtro='';maximo=12;bloqueo=false;
   dialogo.close();panel.replaceChildren();
   for(const key of ['device','findSale','status']) $(key).value='';
-  for(const key of ['users','records','revenue','month','active','pending','sold','monthly','noticeAdmin','saleInfo','userInfo']) $(key).replaceChildren();
+  for(const key of ['users','records','noticeAdmin','saleInfo','userInfo']) $(key).replaceChildren();
 }
 function abrir(titulo) {
   panel.replaceChildren();$('actionTitle').textContent=titulo;$('actionError').textContent='';
@@ -82,27 +84,25 @@ function nueva(deviceId='',nombre='',tipo='semanal') {
   }),'primary');
   guardar.disabled=true;
   pago.onchange=()=>{guardar.disabled=!pago.checked;};
-  for(const control of [id,cliente,plan,metodo]) control.oninput=()=>{pago.checked=false;guardar.disabled=true;};
+  const aviso=el('small','','sale-warning');
+  const revisar=()=>{aviso.textContent=previsionVenta(id.value,plan.value);};
+  revisar();
+  for(const control of [id,cliente,plan,metodo]) control.oninput=()=>{pago.checked=false;guardar.disabled=true;revisar();};
   panel.append(campo('ID de dispositivo',id),campo('Nombre o alias (opcional)',cliente),campo('Pase',plan),campo('Método de pago',metodo),
-    el('small','Cada venta genera una clave. Una renovación del mismo plan suma días al activarse. Esta pantalla solo registra el pago.'),verificado,guardar);
+    el('small','Cada venta genera una clave. Una renovación del mismo plan suma días al activarse. Esta pantalla solo registra el pago.'),aviso,verificado,guardar);
 }
 function pintarVentas() {
-  const hoy=fechaLocal(Date.now()),q=$('findSale').value.trim().toLocaleLowerCase(),f=$('status').value;
-  const sumar=(campo,sub,lista)=>{
-    $(campo).textContent=dinero(lista.reduce((s,v)=>s+Number(v.monto),0));
-    $(sub).textContent=lista.length+(lista.length===1?' venta':' ventas');
-  };
-  sumar('revenue','sold',ventas.filter(v=>fechaLocal(v.creadoEn)===hoy));
-  sumar('month','monthly',ventas.filter(v=>fechaLocal(v.creadoEn).slice(0,7)===hoy.slice(0,7)));
-  $('active').textContent=ventas.filter(v=>estado(v)==='Activo').length;
-  $('pending').textContent=ventas.filter(v=>estado(v)==='Sin activar').length+' sin activar';
-  const visibles=ventas.filter(v=>(!f||estado(v)===f)&&(!q||(v.cliente+' '+v.deviceId).toLocaleLowerCase().includes(q)));
+  const q=$('findSale').value.trim().toLocaleLowerCase(),f=$('status').value;
+  const {proximos,vigentes}=cartera(ventas,horaVentas());
+  const fuente=f==='Por vencer'?proximos:f==='Activo'?[...vigentes.values()]:ventas;
+  const visibles=fuente.filter(v=>(!f||f==='Por vencer'||estado(v)===f)&&(!q||(v.cliente+' '+v.deviceId).toLocaleLowerCase().includes(q)));
   $('saleInfo').textContent=(parcial?'Totales parciales de las últimas 500 ventas. ':'')+visibles.length+' de '+ventas.length+' registros · El Salvador';
   const destino=$('records');destino.replaceChildren();
   if(!visibles.length)destino.append(el('p',ventas.length?'Ninguna venta coincide.':'Todavía no hay ventas registradas.','empty'));
   for(const v of visibles.slice(0,maximo)) {
     const fila=el('section','','item'),top=el('div','','personal'),acciones=el('div','','controls');
     const fase=estado(v);
+    if(proximos.includes(v))top.append(el('span',plazo(v.expiraEn,horaVentas()),'expiry'));
     top.append(el('b',v.cliente),pill(fase));
     const nombre=planes[v.tipo]?.nombre||'Pase';
     const detalle='ID '+v.deviceId+' · '+nombre+' · '+v.metodo;
@@ -137,7 +137,13 @@ function pintarUsuarios(datos) {
       for(const cantidad of [1,5]) panel.append(boton('Añadir '+cantidad+(cantidad===1?' crédito':' créditos'),()=>
         confirmar('Confirmar saldo',info+' · De '+u.saldo+' a '+(u.saldo+cantidad)+' créditos.','Confirmar ajuste',
           {...base,accion:'creditos',cantidad,operacion:crypto.randomUUID()},refrescar),cantidad===1?'primary':''));
-    }),boton('Vender',()=>nueva(u.deviceId)),boton(u.pausado?'Reanudar':'Pausar',()=>{
+    }),boton('Vender',async e=>{
+      const b=e.currentTarget;
+      b.disabled=true;
+      try {
+        if(await cargar('sales') && b.isConnected && !$('people').hidden)nueva(u.deviceId);
+      } finally {b.disabled=false;}
+    }),boton(u.pausado?'Reanudar':'Pausar',()=>{
       const verbo=u.pausado?'Reanudar':'Pausar';
       confirmar(verbo+' consultas',info+'. El cambio afecta las nuevas consultas de este perfil. El saldo y los chats se conservan.',verbo,
         {...base,accion:'acceso',pausado:!u.pausado,operacion:crypto.randomUUID()},refrescar,u.pausado?'primary':'destructive');
@@ -152,16 +158,40 @@ let consulta=0;
 export async function cargar(vista) {
   const numero=++consulta,ep=epoca;
   const destino=$(vista==='sales'?'records':'users');
+  if(vista==='sales'){
+    $('sell').disabled=$('expenses').disabled=true;
+    $('sales').setAttribute('aria-busy','true');
+  }
   destino.replaceChildren(el('p','Actualizando…','empty'));
   try {
     const datos=await pedir(vista==='sales'?{accion:'ventas'}:{accion:'usuarios',pagina:indice,deviceId:filtro});
     if(numero!==consulta||ep!==epoca)return;
-    if(vista==='sales') {ventas=datos.ventas;parcial=datos.parcial;pintarVentas();}
+    if(vista==='sales') {
+      ventas=datos.ventas;parcial=datos.parcial;
+      cargarMetricas(datos,filtro=>{
+        $('status').value=filtro;$('findSale').value='';maximo=12;pintarVentas();
+        $('passSummary').scrollIntoView({block:'start'});
+      });
+      pintarVentas();
+    }
     else pintarUsuarios(datos);
+    return true;
   } catch(e) {
-    if(numero===consulta&&ep===epoca)destino.replaceChildren(el('p',e.message,'error'));
+    if(numero===consulta&&ep===epoca) {
+      destino.replaceChildren(el('p',e.message,'error'));
+      if(vista==='sales' && $('sales').hidden)$('error').textContent=e.message;
+    }
+    return false;
+  } finally {
+    if(vista==='sales')$('sales').removeAttribute('aria-busy');
   }
 }
+$('expenses').onclick=()=>{
+  abrir('Gastos diarios');
+  editarGastos(panel,boton,ejecutar,pedir,async()=>{
+    dialogo.close();$('noticeAdmin').textContent='Gastos actualizados.';await cargar('sales');
+  });
+};
 $('sell').onclick=()=>nueva();
 $('findSale').oninput=$('status').onchange=()=>{maximo=12;pintarVentas();};
 $('more').onclick=()=>{maximo+=12;pintarVentas();};

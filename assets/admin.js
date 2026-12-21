@@ -1,3 +1,4 @@
+import {actualizarConsumo} from './metricas.js';
 import { iniciar,cargar,limpiar } from './gestion.js';
 import { planes } from './planes.js';
 
@@ -79,7 +80,8 @@ function grafica() {
 function pintar() {
   const { dias, limites } = datos;
   const hoy = dias.at(-1);
-  $('sections').hidden=!datos.gestion;
+  $('openSales').hidden=$('sections').hidden=!datos.gestion;
+  if(datos.gestion)actualizarConsumo(datos);
   $('scope').textContent=(datos.pruebas?'Pruebas · ':'')+(datos.gestion?'Administración':'Solo lectura');
   $('minute').textContent=datos.minuto?'Últimos 60 segundos · '+numero(datos.minuto.solicitudes)+' solicitudes y '+numero(datos.minuto.entrada)+' tokens de entrada.':'';
   $('alerts').replaceChildren(...(datos.alertas||[]).map(a=>{
@@ -169,6 +171,7 @@ function salir() {
 $('login').onsubmit = e => { e.preventDefault(); actualizar($('token').value.trim()); };
 $('refresh').onclick = async () => {await actualizar(clave);if(clave && vista!=='overview')mostrar(vista);};
 $('logout').onclick = salir;
+$('openSales').onclick=()=>{mostrar('sales');window.scrollTo(0,0);};
 $('byCount').onclick = () => { campo='consultas'; grafica(); };
 $('byTokens').onclick = () => { campo='tokens'; grafica(); };
 window.addEventListener('pagehide', salir);

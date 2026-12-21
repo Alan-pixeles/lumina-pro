@@ -1,4 +1,4 @@
-# Lumina Pro 4.3
+# Lumina Pro 4.4
 
 Chat en español con siete especialidades, tres opciones de modelo, historial local o sincronizado y respuestas progresivas. El cliente está en `index.html` y `assets/`. Las funciones de Vercel están en `api/` y la lógica compartida en `lib/`.
 
@@ -18,7 +18,7 @@ Configura los valores por entorno en Vercel. Mantén las credenciales fuera del 
 | `ADMIN_TOKEN` | Credencial del CRM anterior y de emisión de pases. Mínimo 24 caracteres. |
 | `LUMINA_ADMIN_TOKEN` | Clave independiente para gestionar usuarios, ventas y pases y consultar consumo. Generar 32 bytes aleatorios por entorno. Para pruebas, limitarla a Preview de `lumina-pro-4.0`. |
 | `IP_SECRET` | Secreto para identificar redes sin guardar la IP en los registros de saldo. Si falta se usa el secreto de licencias. |
-| `LUMINA_ALTAS_POR_RED` | Opcional. Número de perfiles nuevos con saldo de bienvenida por red y día UTC. Por defecto 5. Ajustar para redes compartidas. |
+| `LUMINA_ALTAS_POR_RED` | Opcional. Máximo de perfiles nuevos con saldo de bienvenida por red en una ventana móvil de 24 horas. Por defecto 5. Ajustar para redes compartidas. |
 
 Solo `VERCEL_ENV=production` usa los nombres de colección de producción. Otros entornos anteponen `preview_v4_`, incluso al leer datos anteriores. No configures manualmente la vista previa como producción. Usa un proyecto de Firebase y una clave de Gemini separados para pruebas. Las consultas a Gemini en una vista previa real pueden consumir cuota. El prefijo separa datos, no facturación.
 
@@ -40,9 +40,15 @@ Los documentos privados de saldo, perfil, sesión y contenido usan identificador
 
 ## Personalizar las respuestas
 
-En **Personalizar** o en el botón de memoria del chat, edita la nota general de hasta 700 caracteres y las notas de hasta 350 por especialidad. Solo se agrega a la consulta la nota general y la de la especialidad elegida. Desactiva **Usar mi memoria** para omitir las notas sin borrarlas. Esto conserva el contexto del chat abierto. Elige **Vaciar todas las notas** y **Guardar preferencias** para eliminarlas. Al comenzar un mensaje con «Recuerda que…» se puede revisar la sugerencia tras recibir la respuesta. Incorporarla a la memoria requiere confirmación.
+En **Personalizar** o en el botón de memoria del chat, edita la nota general de hasta 700 caracteres y las notas de hasta 350 por especialidad. En **Estilo y recuerdos** elige el formato de las respuestas y guarda hasta cinco preferencias de 120 caracteres. Las preferencias confirmadas y la nota general se incorporan a los chats junto a la nota de la especialidad elegida. Los invitados las conservan en ese navegador y las cuentas las sincronizan al guardar. Desactiva **Usar mi memoria** para omitir las notas sin borrarlas. Esto conserva el contexto del chat abierto. Elige **Vaciar todas las notas** y **Guardar preferencias** para eliminarlas. Al comenzar un mensaje con «Recuerda que…» o «Prefiero…» se puede revisar la sugerencia tras recibir la respuesta. La detección es local. Evita escribir información privada. Incorporarla a la memoria requiere confirmación.
 
 **Ahorro de tokens** viene activado. Reduce el contexto y el tope de salida para preguntas breves, conservando la pregunta actual y extractos del inicio y del contexto reciente. Los adjuntos, trabajos de programación, redacción, traducción y peticiones explícitas de detalle mantienen sus límites habituales. El ahorro efectivo depende del uso y de la longitud de las respuestas.
+
+## Dictado en el móvil
+
+Toca el micrófono junto al botón de enviar y elige la variante de español. El Salvador es la opción inicial. Al pulsar **Iniciar dictado**, el navegador puede pedir acceso al micrófono y usar su propio servicio de voz. El dictado se detiene al finalizar una frase, salir de la pestaña o pulsar **Detener**. Se solicita la parada a los 45 segundos. Puedes corregir la transcripción y dictar otra frase antes de insertarla en el borrador. Para enviar el texto a Lumina hay que pulsar **Enviar**. La aplicación no almacena ni sube grabaciones a su servidor.
+
+Si el navegador carece de [reconocimiento de voz](https://developer.mozilla.org/es/docs/Web/API/SpeechRecognition) o el permiso está bloqueado, usa el micrófono del teclado del teléfono. Prueba en HTTPS y comprueba que el navegador y el dispositivo permiten usar el micrófono.
 
 ## Consumo y límites
 
@@ -73,10 +79,17 @@ Los textos admiten hasta 6 000, 18 000 o 36 000 tokens de entrada estimados seg�
 En **Personalizar → Panel de administración** o en `/admin.html`, usa la clave de estadísticas para ver el consumo o la de administración para acceder también a Ventas y Usuarios. El servidor deniega las funciones de gestión si ambas claves coinciden. La clave del panel se conserva en memoria y se descarta al salir de la página o después de diez minutos de inactividad. Rota una clave comprometida en Vercel y vuelve a desplegar. Mantén el entorno de prueba separado del de producción.
 
 - **Consumo** muestra siete fechas de El Salvador. El panel consulta `GET /api/uso` con la cabecera `x-lumina-stats`. Con la pestaña visible y sin un diálogo abierto se actualiza cada minuto. Los avisos aparecen al 80 % y al 95 % de los topes internos por día, modelo o minuto, y al entrar en la reserva para pases. Son avisos en pantalla. No consultan la cuota total del proyecto de Google ni envían mensajes externos. Los totales indican las estimaciones. Una interrupción sin respuesta del proveedor puede dejar consumo sin medir.
-- **Ventas** y **Usuarios** usan `POST /api/gestion` con `x-lumina-admin`. Se actualizan al entrar, tras las operaciones o al pulsar **Actualizar**. Los importes de hoy y del mes corresponden a las 500 ventas más recientes y se marcan como parciales si hay más. Las claves se solicitan individualmente, fuera de la lista.
+- **Ventas** y **Usuarios** usan `POST /api/gestion` con `x-lumina-admin`. Se actualizan al entrar, tras las operaciones o al pulsar **Actualizar**. Los importes de hoy, de esta semana y del mes se calculan con las 500 ventas más recientes y se marcan como parciales si hay más. Las claves se solicitan individualmente, fuera de la lista.
 - **Usuarios** muestra los últimos 120 perfiles incorporados. Los perfiles anteriores se agregan al volver a sincronizar. Busca por ID de cuatro cifras y confirma la referencia de soporte que aparece en **Ver planes** para distinguir perfiles con el mismo ID. Es posible añadir 1 o 5 créditos, pausar nuevas consultas o reanudarlas. El panel no muestra conversaciones, notas, códigos privados ni direcciones de red.
 
 En Firestore, `saldos_v4` registra el consumo de la sesión, el directorio privado y los ajustes administrativos. En `vigencias_v4` se guardan el contador del pase y los estados de pausa por clave. Las ventanas de actividad se guardan en `altas_v4` y las estadísticas agregadas en `visitas_diarias`, con el prefijo correspondiente al entorno. No envíes información personal, confidencial o sensible al servicio gratuito.
+
+## Ganancias, capacidad y vencimientos
+
+- En **Ventas → Editar gastos**, selecciona una fecha del mes actual o anterior y escribe el total de gastos de ese día en USD. La cifra sustituye a la anterior. Los registros se guardan en centavos con control de revisión. La ganancia estimada resta a las ventas registradas los gastos que se ingresaron. Incluye comisiones y otros costos. El día y el mes se calculan en El Salvador y la semana comienza el lunes. Si faltan gastos, la estimación queda incompleta.
+- En **Ventas → Capacidad diaria** se estima un día completo. Se divide el límite diario de llamadas de Lumina entre las llamadas por respuesta completada de los últimos siete días. Se redondea hacia abajo y se descuentan las consultas gratuitas previstas y el máximo diario de los pases vigentes y pendientes de activar. Cada combinación de ID y plan cuenta una vez. Se omiten pases pausados y vencidos. Las claves sin registro de venta no entran en el cálculo. Las plazas semanales y VIP son escenarios alternativos.
+- La previsión gratuita se inicia con el promedio redondeado hacia arriba de los días con actividad. **Ajustar la estimación** permite simular otro valor durante la sesión sin cambiar las cuotas ni impedir el registro de un pago ya recibido. Sin historial se supone una llamada por consulta. Con ventas parciales o intentos sin respuestas completadas se omite la cifra de pases disponibles. El contador de llamadas restantes de hoy se muestra por separado. Comprueba la cuota real del proyecto en [AI Studio](https://aistudio.google.com/rate-limit).
+- En las 72 horas anteriores al vencimiento, el chat muestra un aviso con acceso a **Renovar** y **Ventas → Por vencer** permite revisar las suscripciones en orden de vencimiento. Si se activó una renovación, se usa el último vencimiento vigente del mismo ID y plan en el panel. Los avisos son internos y no envían correos, mensajes ni notificaciones al teléfono.
 
 ## Pases y ventas
 
@@ -90,6 +103,8 @@ En Firestore, `saldos_v4` registra el consumo de la sesión, el directorio priva
 ## Créditos y datos
 
 En modo invitado, el saldo en Firestore corresponde a un navegador identificado por una cookie HTTP. El ID visible de cuatro cifras se mantiene por compatibilidad con las ventas. No equivale a una cuenta de usuario. Borrar las cookies o cambiar de navegador puede separar el saldo del historial y de los créditos ganados.
+
+La bienvenida se protege con una marca aleatoria del navegador en almacenamiento local y un límite móvil por red de 24 horas. Se almacena la huella de la marca en el servidor. No es una credencial ni permite recuperar el saldo. Las sesiones anteriores conservan sus créditos. Las pestañas compatibles coordinan la apertura inicial para evitar altas simultáneas. La marca también impide bonificaciones por invitarse desde el mismo navegador. El control reduce duplicados sin garantizar una sola alta por persona. Los pases de pago pueden usarse aunque la red haya alcanzado el límite de bienvenidas.
 
 El primer registro admite el saldo local anterior hasta el límite inicial más las bonificaciones verificables. Se usa una sola vez por ID. Los perfiles nuevos empiezan con cinco créditos dentro del cupo de altas de la red, con dos adicionales por invitado válido hasta tres amigos. Los invitados deben usar una red distinta y obtener su primera respuesta. Los enlaces nuevos usan un identificador aleatorio. Los enlaces antiguos de cuatro cifras necesitan que el invitador ya haya abierto la versión nueva.
 

@@ -11,6 +11,9 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
   try {
+    if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site']!=='same-origin') {
+      throw new Problema(403,'Abre Lumina en su propia pestaña.');
+    }
     const body = bodyOf(req);
     if (body.action !== 'sincronizar') throw new Problema(400, 'El regalo se registra con la primera respuesta.');
     const db = await database();
@@ -31,6 +34,7 @@ export default async function handler(req, res) {
         if (error.codigo==='pase_pausado') return res.status(200).json({...estado,pasePausado:true});
         if (!['pase_invalido', 'pase_vencido'].includes(error.codigo)) throw error;
         estado.paseInvalido = true;
+        if(error.codigo==='pase_vencido')estado.paseVencido=true;
       }
     }
     return res.status(200).json(estado);

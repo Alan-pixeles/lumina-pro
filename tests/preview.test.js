@@ -102,7 +102,7 @@ test('El adaptador de prueba sincroniza la cuenta y conserva el pase sin renovar
   const cuenta=await paseCuenta(db,s);
   assert.equal((await verificar(db,cuenta.deviceId,cuenta.claveCuenta)).expiraEn,original.expiraEn);
   const inicial=await datosCuenta(db,s);
-  const opciones={porRol:{software:'Probar primero'},pausada:true,ahorro:false};
+  const opciones={porRol:{software:'Probar primero'},pausada:true,ahorro:false,estilo:'pasos',recuerdos:['Usa ejemplos locales']};
   await datosCuenta(db,s,{tipo:'memoria',revision:inicial.revMemoria,memoria:'Nuevo valor',opciones});
   const guardado=await datosCuenta(db,s);
   assert.equal(guardado.memoria,'Nuevo valor');
@@ -133,4 +133,26 @@ test('Lite conserva la referencia, aplica créditos una vez y controla las venta
   assert.equal(ventas[0].expiraEn,plan.expiraEn);
   assert(!JSON.stringify(ventas).includes(clave));
   assert.equal((await sincronizar(db,req,res,{})).saldo,6);
+});
+
+test('Lite vuelve a abrir perfiles antiguos e impide una nueva bienvenida tras perder la cookie',async()=>{
+  const db=simulador(),instalacion=randomUUID();
+  const req={headers:{'x-forwarded-for':'anterior'}},res={setHeader:(_,v)=>{req.headers.cookie=v.split(';')[0];}};
+  const primero=await sincronizar(db,req,res,{miId:'1245'});
+  const registrado=await sincronizar(db,req,res,{instalacion});
+  assert.equal(registrado.saldo,5);
+  assert.equal(registrado.referencia,primero.referencia);
+  const otro=await sincronizar(db,{headers:{'x-forwarded-for':'nueva'}},res,{instalacion,miId:'1245'});
+  assert.equal(otro.saldo,0);
+  assert.notEqual(otro.referencia,primero.referencia);
+});
+test('Lite lee y corrige gastos en ventas sin emitir claves',async()=>{
+  const db=simulador(),{gestionar}=await import('../lib/gestion.js');
+  const leer=()=>gestionar(db,{accion:'ventas'});
+  const {hoy}=await leer();
+  await gestionar(db,{accion:'gasto',fecha:hoy,centavos:80,revision:0});
+  await gestionar(db,{accion:'gasto',fecha:hoy,centavos:180,revision:1});
+  const {ventas,gastos}=await leer();
+  assert.deepEqual(gastos[hoy],{centavos:180,revision:2});
+  assert.equal(ventas.length,0);
 });
