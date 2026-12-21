@@ -213,3 +213,17 @@ test('El tiempo de espera anterior al texto activa Lite, sin reintentar errores 
     assert.equal(permisos,1);
   }
 });
+
+test('Los motores de pago usan su propia configuración y admiten una respuesta directa',async()=>{
+  for(const [model,nivel] of [[FLASH,'LOW'],[PRO,'MEDIUM']]){
+    const payload=await preparar(datos('Desarrolla una aplicación',model),'mensual');
+    let llamada;
+    const res=await generar(payload,model,()=>{},new AbortController().signal,async(url,opts)=>{
+      llamada={url,config:JSON.parse(opts.body).generationConfig};
+      return new Response('data: {"candidates":[{"content":{"parts":[{"text":"Ejemplo"}]},"finishReason":"STOP"}]}\n');
+    });
+    assert.equal(res.modelo,model);
+    assert(llamada.url.includes(model));
+    assert.deepEqual(llamada.config,{maxOutputTokens:4000,thinkingConfig:{thinkingLevel:nivel}});
+  }
+});

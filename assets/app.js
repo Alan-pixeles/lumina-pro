@@ -398,6 +398,9 @@ async function enviar() {
   content.classList.add('streaming');content.textContent='Preparando respuesta…';
   scroll.scrollTop=scroll.scrollHeight;
   let parcial='';
+  const demora=setTimeout(()=>{
+    if(!parcial && !controller.signal.aborted) content.textContent='El modelo está tardando. Si hace falta, Lumina usará un respaldo sin cobrarte otra consulta.';
+  },6000);
   const timeout=setTimeout(()=>controller.abort(),68000);
   try {
     const response=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
@@ -432,7 +435,7 @@ async function enviar() {
     else if(err.codigo==='sesion'||controller.signal.aborted||err instanceof TypeError)sincronizar();
     scroll.scrollTop=scroll.scrollHeight;
   } finally {
-    clearTimeout(timeout);reposo();
+    clearTimeout(demora);clearTimeout(timeout);reposo();
   }
 }
 $('composer').onsubmit=e=>{e.preventDefault();if(peticion)peticion.abort();else enviar();};
