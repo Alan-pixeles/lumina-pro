@@ -54,6 +54,15 @@ function pintar() {
     fila.append(nodo('span',p.nombre), nodo('b',numero(hoy.planes[k])), barra);
     return fila;
   }));
+  $('engines').replaceChildren(...datos.motores.map(({nombre,dia,usados}) => {
+    const fila = document.createElement('div');
+    const barra = document.createElement('progress');
+    barra.max = dia;
+    barra.value = usados;
+    barra.setAttribute('aria-label', nombre);
+    fila.append(nodo('span',nombre),nodo('b',usados+' / '+dia),barra);
+    return fila;
+  }));
   $('limits').textContent = 'Hasta ' + numero(limites.minuto) + ' solicitudes y ' +
     numero(limites.entrada) + ' tokens de entrada por minuto. Se reserva el ' +
     limites.reserva + '% de la capacidad para pases activos.';

@@ -25,9 +25,9 @@ export default async function handler(req, res) {
     const payload = await preparar(body, tipo);
     const control = {
       tipo,
-      async antes(entrada) {
+      async antes(entrada, modelo) {
         if (controller.signal.aborted) throw new Error('Consulta cancelada');
-        await registrarIntento(db, reserva, entrada);
+        await registrarIntento(db, reserva, entrada, Date.now(), modelo);
         reserva.intentos++;
         reserva.entrada = entrada;
       },

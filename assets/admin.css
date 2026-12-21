@@ -42,8 +42,8 @@ progress::-webkit-progress-bar {background:var(--line)}
 progress::-webkit-progress-value {background:var(--color,var(--accent));border-radius:5px}
 progress::-moz-progress-bar {background:var(--color,var(--accent))}
 #budget {margin:11px 0 5px}
-#plansToday div {display:grid;grid-template-columns:1fr auto;gap:7px;margin:18px 0 0;font-size:14px}
-#plansToday progress {grid-column:1/-1}
+#engines div,#plansToday div {display:grid;grid-template-columns:1fr auto;gap:7px;margin:18px 0 0;font-size:14px}
+#engines progress,#plansToday progress {grid-column:1/-1}
 #plansToday div:first-child {--color:var(--mint)}
 #plansToday div:last-child {--color:var(--violet)}
 .notes p {font-size:13px;margin-top:8px}
@@ -65,3 +65,7 @@ progress::-moz-progress-bar {background:var(--color,var(--accent))}
   .switch button {padding:5px 8px}
   .tiles h2 {font-size:13px}
 }
+
+.notes + .notes {margin-top:14px}
+#engines {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
+@media(max-width:600px) {#engines {grid-template-columns:1fr}}

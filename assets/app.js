@@ -1,7 +1,7 @@
 import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta } from './ui.js';
 import { modelos, roles, contexto, recibir } from './conversacion.js';
 
-import { LITE, planes as niveles, fechaLocal } from './planes.js';
+import { LITE, modeloActual, planes as niveles, fechaLocal } from './planes.js';
 
 const phone='50366793318';
 const H='lumina_historial_v1', PLAN='lumina_plan_activo_v1', DEVICE='lumina_device_id_v1';
@@ -10,7 +10,7 @@ const leer=(k,fallback='')=>{try{return localStorage.getItem(k)??fallback;}catch
 const guardar=(k,v)=>{try { if(v===null) localStorage.removeItem(k);else localStorage.setItem(k,v); return true; } catch { return false; }};
 const json=(k,fallback)=>{try{return JSON.parse(leer(k))??fallback;}catch{return fallback;}};
 const elegir=(map,k,otro)=>Object.hasOwn(map,k)?k:otro;
-let model=elegir(modelos,leer('lumina_selected_model'),'gemini-3.5-flash-lite');
+let model=elegir(modelos,modeloActual(leer('lumina_selected_model')),LITE);
 let rol=elegir(roles,leer('lumina_selected_role'),'general');
 let memoria=leer('lumina_memoria_v4');
 let deviceId=leer(DEVICE);
@@ -83,7 +83,7 @@ function opciones(esModelo) {
     } else if(activo)b.append(icono('Check'));
     panel.append(b);
   }
-  if(esModelo)panel.append(el('small','Si el modelo falla, Lumina puede usar otro de tu plan. Tus siete especialidades están incluidas.'));
+  if(esModelo)panel.append(el('small','Si un modelo llega al límite interno o no está disponible, Lumina puede responder con Lite y te lo indicará.'));
 }
 $('model').onclick=()=>opciones(true);
 $('role').onclick=()=>opciones(false);
@@ -312,7 +312,7 @@ function mostrarChat(chat) {
   menu(false);actual=chat;messages.replaceChildren();adjuntar(null);prompt.value='';ajustar();
   messages.hidden=!chat;$('welcome').hidden=!!chat;
   if (chat) {
-    rol=elegir(roles,chat.rol,rol);model=elegir(modelos,chat.model,model);selectores();
+    rol=elegir(roles,chat.rol,rol);model=elegir(modelos,modeloActual(chat.model),model);selectores();
     for (const m of chat.mensajes) {
       if(m.role==='user')usuario(m.texto,m.adjuntoNombre);
       else respuesta(asistente(m.modelo).content,m.texto||'');
@@ -404,7 +404,7 @@ async function enviar() {
     const data=await recibir(response,(texto,motor)=>{
       const seguir=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<105;
       parcial=texto;content.textContent=texto;
-      detalle.textContent=motor===model?modelos[model][0]:motor+' · respaldo';
+      detalle.textContent=motor===model?modelos[model][0]:(modelos[motor]?.[0] || 'Lumina Lite')+' · respaldo';
       if(seguir)scroll.scrollTop=scroll.scrollHeight;
     });
     saldo=data.saldo;uso=data.uso;actualizar();

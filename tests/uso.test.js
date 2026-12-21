@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { memoria } from './dobles.js';
-import { LITE, fechaLocal } from '../assets/planes.js';
+import { LITE, FLASH, PRO, RESPALDO, modeloActual, fechaLocal } from '../assets/planes.js';
 import { informe, registrarIntento, limites, medir } from '../lib/uso.js';
 import { finalizar, reservar, sincronizar, idSesion } from '../lib/saldo.js';
 import { preparar, generar } from '../lib/motor.js';
@@ -149,4 +149,42 @@ test('Las métricas requieren su propia credencial de solo lectura',async()=>{
   assert.equal(res.n,401);
   await handler({method:'POST',headers:{}},res);
   assert.equal(res.n,405);
+});
+
+test('Un modelo con su cupo agotado pasa a Lite antes de enviar al proveedor',async()=>{
+  const db = memoria();
+  const ahora = Date.parse('2026-12-21T07:00:00Z');
+  for (let n=0;n<16;n++) {
+    const hora = ahora + 61000*n;
+    await registrarIntento(db, {...operacion('semanal'),fecha:fechaLocal(hora)}, 25, hora, PRO);
+  }
+  const consulta = {...operacion('mensual'), fecha:fechaLocal(ahora)};
+  const tiempo = ahora + 61000*17;
+  await assert.rejects(registrarIntento(db,consulta,20,tiempo,PRO),{codigo:'tope_modelo'});
+  const urls=[];
+  const r=await generar(await preparar(datos('hola',PRO),'mensual'),PRO,()=>{},new AbortController().signal,async url=>{
+    urls.push(url);
+    return new Response('data: {"candidates":[{"content":{"parts":[{"text":"Listo"}]},"finishReason":"STOP"}]}\n');
+  },{tipo:'mensual',antes:(n,m)=>registrarIntento(db,consulta,n,tiempo,m)});
+  assert.equal(urls.length,1);
+  assert(urls[0].includes(LITE));
+  assert.equal(r.modelo,LITE);
+  const {motores}=await informe(db,tiempo);
+  assert.equal(motores.find(m=>m.nombre==='Lumina Pro').usados,16);
+  assert.equal(motores.find(m=>m.nombre==='Lumina Lite').usados,1);
+  const medianoche = Date.parse('2026-12-21T08:00:01Z');
+  assert.equal(fechaLocal(ahora),fechaLocal(medianoche));
+  await registrarIntento(db,consulta,20,medianoche,PRO);
+  assert.equal((await informe(db,medianoche)).motores.find(m=>m.nombre==='Lumina Pro').usados,1);
+});
+
+test('Las preferencias de la 4.0 se conservan y Flash tiene su propia ventana de 60 segundos',async()=>{
+  assert.equal(modeloActual('gemini-2.5-flash'),FLASH);
+  assert.equal(modeloActual('gemini-3.5-flash'),PRO);
+  const db=memoria();
+  for (let n=0;n<4;n++) await registrarIntento(db,operacion('mensual'),30,inicio,FLASH);
+  await assert.rejects(registrarIntento(db,operacion('semanal'),30,inicio,FLASH),{codigo:'tope_modelo'});
+  await registrarIntento(db,operacion('semanal'),30,inicio,PRO);
+  await registrarIntento(db,operacion('semanal'),30,inicio,RESPALDO);
+  await registrarIntento(db,operacion('semanal'),30,inicio+60000,FLASH);
 });

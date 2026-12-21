@@ -1,7 +1,9 @@
+import { LITE, FLASH, PRO } from './planes.js';
+
 export const modelos = {
-  'gemini-3.5-flash-lite': ['Lumina Lite','Zap','Respuestas breves para el día a día'],
-  'gemini-2.5-flash': ['Lumina Flash','Layers','Equilibrio entre rapidez y detalle'],
-  'gemini-3.5-flash': ['Lumina Pro','Brain','Para problemas de varios pasos']
+  [LITE]: ['Lumina Lite','Zap','Respuestas breves para el día a día'],
+  [FLASH]: ['Lumina Flash','Layers','Equilibrio entre rapidez y detalle'],
+  [PRO]: ['Lumina Pro','Brain','Para problemas de varios pasos']
 };
 
 export const roles = {
