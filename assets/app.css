@@ -246,3 +246,25 @@ iframe {width:100%;border:none;border-radius:12px;background:white;height:62vh}
 @media(prefers-reduced-motion:reduce) {
   * {transition:none!important;animation:none!important}
 }
+/* Pases y consumo de Lumina 4.1 */
+#panel .usage {padding:16px;border-radius:16px;border:1px solid var(--edge);background:linear-gradient(120deg,var(--tint),var(--card))}
+.usage-top,.device {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.usage-top strong {font-size:14px;color:var(--mint)}
+.usage progress {width:100%;height:6px;display:block;margin-top:11px;border:0;border-radius:8px;background:var(--edge);overflow:hidden;accent-color:var(--mint);appearance:none}
+.usage progress::-webkit-progress-bar {background:var(--edge)}
+.usage progress::-webkit-progress-value {background:var(--mint);border-radius:8px}
+.usage small {display:block;margin-top:6px}
+.device {border-top:1px solid var(--edge);margin-top:12px;padding-top:10px;font-size:13px;color:var(--sub)}
+.device b {letter-spacing:1.1px;font-size:15px;color:var(--text)}
+.price small {display:block;font-weight:450;margin-top:3px}
+#panel .price {padding:11px 14px}
+.price strong {margin-left:auto}
+#panel .pick .locked {display:flex;align-items:center;flex:none;gap:5px;color:var(--gold);font-size:11px}
+.locked svg {width:14px}
+.statslink {display:flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;color:var(--sub);font-size:13px;padding:8px}
+.statslink:hover {color:var(--accent)}
+@media(max-width:370px) {
+  #panel .price {gap:5px;padding:10px;font-size:13px}
+  .price strong {font-size:15px}
+  #panel .pick .locked {max-width:46px;line-height:1.25}
+}

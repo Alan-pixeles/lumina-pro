@@ -81,8 +81,8 @@ test('Lite sincroniza la sesión y solo cobra al completar una respuesta sin pas
   const abrir = () => sincronizar(db, req, res, { miId: '1234' });
   assert.equal((await abrir()).saldo, 5);
   for (const [pase, exito, saldo] of [[false, false, 5], [true, true, 5], [false, true, 4]]) {
-    const reserva = await reservar(db, idSesion(req), '1234', pase);
-    assert.equal(await finalizar(db, reserva, exito), saldo);
+    const reserva = await reservar(db, idSesion(req), '1234', pase ? 'mensual' : 'gratis');
+    assert.equal((await finalizar(db, reserva, exito)).saldo, saldo);
     assert.equal((await abrir()).saldo, saldo);
   }
 });

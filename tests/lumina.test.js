@@ -51,23 +51,23 @@ async function abrir(db, ip, deviceId='1221', saldoAnterior) {
 
 test('Saldo autoritativo, doble envío, fallo, consulta pagada y agotamiento', async()=>{
   const db=memoria(), yo=await abrir(db,'red1');
-  const pedir = (vip=false) => reservar(db,yo.id,yo.deviceId,vip);
+  const pedir = (vip=false) => reservar(db,yo.id,yo.deviceId,vip ? 'mensual' : 'gratis');
   const [a,b] = await Promise.allSettled([pedir(),pedir()]);
   assert.equal(b.reason.status,409);
-  assert.equal(await finalizar(db,a.value,false),5);
-  assert.equal(await finalizar(db,await pedir(true),true),5);
-  for (let i=4;i>=0;i--) assert.equal(await finalizar(db,await pedir(),true),i);
+  assert.equal((await finalizar(db,a.value,false)).saldo,5);
+  assert.equal((await finalizar(db,await pedir(true),true)).saldo,5);
+  for (let i=4;i>=0;i--) assert.equal((await finalizar(db,await pedir(),true)).saldo,i);
   await assert.rejects(pedir(),{status:402});
   assert.equal((await yo.sync()).saldo,0);
-  await assert.rejects(reservar(db,null,'1221',false),{status:401});
+  await assert.rejects(reservar(db,null,'1221','gratis'),{status:401});
 });
 
 test('Una interrupción no bloquea el saldo indefinidamente',async()=>{
   const db=memoria(), yo=await abrir(db,'red1','8901',2);
-  const a=await reservar(db,yo.id,yo.deviceId,false,1);
-  const b=await reservar(db,yo.id,yo.deviceId,false,92000);
+  const a=await reservar(db,yo.id,yo.deviceId,'gratis',1);
+  const b=await reservar(db,yo.id,yo.deviceId,'gratis',92000);
   await assert.rejects(finalizar(db,a,true),{status:409});
-  assert.equal(await finalizar(db,b,true),1);
+  assert.equal((await finalizar(db,b,true)).saldo,1);
 });
 
 test('Referidos tras la primera respuesta, red única y tope de tres',async()=>{
@@ -75,7 +75,7 @@ test('Referidos tras la primera respuesta, red única y tope de tres',async()=>{
   for(const ip of ['red1','red2','red2','red3','red4','red5']) {
     const amigo = await abrir(db,ip,'7952');
     for(const ok of [false,true,true]) {
-      const r=await reservar(db,amigo.id,amigo.deviceId,false);
+      const r=await reservar(db,amigo.id,amigo.deviceId,'gratis');
       await finalizar(db,r,ok,yo.enlace,amigo.huella);
     }
   }
@@ -111,7 +111,7 @@ test('Lectura de eventos partidos incluso a mitad de un acento',async()=>{
 
 test('Respaldo antes del primer fragmento, sin duplicar ni mostrar razonamiento', async()=>{
   const model='gemini-2.5-flash';
-  const payload=await preparar({rol:'profesor',model, history:[{role:'user',text:'hola'}]});
+  const payload=await preparar({rol:'profesor',model, history:[{role:'user',text:'hola'}]}, 'semanal');
   const partes=[];
   let llamadas=0;
   const stream='data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"privado"},{"text":"¡Hola"}]}}]}\n\ndata: {"candidates":[{"content":{"parts":[{"text":"!"}]},"finishReason":"STOP"}]}\n\n';

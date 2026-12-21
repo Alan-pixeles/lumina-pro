@@ -17,7 +17,7 @@ test('Cada modelo acepta las siete especialidades y la memoria opcional',async()
   for (const [rol,perfil] of Object.entries(roles)) {
     assert.equal(perfil[5].length,3);
     for (const model of Object.keys(modelos)) {
-      const contenido=await preparar({history:contexto([],'Mensaje'),rol,model,memoria:'Prefiero ejemplos cortos'});
+      const contenido=await preparar({history:contexto([],'Mensaje'),rol,model,memoria:'Prefiero ejemplos cortos'}, 'semanal');
       assert.match(contenido.contents[0].parts[0].text,/ejemplos cortos/);
       assert.equal(contenido.contents[0].parts.at(-1).text,'Mensaje');
     }
@@ -37,7 +37,7 @@ test('El navegador procesa mensajes parciales, exige confirmación y propaga el 
 test('Archivos y documentos se conservan durante el chat sin duplicar sus bytes en el historial',async()=>{
   const history=contexto([{role:'user',adjuntoNombre:'informe.pdf',texto:'Resume'},{role:'model',texto:'Resumen'}],'¿Qué falta?');
   const archivo={nombre:'informe.pdf',data:Buffer.from('%PDF-1.7\n').toString('base64')};
-  const {contents}=await preparar({history,archivo,model:'gemini-2.5-flash',rol:'general'});
+  const {contents}=await preparar({history,archivo,model:'gemini-2.5-flash',rol:'general'}, 'mensual');
   assert.match(contents[0].parts[0].text,/informe.pdf/);
   assert.equal(contents.flatMap(c=>c.parts).filter(p=>p.inlineData).length,1);
   assert.equal(contents.at(-1).parts.at(-1).text,'¿Qué falta?');

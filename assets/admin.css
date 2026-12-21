@@ -1,0 +1,67 @@
+body {display:block;height:auto;min-height:100dvh;overflow:auto;background:radial-gradient(ellipse at 60% -20%,#20234580,transparent 62%),var(--bg)}
+main {margin:auto;padding:0 24px 54px;max-width:1030px;display:block;background:none}
+nav,.heading,nav a {display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav {height:79px;border-bottom:1px solid var(--line);margin-bottom:32px}
+nav a {text-decoration:none;font-weight:750;font-size:19px;color:var(--text);gap:8px}
+nav small {color:var(--accent);background:var(--tint);font-size:11px;padding:3px 7px;border-radius:6px}
+h1 {font-size:clamp(24px,4vw,36px);letter-spacing:-.045em;margin:6px 0;padding:0}
+h2 {font-size:16px;letter-spacing:-.3px}
+.caption {color:var(--accent);margin:0;padding:0}
+p,small {color:var(--sub);font-size:14px}
+small {font-size:12px}
+#refresh,#logout {background:var(--card);border:1px solid var(--edge);font-size:13px}
+#refresh:hover,#logout:hover {background:var(--hover)}
+#gate,.tiles section,.split section,.notes {border:1px solid var(--line);background:var(--card);border-radius:20px;padding:22px;min-width:0}
+#gate {max-width:430px;margin:9vh auto 12px;text-align:center;background:radial-gradient(ellipse 95% 54% at 50% 0%,#525ec82e,transparent),var(--card);box-shadow:var(--shadow);padding:32px}
+#gate .caption {margin-top:16px}
+#gate h1 {font-size:30px;margin:10px auto 12px}
+#gate form {margin:22px auto 15px;display:grid;gap:10px}
+#gate label {font-size:13px;text-align:left;font-weight:600}
+#gate input {background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:12px}
+#gate button {min-height:46px}
+#gate small {display:block}
+#error {text-align:center;font-size:14px;margin-top:12px}
+.tiles,.split {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 14px}
+.tiles section {background:linear-gradient(130deg,#6371cd12,transparent),var(--card)}
+.tiles strong {font-size:clamp(22px,4vw,32px);display:block;margin:7px 0 0;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.tiles h2 {font-size:14px;color:var(--sub);font-weight:500}
+.tiles section:first-child strong {color:var(--mint)}
+.tiles section:nth-child(2) strong {color:var(--violet)}
+.split {grid-template-columns:1.75fr 1fr;margin-top:0}
+.switch {display:flex;background:var(--bg);padding:3px;border-radius:10px}
+.switch button {padding:5px 10px;font-size:12px;color:var(--sub);border-radius:8px}
+.switch [aria-pressed=true] {background:var(--tint);color:var(--accent)}
+#chart {height:175px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;margin:10px 0 18px}
+#chart div {display:grid;align-content:end;justify-items:center;font-size:12px;gap:7px;color:var(--sub)}
+#chart b {font-size:11px;font-weight:550;color:var(--text)}
+#chart i {width:62%;min-width:9px;max-width:42px;border-radius:6px 6px 2px 2px;background:linear-gradient(#838ffe,#464799)}
+#chart div:last-child i {background:linear-gradient(#84f5d0,#308775)}
+#chart div:last-child {color:var(--mint)}
+progress {appearance:none;width:100%;height:7px;border:none;display:block;overflow:hidden;background:var(--line);border-radius:5px;accent-color:var(--accent)}
+progress::-webkit-progress-bar {background:var(--line)}
+progress::-webkit-progress-value {background:var(--color,var(--accent));border-radius:5px}
+progress::-moz-progress-bar {background:var(--color,var(--accent))}
+#budget {margin:11px 0 5px}
+#plansToday div {display:grid;grid-template-columns:1fr auto;gap:7px;margin:18px 0 0;font-size:14px}
+#plansToday progress {grid-column:1/-1}
+#plansToday div:first-child {--color:var(--mint)}
+#plansToday div:last-child {--color:var(--violet)}
+.notes p {font-size:13px;margin-top:8px}
+.notes a {color:var(--accent)}
+@media(max-width:720px) {
+  main {padding:0 14px 35px}
+  nav {margin-bottom:22px;height:65px}
+  #gate {margin-top:5vh;padding:24px 20px}
+  .tiles {grid-template-columns:repeat(2,1fr)}
+  .tiles,.split {gap:10px;margin-bottom:10px}
+  .capacity {grid-column:1/-1}
+  .tiles section,.split section,.notes {padding:16px;border-radius:16px}
+  .split {grid-template-columns:1fr}
+  .split .heading {flex-wrap:wrap}
+  #refresh {padding:8px;gap:4px}
+  #refresh svg {width:15px}
+  #chart {gap:2px}
+  #chart b {font-size:10px}
+  .switch button {padding:5px 8px}
+  .tiles h2 {font-size:13px}
+}

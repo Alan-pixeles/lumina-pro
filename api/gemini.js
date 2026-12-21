@@ -1,6 +1,7 @@
 import { database, bodyOf, fallo, Problema } from '../lib/db.js';
 import { verificar } from '../lib/pases.js';
 import { reservar, finalizar, idSesion, red } from '../lib/saldo.js';
+import { registrarIntento } from '../lib/uso.js';
 import { preparar, generar } from '../lib/motor.js';
 
 export default async function handler(req, res) {
@@ -9,7 +10,7 @@ export default async function handler(req, res) {
   const controller = new AbortController();
   const cerrar = () => { if (!res.writableEnded) controller.abort(); };
   res.on('close', cerrar);
-  let db, reserva;
+  let db, reserva, consumo;
   const escribir = evento => res.write(JSON.stringify(evento) + '\n');
   try {
     const body = bodyOf(req);
@@ -18,8 +19,20 @@ export default async function handler(req, res) {
     db = await database();
     const huella = red(req);
     const plan = body.clave ? await verificar(db, body.deviceId, body.clave) : null;
-    reserva = await reservar(db, id, body.deviceId, !!plan);
-    const payload = await preparar(body);
+    const tipo = plan?.tipo || 'gratis';
+    reserva = await reservar(db, id, body.deviceId, tipo);
+    reserva.huella = huella;
+    const payload = await preparar(body, tipo);
+    const control = {
+      tipo,
+      async antes(entrada) {
+        if (controller.signal.aborted) throw new Error('Consulta cancelada');
+        await registrarIntento(db, reserva, entrada);
+        reserva.intentos++;
+        reserva.entrada = entrada;
+      },
+      consumo(valor) { consumo = valor; }
+    };
     const resultado = await generar(payload, body.model, (texto, modelo) => {
       if (controller.signal.aborted) throw new Error('Consulta detenida');
       if (!res.headersSent) {
@@ -27,15 +40,15 @@ export default async function handler(req, res) {
         res.setHeader('X-Accel-Buffering', 'no');
       }
       escribir({ texto, modelo });
-    }, controller.signal);
+    }, controller.signal, fetch, control);
     if (controller.signal.aborted) throw new Error('Consulta detenida');
-    const saldo = await finalizar(db, reserva, true, body.refId, huella);
+    const estado = await finalizar(db, reserva, true, body.refId, huella, consumo);
     reserva = null;
-    escribir({ fin: true, saldo, ...resultado });
+    escribir({ fin: true, ...estado, ...resultado });
     res.end();
   } catch (err) {
     if (reserva) {
-      try { await finalizar(db, reserva, false); }
+      try { await finalizar(db, reserva, false, null, null, consumo); }
       catch { console.warn('La reserva se liberará por vencimiento.'); }
     }
     if (controller.signal.aborted) return;

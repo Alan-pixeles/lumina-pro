@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090c14">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Consumo de IA · Lumina Pro 4.1</title>
+  <link rel="icon" href="/assets/lumina.svg">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/admin.css">
+  <script type="module" src="/assets/admin.js"></script>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="/" aria-label="Volver a Lumina"><img src="/assets/lumina.svg" width="34" alt="">Lumina Pro <small>4.1</small></a>
+      <button id="logout" hidden>Salir</button>
+    </nav>
+    <section id="gate">
+      <img src="/assets/lumina.svg" width="62" alt="">
+      <div class="caption">Administración</div>
+      <h1>Consumo de IA</h1>
+      <p>Consulta la actividad y los límites de Lumina en los últimos siete días.</p>
+      <form id="login">
+        <label for="token">Clave de estadísticas</label>
+        <input id="token" type="password" required autocomplete="off" placeholder="Pega tu clave de acceso">
+        <button class="primary">Abrir panel</button>
+      </form>
+      <small>Acceso de solo lectura. Usa la clave de estadísticas de Vercel, distinta de tu pase y de la clave de Google.</small>
+    </section>
+    <p id="error" class="error" role="alert"></p>
+    <section id="dashboard" hidden>
+      <div class="heading"><div><div class="caption">Administración</div><h1>Consumo de IA</h1></div>
+        <button id="refresh"><svg aria-hidden="true"><use href="/assets/icons.svg#RefreshCw"></use></svg>Actualizar</button>
+      </div>
+      <p id="stamp" role="status"></p>
+      <div class="tiles">
+        <section><h2>Consultas hoy</h2><strong id="count"></strong><small id="failed"></small></section>
+        <section><h2>Tokens hoy</h2><strong id="tokens"></strong><small id="input"></small></section>
+        <section class="capacity"><h2>Solicitudes hoy</h2><strong id="attempts"></strong><progress id="budget" aria-label="Solicitudes usadas"></progress></section>
+      </div>
+      <div class="split">
+        <section><div class="heading"><h2>Últimos 7 días</h2>
+          <div class="switch"><button id="byCount" aria-pressed="true">Consultas</button><button id="byTokens" aria-pressed="false">Tokens</button></div>
+        </div>
+        <div id="chart" aria-label="Actividad diaria"></div>
+        <small id="legend"></small></section>
+        <section><h2>Consultas por plan</h2><small>Hoy · respuestas completadas</small><div id="plansToday"></div></section>
+      </div>
+      <section class="notes"><h2>Protección de cuota</h2><p id="limits"></p>
+        <p>El contador incluye los respaldos y las mediciones de archivos. Los límites son internos de Lumina. Consulta tu cuota real en <a href="https://aistudio.google.com/rate-limit" rel="noopener noreferrer" target="_blank">Google AI Studio</a>.</p>
+        <p id="estimate"></p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

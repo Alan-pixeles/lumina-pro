@@ -1,4 +1,4 @@
-# Lumina Pro 4.0
+# Lumina Pro 4.1
 
 Chat en español con siete especialidades, tres opciones de modelo, historial local y respuestas progresivas. El cliente está en `index.html` y `assets/`. Las funciones de Vercel están en `api/` y la lógica compartida en `lib/`.
 
@@ -23,6 +23,32 @@ Solo `VERCEL_ENV=production` usa los nombres de colección de producción. Otros
 
 En la vista previa de `lumina-pro-4.0` se usa el proyecto `lumina-pro-4-pruebas`. El servidor comprueba el UID antes de acceder a Firestore. Mantén el registro público desactivado y limita las reglas a ese UID, al proveedor de contraseña y a las colecciones de prueba. Al rotar la cuenta actualiza las reglas, las dos variables y vuelve a desplegar la rama. Los pases de producción y de prueba tienen secretos distintos.
 
+## Consumo y límites de la 4.1
+
+| Plan | Consultas | Modelos | Máximo de salida por consulta | Archivo por mensaje |
+| --- | --- | --- | --- | --- |
+| Gratis | 5 créditos iniciales y bonificaciones | Lite | 800 tokens | 500 KB |
+| Semanal | Hasta 30 al día | Los tres | 2 000 tokens | 3 MB |
+| Mensual VIP | Hasta 60 al día | Los tres | 4 000 tokens | 3 MB |
+
+El cupo diario de los pases se calcula por ID de dispositivo y tipo de pase con el horario de El Salvador. Se comparte entre sesiones y no se reinicia al reactivar la misma licencia. Los créditos gratuitos no se renuevan cada día. Las consultas con pase no gastan esos créditos. Si la respuesta falla, se libera la reserva y no se descuenta una consulta completada. Una red puede iniciar hasta cinco consultas en 60 segundos con al menos tres segundos entre inicios.
+
+El presupuesto compartido de esta aplicación es configurable en Vercel. Los siguientes valores de arranque son internos y provisionales. Revisa los límites del proyecto en [Google AI Studio](https://aistudio.google.com/rate-limit) antes de abrir ventas. Deja margen para otros despliegues que usen el mismo proyecto. El proveedor puede limitar una petición antes de alcanzar los máximos locales.
+
+| Variable | Valor inicial | Función |
+| --- | --- | --- |
+| `LUMINA_SOLICITUDES_DIA` | 100 | Máximo de llamadas diarias al proveedor en este entorno, incluyendo intentos de respaldo y conteos de adjuntos. |
+| `LUMINA_SOLICITUDES_MINUTO` | 6 | Llamadas en una ventana móvil de 60 segundos. |
+| `LUMINA_TOKENS_MINUTO` | 60000 | Presupuesto de entrada en 60 segundos. Se estima antes de generar y se corrige cuando llega el consumo. |
+| `LUMINA_RESERVA_PORCENTAJE` | 20 | El acceso gratuito se detiene antes del límite general para conservar capacidad para los pases. |
+| `LUMINA_STATS_TOKEN` | Sin valor predeterminado | Clave independiente de al menos 24 caracteres para estadísticas de solo lectura. Configurar una diferente por entorno. Si falta se deniega el acceso. |
+
+Los textos admiten hasta 6 000, 18 000 o 36 000 tokens de entrada estimados según el plan. Las respuestas sencillas usan un tope menor. PDF e imágenes se miden con `countTokens`. Un archivo de tamaño permitido puede exceder el presupuesto de entrada. Un error 429 interrumpe los intentos de respaldo.
+
+Abre `/admin.html` desde Personalizar. Introduce solo la clave de estadísticas. El panel usa `GET /api/uso` con la cabecera `x-lumina-stats` y deja la clave en memoria hasta salir o cerrar la página. Muestra siete fechas de El Salvador, incluidos los días sin actividad. Se usa el último total de Gemini por generación y se indican las estimaciones. Una interrupción sin respuesta del proveedor puede dejar consumo sin medir. No se reconstruyen datos de versiones anteriores.
+
+En Firestore, `saldos_v4` registra el consumo de la sesión y `vigencias_v4` el contador del pase. Las ventanas de actividad se guardan en `altas_v4` y las estadísticas agregadas en `visitas_diarias`, con el prefijo correspondiente al entorno. El panel no muestra preguntas, respuestas, direcciones de red ni pases. No envíes información personal, confidencial o sensible al servicio gratuito.
+
 ## Pases y ventas
 
 - Los precios se conservan en USD 1 por 7 días y USD 2.50 por 30 días. El botón de compra abre WhatsApp. No procesa pagos.
@@ -39,7 +65,7 @@ El primer registro admite el saldo local anterior hasta el límite inicial más 
 
 Una reserva impide gastar dos veces a la vez. Se confirma el cargo al completar la generación. Las reservas abandonadas caducan a los 90 segundos. Si la conexión se pierde después de confirmar la respuesta, al recargar se verá el saldo del servidor.
 
-Se guardan hasta 50 chats en el navegador, según el espacio disponible. El contexto incluye hasta 12 intercambios y la pregunta, con un máximo de 90 000 caracteres. Las preferencias se incluyen en cada consulta. Se reenvía el archivo seleccionado mientras aparezca adjunto. Solo se guarda su nombre en el historial. Al reabrir el chat hay que adjuntarlo de nuevo.
+Se guardan hasta 50 chats en el navegador, según el espacio disponible. El navegador selecciona hasta 12 intercambios y la pregunta, con un máximo de 90 000 caracteres. El servidor condensa los turnos anteriores con extractos del objetivo inicial y del contexto reciente. Las preferencias se incluyen en cada consulta. Cada adjunto se retira tras una respuesta completa. Solo se guarda su nombre en el historial. Para volver a consultar el original, adjúntalo de nuevo.
 
 Se acepta un archivo de hasta 3 MB. PDF e imágenes viajan en formato binario codificado. DOCX y XLSX se procesan como texto, celdas y fórmulas sin ejecutarlas, con un límite de 120 000 caracteres de texto y 40 hojas. Para documentos antiguos, gráficos o maquetación compleja usa PDF. La vista de código aísla HTML y JavaScript y limita la carga de recursos externos.
 
