@@ -188,3 +188,28 @@ test('Las preferencias de la 4.0 se conservan y Flash tiene su propia ventana de
   await registrarIntento(db,operacion('semanal'),30,inicio,RESPALDO);
   await registrarIntento(db,operacion('semanal'),30,inicio+60000,FLASH);
 });
+
+test('El tiempo de espera anterior al texto activa Lite, sin reintentar errores de la base',async()=>{
+  for (const [modelo,nivel] of [[FLASH,'MINIMAL'],[PRO,'LOW']]) {
+    const body=await preparar(datos('Responde solo 4',modelo),'semanal');
+    const signal=new AbortController().signal;
+    const intentos=[];
+    const resultado=await generar(body,modelo,()=>{},signal,async (url,opciones)=>{
+      const config=JSON.parse(opciones.body).generationConfig;
+      intentos.push(url);
+      if(intentos.length===1) {
+        assert.equal(config.thinkingConfig.thinkingLevel,nivel);
+        throw new DOMException('Tiempo agotado','AbortError');
+      }
+      assert(!config.thinkingConfig);
+      return new Response('data: {"candidates":[{"content":{"parts":[{"text":"4"}]},"finishReason":"STOP"}]}\n');
+    });
+    assert.equal(resultado.modelo,LITE);
+    assert.equal(intentos.length,2);
+    let permisos=0;
+    await assert.rejects(generar(body,modelo,()=>{},signal,async()=>assert.fail(),{
+      antes:async()=>{permisos++;throw new Error('Error de base');}
+    }),/Error de base/);
+    assert.equal(permisos,1);
+  }
+});
