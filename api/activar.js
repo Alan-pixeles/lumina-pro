@@ -1,4 +1,5 @@
 import { bodyOf, database, fallo } from '../lib/db.js';
+import { sesionCuenta, paseCuenta, recordarPase } from '../lib/cuentas.js';
 import { activar } from '../lib/pases.js';
 
 export default async function handler(req, res) {
@@ -6,6 +7,15 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
   try {
     const { deviceId, clave } = bodyOf(req);
-    return res.status(200).json(await activar(await database(), String(deviceId || '').trim(), clave));
+    const db = await database();
+    const s = await sesionCuenta(db,req);
+    const id = s ? (await paseCuenta(db,s)).deviceId : String(deviceId || '').trim();
+    if (s && deviceId!==id) return res.status(409).json({error:'Actualiza tu sesión.'});
+    const plan = await activar(db,id,clave);
+    if (s) {
+      await recordarPase(db,s,plan);
+      delete plan.clave;
+    }
+    return res.status(200).json(plan);
   } catch (err) { return fallo(res, err); }
 }

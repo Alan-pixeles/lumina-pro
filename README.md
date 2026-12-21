@@ -1,6 +1,6 @@
-# Lumina Pro 4.1
+# Lumina Pro 4.2
 
-Chat en español con siete especialidades, tres opciones de modelo, historial local y respuestas progresivas. El cliente está en `index.html` y `assets/`. Las funciones de Vercel están en `api/` y la lógica compartida en `lib/`.
+Chat en español con siete especialidades, tres opciones de modelo, historial local o sincronizado y respuestas progresivas. El cliente está en `index.html` y `assets/`. Las funciones de Vercel están en `api/` y la lógica compartida en `lib/`.
 
 ## Probar la versión
 
@@ -23,7 +23,21 @@ Solo `VERCEL_ENV=production` usa los nombres de colección de producción. Otros
 
 En la vista previa de `lumina-pro-4.0` se usa el proyecto `lumina-pro-4-pruebas`. El servidor comprueba el UID antes de acceder a Firestore. Mantén el registro público desactivado y limita las reglas a ese UID, al proveedor de contraseña y a las colecciones de prueba. Al rotar la cuenta actualiza las reglas, las dos variables y vuelve a desplegar la rama. Los pases de producción y de prueba tienen secretos distintos.
 
-## Consumo y límites de la 4.1
+## Cuentas de la vista previa 4.2
+
+La opción **Mi cuenta** permite seguir como invitado, crear una cuenta de prueba y recuperar la misma cuenta en otro navegador. Conserva el ID del pase, el saldo y el enlace de invitación sin conceder los créditos de bienvenida otra vez. El primer enlace requiere la cookie original y el servidor verifica el pase. Al recuperar una cuenta existente quedan separados los datos del invitado de ese dispositivo.
+
+La cuenta con código se limita a la rama de pruebas. El navegador genera 24 bytes aleatorios y presenta el código una vez. Hay que guardarlo en un gestor de contraseñas. Quien conozca ese código puede iniciar sesión. El servidor almacena una huella y emite una cookie segura HttpOnly de siete días, revocable al cerrar sesión. El equipo de soporte nunca debe pedir códigos, claves de pase ni tokens. Antes de abrir ventas, añadir recuperación verificada y rotación de credenciales.
+
+La importación de preferencias e historial local es opcional. Las conversaciones posteriores se sincronizan al guardar, volver a la pestaña o pulsar **Sincronizar ahora**. Se guardan hasta 50 chats y 800 000 bytes en total en Firestore. Se conservan el texto y los nombres de archivos, sin su contenido binario. La memoria contiene las preferencias escritas en Personalizar. Las revisiones independientes detectan ediciones concurrentes. Los cambios pendientes viven en la pestaña hasta que se confirma el guardado. Descargar una copia antes de salir si hay errores. El borrado de un chat sincronizado se aplica a la cuenta.
+
+Los documentos privados de saldo, perfil, sesión y contenido usan identificadores separados en la colección de saldos existente. Solo accede el servidor. Las reglas de prueba deben seguir restringidas al UID técnico y al proveedor de contraseña. Los clientes nunca deben poder leer Firestore directamente.
+
+- `LUMINA_SOPORTE` indica el correo público de contacto de la aplicación y se inserta al compilar. El contacto de consentimiento de Google se configura por separado.
+- `LUMINA_GOOGLE_HABILITADO` se deja sin configurar hasta que el contacto de soporte esté aceptado en Google, el proveedor esté activo, Firebase permita las altas previstas y el dominio estable esté autorizado. Usar `1` exclusivamente en la vista previa configurada y volver a desplegar para probar el flujo real. El servidor comprueba el ID token de Firebase, el proveedor, la verificación de correo y la antigüedad de autenticación. Las cuentas con código y Google son independientes.
+- En Android, abrir **Personalizar → Instalar Lumina Pro**. La aplicación web usa conexión para el chat y la sincronización. Evitar cachés de datos de cuenta o respuestas privadas.
+
+## Consumo y límites heredados de la 4.1
 
 | Plan | Consultas | Modelos | Máximo de salida por consulta | Archivo por mensaje |
 | --- | --- | --- | --- | --- |

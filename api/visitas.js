@@ -1,4 +1,5 @@
 import { database as obtenerDb } from '../lib/db.js';
+import { sesionCuenta } from '../lib/cuentas.js';
 import { idSesion } from '../lib/saldo.js';
 
 const ZONA = 'America/El_Salvador';
@@ -36,7 +37,8 @@ export default async function handler(req, res) {
 }
 
 async function registrarVisita(req, res, db) {
-  const deviceId = idSesion(req);
+  const s = await sesionCuenta(db,req);
+  const deviceId = s?.saldoId || idSesion(req);
   if (!deviceId || !(await db.collection('saldos_v4').doc(deviceId).get()).exists) {
     return res.status(401).json({ error: 'Sesión requerida' });
   }

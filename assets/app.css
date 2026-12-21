@@ -268,3 +268,19 @@ iframe {width:100%;border:none;border-radius:12px;background:white;height:62vh}
   .price strong {font-size:15px}
   #panel .pick .locked {max-width:46px;line-height:1.25}
 }
+
+#account {text-align:left}
+#account i {color:var(--accent)}
+#syncStatus {display:block;color:var(--dim);font-size:11px}
+#syncStatus[data-state="ok"] {color:var(--mint)}
+#syncStatus[data-state="error"] {color:var(--danger)}
+#panel .check-sync {display:flex;align-items:center;gap:11px;cursor:pointer}
+#panel .check-sync input {width:18px;height:18px;flex:none;accent-color:#7651ec}
+#panel h3,#panel .status {overflow-wrap:anywhere}
+@media(max-height:575px) {
+  aside {overflow-y:auto}
+  #history {min-height:90px}
+  .brand {height:54px}
+}
+#panel .private-code {font:600 14px/1.6 ui-monospace,monospace;color:var(--accent);resize:none;overflow-wrap:anywhere;min-height:92px}
+#panel .statslink {overflow-wrap:anywhere}

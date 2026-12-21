@@ -5,3 +5,21 @@ await mkdir('dist', { recursive:true });
 await cp('assets', 'dist/assets', { recursive:true });
 await copyFile('index.html', 'dist/index.html');
 await copyFile('admin.html', 'dist/admin.html');
+await copyFile('manifest.webmanifest','dist/manifest.webmanifest');
+
+// Iconos para el inicio de Android, con espacio para las máscaras del sistema.
+const { createRequire } = await import('node:module');
+const sharp = createRequire(import.meta.url)('sharp');
+for (const lado of [192,512]) {
+  const icono = await sharp('assets/lumina.svg',{density:600}).resize(Math.floor(lado*0.79)).png().toBuffer();
+  await sharp({create:{width:lado,height:lado,channels:3,background:'#090c14'}})
+    .composite([{input:icono,gravity:'center'}]).png().toFile('dist/assets/icon-'+lado+'.png');
+}
+
+// Solo publicar el contacto expresamente elegido para este entorno.
+const soporte = process.env.LUMINA_SOPORTE || '';
+if (/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(soporte)) {
+  const { readFile, writeFile } = await import('node:fs/promises');
+  const html = await readFile('index.html','utf8');
+  await writeFile('dist/index.html',html.replace('</head>', '  <meta name="lumina-soporte" content="'+soporte+'">\n</head>'));
+}

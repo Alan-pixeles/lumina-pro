@@ -1,4 +1,5 @@
 import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta } from './ui.js';
+import { entrar, miCuenta, instalarApp, contacto } from './cuenta.js';
 import { modelos, roles, contexto, recibir } from './conversacion.js';
 
 import { LITE, modeloActual, planes as niveles, fechaLocal } from './planes.js';
@@ -12,16 +13,100 @@ const json=(k,fallback)=>{try{return JSON.parse(leer(k))??fallback;}catch{return
 const elegir=(map,k,otro)=>Object.hasOwn(map,k)?k:otro;
 let model=elegir(modelos,modeloActual(leer('lumina_selected_model')),LITE);
 let rol=elegir(roles,leer('lumina_selected_role'),'general');
-let memoria=leer('lumina_memoria_v4');
+let memoria='';
 let deviceId=leer(DEVICE);
 if(!/^\d{4}$/.test(deviceId)) deviceId=String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000);
 guardar(DEVICE,deviceId);
-let plan=json(PLAN,null), saldo=null, invitaciones=0, enlace='';
+let plan=null, saldo=null, invitaciones=0, enlace='';
 let uso=null;
 let actual=null, archivo=null, leyendo=false, peticion=null, sesion=null, visita=false;
 const scroll=$('scroll'), prompt=$('prompt'), messages=$('messages');
 const movil=matchMedia('(max-width:850px)');
 document.querySelectorAll('[data-icon]').forEach(n=>n.append(icono(n.dataset.icon)));
+
+let cuenta=null, nube=null, pendiente=null, guardando=null, iniciando=true;
+let estadoNube='', falloCuenta=false;
+const CAMBIO='lumina_cambio_v42';
+const cabeceras=()=>({'Content-Type':'application/json',...(cuenta && {'X-Lumina-Cuenta':cuenta.id})});
+const datosLocales=()=>({chats:lista(),memoria,deviceId,enlace,clave:pago()?.clave});
+function recargar(nueva,importar,info) {
+  pendiente=null;
+  if(nueva) {
+    if(importar && JSON.stringify(lista())===JSON.stringify(info.chats)) guardar(H,null);
+    if(importar && leer('lumina_memoria_v4')===info.memoria) guardar('lumina_memoria_v4',null);
+    guardar(PLAN,null);guardar(DEVICE,null);guardar(REF,null);
+  }
+  guardar(CAMBIO,crypto.randomUUID());
+  location.reload();
+}
+window.addEventListener('storage',e=>{if(e.key===CAMBIO) location.reload();});
+window.addEventListener('pageshow',e=>{if(e.persisted) location.reload();});
+window.addEventListener('beforeunload',e=>{if(pendiente){e.preventDefault();e.returnValue='';}});
+function indicar(texto,tipo='') {
+  estadoNube=texto;
+  $('syncStatus').textContent=texto;
+  $('syncStatus').dataset.state=tipo;
+}
+function instalarDatos(datos) {
+  nube=datos;memoria=datos.memoria;
+  if(actual && !peticion) {
+    const remoto=datos.chats.find(c=>c.id===actual.id);
+    if(remoto?.revision!==actual.revision && !prompt.value && !archivo) mostrarChat(remoto||null);
+  }
+  historial();
+  indicar('Sincronizado','ok');
+}
+function subir(cambio) {
+  if(guardando) return guardando;
+  pendiente=cambio;
+  indicar('Guardando…');
+  guardando=post('cuenta',{accion:'guardar',cambio}).then(datos=>{
+    pendiente=null;
+    if(cambio.tipo==='chat' && actual?.id===cambio.id) actual.revision=cambio.operacion;
+    instalarDatos(datos);
+    return true;
+  }).catch(e=>{
+    if(e.codigo==='conflicto' && cambio.tipo==='chat') {
+      // Preservar ambos textos sin sobrescribir la versión de otro dispositivo.
+      const chat={...cambio.chat,id:crypto.randomUUID(),titulo:'Copia · '+cambio.chat.titulo.slice(0,220)};
+      pendiente={tipo:'chat',chat,id:chat.id,revision:null,operacion:crypto.randomUUID()};
+      actual=chat;
+      nube.chats=[chat,...nube.chats.filter(c=>c.id!==cambio.id)];
+      historial();
+      toast('Hay otra versión de este chat. Pulsa Sincronizar para guardar una copia.');
+    } else if(e.codigo==='conflicto') {
+      pendiente=null;
+      if(cambio.tipo==='memoria') memoria=nube.memoria;
+      toast('Hay otra versión. Se conservó el cambio del otro dispositivo. Vuelve a sincronizar.');
+    } else toast(e.codigo?e.message:'Falta guardar. Reintenta desde Mi cuenta antes de salir.');
+    indicar(pendiente?'Cambios pendientes':'Actualizar cuenta','error');
+    return false;
+  }).finally(()=>{guardando=null;});
+  return guardando;
+}
+async function actualizarNube() {
+  if(guardando) return guardando;
+  if(pendiente) return subir(pendiente);
+  indicar('Sincronizando…');
+  try {instalarDatos(await post('cuenta',{accion:'leer'}));return true;}
+  catch(e) {indicar('Sin sincronizar','error');throw e;}
+}
+$('account').onclick=async()=>{
+  if(peticion||leyendo||guardando) return toast('Espera a que termine la operación.');
+  menu(false);
+  if(sesion) await sesion;
+  if(falloCuenta && !cuenta) {
+    abrir('Sesión vencida');
+    panel.append(el('p','Vuelve al modo invitado y entra con tu cuenta para recuperar tus datos.'),
+      boton('Volver al modo invitado',async()=>{
+        try {await post('cuenta',{accion:'salir'});recargar();} catch {toast('Vuelve a abrir Lumina.');}
+      },'RefreshCw','primary'));
+    return;
+  }
+  if(iniciando && !await sincronizar()) return toast('No se pudo recuperar tu sesión. Reintenta en un momento.');
+  if(!cuenta) return entrar({post,datos:datosLocales,listo:sincronizar,recargar});
+  miCuenta({cuenta,post,refrescar:sincronizar,recargar,datos:datosLocales,pendiente,estado:estadoNube});
+};
 
 function cambiarTema(light) {
   document.documentElement.dataset.theme=light?'light':'dark';
@@ -87,7 +172,9 @@ function opciones(esModelo) {
 }
 $('model').onclick=()=>opciones(true);
 $('role').onclick=()=>opciones(false);
-$('prefs').onclick=()=>{
+$('prefs').onclick=async()=>{
+  if(sesion) await sesion;
+  if(iniciando || (cuenta&&!nube))return toast('Actualiza la sesión para ver tus preferencias.');
   menu(false);abrir('Personalizar');
   const input=el('textarea');input.rows=4;input.maxLength=700;input.value=memoria;
   input.placeholder='Ejemplo: usa ejemplos de El Salvador y explica los pasos con frases cortas.';
@@ -96,13 +183,22 @@ $('prefs').onclick=()=>{
   stats.href='/admin.html';
   stats.prepend(icono('ChartNoAxesCombined'));
   const tema=boton('Cambiar tema claro u oscuro',()=>$('theme').onclick(),'Sun');
-  panel.append(tema,el('hr'),label,el('p','Estas preferencias se guardan en este navegador y se envían con tus consultas. Evita incluir datos privados. Borra el texto para olvidarlas.'),
-    boton('Guardar preferencias',()=>{memoria=input.value.trim();const ok=guardar('lumina_memoria_v4',memoria);modal.close();toast(ok?'Preferencias guardadas':'Solo se aplicarán en esta pestaña.');},'Check','primary'),stats);
+  panel.append(tema,instalarApp(),el('hr'),label,el('p',cuenta?'Estas preferencias se sincronizan con tu cuenta y se envían con tus consultas. Borra el texto para olvidarlas.':'Estas preferencias se guardan en este navegador y se envían con tus consultas. Evita incluir datos privados. Borra el texto para olvidarlas.'),
+    boton('Guardar preferencias',async()=>{
+      if(sesion) await sesion;
+      if(cuenta && (!nube||pendiente||peticion)) return toast('Sincroniza primero desde Mi cuenta.');
+      memoria=input.value.trim();
+      modal.close();
+      if(cuenta) {
+        if(await subir({tipo:'memoria',memoria,revision:nube.revMemoria})) toast('Preferencias sincronizadas');
+      } else toast(guardar('lumina_memoria_v4',memoria)?'Preferencias guardadas':'Solo se aplicarán en esta pestaña.');
+    },'Check','primary'),contacto(),stats);
 };
 
 function pago() {
-  if(plan && (!['semanal','mensual'].includes(plan.tipo) || !plan.clave || !(Number(plan.expiraEn)>Date.now()))) {
-    guardar(PLAN,null);plan=null;
+  if(plan && (!['semanal','mensual'].includes(plan.tipo) || (!cuenta && !plan.clave) || !(Number(plan.expiraEn)>Date.now()))) {
+    if(!cuenta)guardar(PLAN,null);
+    plan=null;
   }
   return plan;
 }
@@ -126,7 +222,7 @@ function actualizar() {
   $('invite').hidden=!!vip||invitaciones>=3;
 }
 async function post(path,body) {
-  const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(16000)});
+  const r=await fetch('/api/'+path,{method:'POST',headers:cabeceras(),body:JSON.stringify(body),signal:AbortSignal.timeout(16000)});
   const data=await r.json().catch(()=>null);
   if(!r.ok||!data) {
     const mensaje = typeof data?.error === 'string' ? data.error :
@@ -145,20 +241,42 @@ function sincronizar() {
   if(sesion) return sesion;
   sesion=(async()=>{
     try {
-      const body={action:'sincronizar',miId:deviceId,clave:pago()?.clave};
+      const body={action:'sincronizar',miId:deviceId,clave:iniciando?json(PLAN,null)?.clave:pago()?.clave,inicio:iniciando};
       if (leer(LEGACY)!=='') body.saldoAnterior=Number(leer(LEGACY));
       const datos=await post('referidos',body);
       if(!Number.isInteger(datos.saldo)||!datos.enlace) throw new Error();
-      deviceId=datos.deviceId;guardar(DEVICE,deviceId);
-      if(datos.paseInvalido && plan?.clave===body.clave) {
-        plan=null;guardar(PLAN,null);toast('Revisa tu pase. Ya puedes usar Lumina Lite.');
+      const primera=iniciando;iniciando=false;falloCuenta=false;deviceId=datos.deviceId;
+      if(datos.cuenta) {
+        if(!cuenta) {
+          memoria='';nube=null;actual=null;messages.replaceChildren();$('history').replaceChildren();
+          $('welcome').hidden=false;messages.hidden=true;prompt.value='';adjuntar(null);$('search').value='';
+          if(modal.open)modal.close();
+        }
+        cuenta=datos.cuenta;
+        plan=datos.plan||null;
+        await actualizarNube();
+        if(primera) {model=elegir(modelos,modeloActual(leer('lumina_selected_model')),LITE);selectores();}
+      } else {
+        if(primera) {
+          memoria=leer('lumina_memoria_v4');plan=json(PLAN,null);
+          model=elegir(modelos,modeloActual(leer('lumina_selected_model')),LITE);
+          selectores();historial();
+        }
+        guardar(DEVICE,deviceId);
+        if(datos.paseInvalido && plan?.clave===body.clave) {
+          plan=null;guardar(PLAN,null);toast('Revisa tu pase. Ya puedes usar Lumina Lite.');
+        }
+        guardar(LEGACY,null);
       }
       uso=datos.uso;
       saldo=datos.saldo;enlace=datos.enlace;invitaciones=datos.total;
-      guardar(LEGACY,null);actualizar();$('notice').hidden=true;
+      actualizar();$('notice').hidden=true;
       if(!visita){visita=true;post('visitas',{}).catch(()=>{});}
       return true;
     }catch(err){
+      if(err.codigo==='cuenta_sesion') {
+        falloCuenta=true;indicar('Revisar sesión','error');
+      }
       $('noticeText').textContent=err.codigo ? err.message :
         'No se pudo actualizar tu saldo. Comprueba la conexión.';
       $('notice').hidden=false;
@@ -169,7 +287,7 @@ function sincronizar() {
 }
 $('retrySync').onclick=sincronizar;
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden && !peticion){plan=json(PLAN,null);actualizar();sincronizar();historial();}
+  if(!document.hidden && !peticion && !guardando && !modal.open){if(!cuenta&&!iniciando)plan=json(PLAN,null);actualizar();sincronizar();historial();}
 });
 window.addEventListener('online',sincronizar);
 
@@ -231,9 +349,9 @@ function planes() {
       if (sesion) await sesion;
       if (!campo.isConnected) return;
       const data=await post('activar',{deviceId,clave:campo.value.trim()});
-      if(!data.ok||!data.clave) throw new Error('No se pudo activar el pase.');
+      if(!data.ok||(!cuenta&&!data.clave)) throw new Error('No se pudo activar el pase.');
       plan={...data,activadoEn:Date.now()};
-      const ok=guardar(PLAN,JSON.stringify(plan));
+      const ok=!!cuenta||guardar(PLAN,JSON.stringify(plan));
       uso=null;actualizar();campo.value='';if (campo.isConnected) modal.close();
       sincronizar();
       toast(ok?'Pase activo hasta el '+new Date(plan.expiraEn).toLocaleDateString('es-SV'):'Pase activo. Conserva tu clave para volver a ingresar.');
@@ -263,19 +381,24 @@ $('invite').onclick=async()=>{
 };
 
 function lista() {
+  if(iniciando)return [];
+  if(cuenta)return nube?.chats||[];
   const datos=json(H,[]);
   return Array.isArray(datos)?datos.filter(c=>c?.id&&Array.isArray(c.mensajes)):[];
 }
 function guardarChat() {
   let chats=[actual,...lista().filter(c=>c.id!==actual.id)].slice(0,50);
-  if (!guardar(H,JSON.stringify(chats))) toast('Sin espacio para guardar este chat. Puedes borrar chats antiguos.');
+  if(cuenta) {
+    nube.chats=chats;
+    subir({tipo:'chat',id:actual.id,chat:actual,revision:actual.revision||null,operacion:crypto.randomUUID()});
+  } else if (!guardar(H,JSON.stringify(chats))) toast('Sin espacio para guardar este chat. Puedes borrar chats antiguos.');
   historial();
 }
 function historial() {
   const q=$('search').value.trim().toLocaleLowerCase();
   const filtrados=lista().filter(c=>!q||[c.titulo,...c.mensajes.map(m=>m.texto)].join(' ').toLocaleLowerCase().includes(q));
   const destino=$('history');destino.replaceChildren();
-  if(!filtrados.length) destino.append(el('p',q?'No hay coincidencias.':'Tus conversaciones aparecerán aquí, en este navegador.','empty'));
+  if(!filtrados.length) destino.append(el('p',q?'No hay coincidencias.':cuenta?'Aquí aparecerán los chats de tu cuenta.':'Tus conversaciones aparecerán aquí, en este navegador.','empty'));
   for(const chat of filtrados) {
     const fila=el('div','','history-item'+(chat.id===actual?.id?' active':''));
     const b=boton('',()=>mostrarChat(chat),'MessageSquareText');
@@ -283,8 +406,11 @@ function historial() {
     const borrar=boton('',()=>{
       if(peticion)return toast('Espera a que termine la respuesta.');
       menu(false);abrir('¿Eliminar este chat?');
-      panel.append(el('p',chat.titulo),boton('Eliminar del historial',()=>{
-        if(!guardar(H,JSON.stringify(lista().filter(c=>c.id!==chat.id))))return toast('No se pudo eliminar.');
+      panel.append(el('p',chat.titulo),boton(cuenta?'Eliminar en todos mis dispositivos':'Eliminar del historial',async()=>{
+        if(cuenta) {
+          if(pendiente || sesion) return toast('Sincroniza primero desde Mi cuenta.');
+          if(!await subir({tipo:'borrar',id:chat.id,revision:chat.revision}))return;
+        } else if(!guardar(H,JSON.stringify(lista().filter(c=>c.id!==chat.id))))return toast('No se pudo eliminar.');
         modal.close();
         if(actual?.id===chat.id)mostrarChat(null);
         historial();
@@ -378,16 +504,19 @@ function reposo() {
 async function enviar() {
   const pregunta=prompt.value.trim()||(archivo?'Resume el archivo adjunto.':'');
   if (leyendo||!pregunta||peticion) return;
+  if(guardando) await guardando;
+  if(peticion)return;
+  if(pendiente || (cuenta && !nube) || falloCuenta) return toast('Revisa la sincronización en Mi cuenta antes de enviar.');
   const controller=new AbortController();
   peticion=controller;ocupado(true);
   if ((sesion || !enlace || (!pago()&&!saldo)) && !(await sincronizar())) return reposo();
-  if(controller.signal.aborted)return reposo();
+  if(controller.signal.aborted||pendiente||(cuenta&&!nube))return reposo();
   if (!pago() && !saldo) {reposo();planes();return;}
   if (!pago() && model!==LITE) selectores();
   if(restantes(pago())===0) {reposo();planes();return;}
   const nombre=archivo?.nombre;
   const history=contexto(actual?.mensajes||[],pregunta);
-  const body={history,model,rol,memoria,archivo,deviceId,clave:pago()?.clave,refId:leer(REF)};
+  const body={history,model,rol,memoria,archivo,deviceId,clave:pago()?.clave,conPase:!!pago(),refId:cuenta?'':leer(REF)};
   if (new Blob([JSON.stringify(body)]).size>4400000) {
     reposo();toast('Reduce el documento o abre un nuevo chat para enviarlo.');return;
   }
@@ -403,7 +532,7 @@ async function enviar() {
   },6000);
   const timeout=setTimeout(()=>controller.abort(),68000);
   try {
-    const response=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+    const response=await fetch('/api/gemini',{method:'POST',headers:cabeceras(),body:JSON.stringify(body),signal:controller.signal});
     const data=await recibir(response,(texto,motor)=>{
       const seguir=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<105;
       parcial=texto;content.textContent=texto;
@@ -429,10 +558,10 @@ async function enviar() {
     if (!prompt.value) prompt.value=pregunta;
     item.append(boton('Recuperar pregunta',()=>{prompt.value=pregunta;ajustar();prompt.focus();},'RotateCw'));
     if (['pase_invalido','pase_vencido'].includes(err.codigo)) {
-      plan=null;guardar(PLAN,null);actualizar();planes();
+      plan=null;if(!cuenta)guardar(PLAN,null);actualizar();planes();
     } else if(err.codigo==='cupo_diario') {sincronizar();}
     else if(err.codigo==='sin_creditos'){saldo=0;actualizar();planes();}
-    else if(err.codigo==='sesion'||controller.signal.aborted||err instanceof TypeError)sincronizar();
+    else if(err.codigo==='cuenta_sesion'||err.codigo==='sesion'||controller.signal.aborted||err instanceof TypeError)sincronizar();
     scroll.scrollTop=scroll.scrollHeight;
   } finally {
     clearTimeout(demora);clearTimeout(timeout);reposo();

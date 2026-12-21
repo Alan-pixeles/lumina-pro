@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a0c14">
-  <title>Lumina Pro 4.1 · Asistente de IA</title>
+  <title>Lumina Pro 4.2 · Asistente de IA</title>
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/lumina.svg">
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
@@ -14,7 +15,7 @@
 <body>
   <button id="shade" aria-label="Cerrar menú" hidden></button>
   <aside id="sidebar" aria-label="Conversaciones">
-    <div class="brand"><img src="/assets/lumina.svg" width="34" height="34" alt="">Lumina Pro <small>4.1</small>
+    <div class="brand"><img src="/assets/lumina.svg" width="34" height="34" alt="">Lumina Pro <small>4.2</small>
       <button id="closeMenu" class="icon mobile" aria-label="Cerrar menú" data-icon="X"></button>
     </div>
     <button id="new" class="primary"><i data-icon="Plus"></i>Nuevo chat</button>
@@ -23,6 +24,7 @@
     <div id="history"></div>
     <div class="rail-end">
       <button id="invite" class="invite"><i data-icon="Gift"></i>Invita a un amigo <b>+2</b></button>
+      <button id="account"><i data-icon="ShieldCheck"></i><span>Mi cuenta<small id="syncStatus">Guardar y recuperar mis datos</small></span></button>
       <button id="prefs"><i data-icon="Settings2"></i>Personalizar</button>
       <button id="plans"><i data-icon="Crown"></i><span><strong id="planTitle">Ver planes</strong><small id="planDetail">Desde $1.00 por semana</small></span><i data-icon="ArrowUpRight"></i></button>
     </div>
@@ -39,7 +41,7 @@
     <div id="scroll">
       <section id="welcome">
         <div id="hero"><img src="/assets/lumina.svg" alt="Lumina Pro" width="82" height="82"></div>
-        <div class="eyebrow">Lumina Pro · 4.1</div>
+        <div class="eyebrow">Lumina Pro · 4.2</div>
         <h1 id="title">¿En qué puedo <em>ayudarte?</em></h1>
         <p id="subtitle">Elige una idea o escribe tu pregunta.</p>
         <div id="ideas"></div>
