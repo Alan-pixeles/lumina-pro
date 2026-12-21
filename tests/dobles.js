@@ -11,7 +11,12 @@ export function memoria() {
       const ref = { path:nombre+'/'+id, id, get:async()=>snapshot(ref) };
       return ref;
     }
-    return { doc, where: (campo, op, valor) => ({
+    const orderBy=(campo,dir)=>({limit:n=>({get:async()=>({
+      docs:[...datos].filter(([k])=>k.startsWith(nombre+'/'))
+        .sort(([,a],[,b])=>(a[campo]-b[campo])*(dir==='desc'?-1:1))
+        .slice(0,n).map(([k])=>snapshot(doc(k.slice(nombre.length+1))))
+    })})});
+    return { doc, orderBy, where: (campo, op, valor) => ({
       limit: n => ({ get: async () => ({
         docs:[...datos].filter(([k,v])=>k.startsWith(nombre+'/') && v[campo] === valor)
           .slice(0,n).map(([k])=>snapshot(doc(k.split('/')[1])))

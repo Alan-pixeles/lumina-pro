@@ -69,3 +69,68 @@ progress::-moz-progress-bar {background:var(--color,var(--accent))}
 .notes + .notes {margin-top:14px}
 #engines {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
 @media(max-width:600px) {#engines {grid-template-columns:1fr}}
+
+#sections {display:flex;gap:5px;padding:5px;background:var(--rail);border:1px solid var(--line);border-radius:15px;width:fit-content;margin:19px 0}
+#sections button {color:var(--sub);min-height:42px;gap:7px;flex:1;min-width:122px}
+#sections button[aria-pressed=true] {background:var(--tint);color:var(--accent)}
+#sections svg {width:17px;height:17px}
+#alerts:not(:empty) {margin:16px 0;display:grid;gap:8px}
+#alerts p {padding:11px 14px;background:#efac2510;color:var(--gold);border:1px solid #efac253a;border-radius:12px;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+#alerts .critico,#alerts .agotado {color:var(--danger);border-color:#f681833f;background:#e0766616}
+#alerts b {text-align:right;flex:none}
+#people {margin-top:20px}
+#noticeAdmin {color:var(--mint);padding-top:14px}
+#actionError {color:var(--danger);margin:0 20px 18px}
+#actionError:empty {display:none}
+#action {width:min(450px,94vw)}
+.filters,.controls,.personal {display:flex;align-items:center;gap:9px;min-width:0}
+.filters {margin:16px 0 6px}
+.filters input,.filters select,#panel select {min-width:0;border:1px solid var(--edge);border-radius:11px;background:var(--bg);color:var(--text);padding:11px 12px;font:inherit;font-size:15px}
+.filters input {flex:1;width:100%}
+#panel select {width:100%}
+#panel .check-sync {line-height:1.45}
+#panel .private-code {font-variant-numeric:tabular-nums;letter-spacing:.5px}
+#panel button {min-height:44px}
+#action:has(#working) {cursor:progress}
+.item {border-top:1px solid var(--line);padding:17px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 18px;align-items:center}
+.item:first-child {margin-top:15px}
+.item:last-child {padding-bottom:0}
+.item p,.personal {margin:0;overflow-wrap:anywhere}
+.personal {flex-wrap:wrap;font-size:15px}
+.personal .pill {font-size:11px;letter-spacing:.2px;padding:4px 9px;border-radius:18px;font-weight:650;color:var(--mint);background:#2fcf9818}
+.pill[data-state="Sin activar"] {color:var(--accent);background:var(--tint)}
+.pill[data-state="En pausa"] {color:var(--gold);background:#fbbc1c1c}
+.pill[data-state="Vencido"] {color:var(--dim);background:var(--hover)}
+.item>strong {text-align:right;font-variant-numeric:tabular-nums;font-size:16px}
+.controls {justify-content:end;flex-wrap:wrap;grid-column:2;grid-row:2/4;gap:6px}
+.controls button,#allUsers,#next,#back,#more {background:var(--hover);color:var(--accent);font-size:13px;min-height:38px;padding:8px 12px}
+.controls button:last-child {color:var(--sub)}
+.controls button:hover,#allUsers:hover,#next:hover,#back:hover,#more:hover {background:var(--tint);color:var(--text)}
+#sales small,#people small {overflow-wrap:anywhere}
+#sales,#overview,#people {min-width:0}
+#next {margin-left:auto}
+#more {margin-top:16px;width:100%}
+#sales .heading,#dashboard>.heading {flex-wrap:wrap}
+#records>.empty,#users>.empty {padding:27px 0 7px;text-align:center}
+@media(max-width:720px){
+  #sections {width:100%;gap:2px;padding:4px}
+  #sections button {min-width:0;padding:8px 3px;font-size:13px;gap:5px}
+  #sections svg {width:15px}
+  #findSale,#status {width:100%;flex:auto}
+  #sales .filters {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  .filters input,.filters select {font-size:16px;padding:10px 8px}
+  #status {max-width:145px;font-size:13px}
+  .controls {grid-column:1/-1;grid-row:auto;justify-content:start;margin-top:5px}
+  .controls button {flex:1;min-height:43px}
+  .item p,.item>small {grid-column:1/-1}
+  .item {gap:6px 10px}
+  .item>strong {font-size:14px}
+  #dashboard h1 {font-size:24px}
+  #scope {font-size:10px}
+  .filters button {font-size:13px;padding:10px}
+  #sell {font-size:13px}
+  #alerts p {flex-wrap:wrap}
+  #gate {margin-top:7vh}
+  .filters {gap:6px}
+}
+@media(max-width:360px){#sections svg {display:none} #findUser {flex-wrap:wrap} #findUser input {min-width:99px}}

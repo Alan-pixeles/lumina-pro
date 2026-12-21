@@ -1,3 +1,4 @@
+import { iniciar,cargar,limpiar } from './gestion.js';
 import { planes } from './planes.js';
 
 const $ = id => document.getElementById(id);
@@ -12,6 +13,47 @@ const nodo = (tag, text) => {
 };
 
 let datos, clave = '', campo = 'consultas', pendiente;
+let vista='overview',actividad=Date.now(),generacion=0;
+const limitesTiempo=10*60*1000;
+function revisarTiempo() {
+  if(clave && Date.now()-actividad>limitesTiempo) {
+    salir();$('error').textContent='Sesión cerrada por inactividad.';
+    return false;
+  }
+  return true;
+}
+for(const evento of ['pointerdown','keydown','scroll'])window.addEventListener(evento,()=>{
+  if(revisarTiempo()) actividad=Date.now();
+},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisarTiempo();});
+setInterval(revisarTiempo,15000);
+setInterval(()=>{if(revisarTiempo() && clave && !document.hidden && !$('action').open)actualizar(clave);},60000);
+iniciar(async body=>{
+  if(!revisarTiempo() || !clave || !datos?.gestion)throw new Error('Acceso restringido.');
+  const ep=generacion;
+  let r,d;
+  try {
+    r=await fetch('/api/gestion',{method:'POST',headers:{'Content-Type':'application/json','x-lumina-admin':clave},
+      body:JSON.stringify(body),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(18000)});
+    d=await r.json();
+  } catch {throw new Error('No se confirmó la operación. Comprueba tu conexión y vuelve a intentarlo.');}
+  if(ep!==generacion) throw new Error('Sesión finalizada.');
+  if(!r.ok) {
+    if(r.status===401)salir();
+    throw new Error(d.error||'No se pudo completar la operación.');
+  }
+  return d;
+});
+const titulos={overview:'Consumo de IA',sales:'Ventas y pases',people:'Usuarios'};
+function mostrar(v,recargar=true) {
+  if(!datos?.gestion && v!=='overview')return;
+  vista=v;
+  $('pageTitle').textContent=titulos[v];$('noticeAdmin').textContent='';
+  for(const k of Object.keys(titulos))$(k).hidden=k!==vista;
+  for(const boton of $('sections').children)boton.setAttribute('aria-pressed',String(boton.dataset.view===v));
+  if(vista!=='overview' && recargar)cargar(vista);
+}
+for(const boton of $('sections').children)boton.onclick=()=>mostrar(boton.dataset.view);
 function grafica() {
   const dias = datos.dias;
   const max = Math.max(1, ...dias.map(d => d[campo]));
@@ -37,6 +79,15 @@ function grafica() {
 function pintar() {
   const { dias, limites } = datos;
   const hoy = dias.at(-1);
+  $('sections').hidden=!datos.gestion;
+  $('scope').textContent=(datos.pruebas?'Pruebas · ':'')+(datos.gestion?'Administración':'Solo lectura');
+  $('minute').textContent=datos.minuto?'Últimos 60 segundos · '+numero(datos.minuto.solicitudes)+' solicitudes y '+numero(datos.minuto.entrada)+' tokens de entrada.':'';
+  $('alerts').replaceChildren(...(datos.alertas||[]).map(a=>{
+    const p=nodo('p',a.nombre);p.className=a.nivel;
+    p.append(nodo('b',numero(a.usado)+' / '+numero(a.max)+(a.nivel==='agotado'?' · Límite alcanzado':'')));
+    return p;
+  }));
+  $('budget').style.setProperty('--color',hoy.intentos/limites.dia>=.95?'var(--danger)':hoy.intentos/limites.dia>=.8?'var(--gold)':'var(--mint)');
   $('stamp').textContent = 'El Salvador · ' + formato(Date.now(), {dateStyle:'medium', timeStyle:'short'});
   $('count').textContent = numero(hoy.consultas);
   $('failed').textContent = numero(hoy.fallos) + ' sin completar';
@@ -88,9 +139,13 @@ async function actualizar(token) {
       $('error').textContent = json.error || 'No se pudieron leer los datos.';
       return;
     }
+    const inicio=!clave;
+    if(datos?.gestion && !json.gestion)limpiar();
     datos = json;
     pintar();
     clave = token;
+    if(inicio || !json.gestion)mostrar('overview',false);
+    if(inicio)actividad=Date.now();
     $('token').value = '';
     $('gate').hidden = true;
     $('dashboard').hidden = $('logout').hidden = false;
@@ -104,6 +159,7 @@ async function actualizar(token) {
 
 function salir() {
   pendiente?.abort();
+  generacion++;limpiar();vista='overview';
   clave = $('token').value = '';
   datos = undefined;
   $('dashboard').hidden = $('logout').hidden = true;
@@ -111,7 +167,7 @@ function salir() {
   $('error').textContent = '';
 }
 $('login').onsubmit = e => { e.preventDefault(); actualizar($('token').value.trim()); };
-$('refresh').onclick = () => actualizar(clave);
+$('refresh').onclick = async () => {await actualizar(clave);if(clave && vista!=='overview')mostrar(vista);};
 $('logout').onclick = salir;
 $('byCount').onclick = () => { campo='consultas'; grafica(); };
 $('byTokens').onclick = () => { campo='tokens'; grafica(); };

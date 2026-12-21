@@ -1,5 +1,5 @@
 import { database, bodyOf, fallo, Problema } from '../lib/db.js';
-import { sesionCuenta, paseCuenta } from '../lib/cuentas.js';
+import { sesionCuenta } from '../lib/cuentas.js';
 import { verificar } from '../lib/pases.js';
 import { reservar, finalizar, idSesion, red } from '../lib/saldo.js';
 import { registrarIntento } from '../lib/uso.js';
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     const id = s?.saldoId || idSesion(req);
     if (!id) throw new Problema(401, 'Vuelve a abrir Lumina.', 'sesion');
     const huella = red(req);
-    const clave = s ? (await paseCuenta(db,s)).claveCuenta : body.clave;
+    const clave = s ? s.datosSaldo.claveCuenta : body.clave;
     const plan = clave ? await verificar(db, body.deviceId, clave).catch(err=>{
       if (s && err.codigo==='pase_vencido' && !body.conPase) return null;
       throw err;

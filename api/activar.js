@@ -1,5 +1,5 @@
 import { bodyOf, database, fallo } from '../lib/db.js';
-import { sesionCuenta, paseCuenta, recordarPase } from '../lib/cuentas.js';
+import { sesionCuenta, recordarPase } from '../lib/cuentas.js';
 import { activar } from '../lib/pases.js';
 
 export default async function handler(req, res) {
@@ -9,7 +9,7 @@ export default async function handler(req, res) {
     const { deviceId, clave } = bodyOf(req);
     const db = await database();
     const s = await sesionCuenta(db,req);
-    const id = s ? (await paseCuenta(db,s)).deviceId : String(deviceId || '').trim();
+    const id = s ? s.datosSaldo.deviceId : String(deviceId || '').trim();
     if (s && deviceId!==id) return res.status(409).json({error:'Actualiza tu sesión.'});
     const plan = await activar(db,id,clave);
     if (s) {

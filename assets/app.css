@@ -284,3 +284,35 @@ iframe {width:100%;border:none;border-radius:12px;background:white;height:62vh}
 }
 #panel .private-code {font:600 14px/1.6 ui-monospace,monospace;color:var(--accent);resize:none;overflow-wrap:anywhere;min-height:92px}
 #panel .statslink {overflow-wrap:anywhere}
+
+/* Preferencias y controles táctiles */
+#panel select {font:inherit;font-size:15px;border:1px solid var(--edge);border-radius:11px;padding:11px 12px;background:var(--bg);color:var(--text);width:100%}
+#panel .option43 {background:var(--card);border:1px solid var(--line);padding:12px;border-radius:13px;gap:12px}
+#panel .option43 small {display:block;font-weight:400;margin-top:3px}
+#memoryMode.enabled,.save-note {color:var(--mint);background:#23c7a014}
+#memoryMode.paused {color:var(--gold)}
+#memoryMode.paused::after {content:'';height:23px;width:1.7px;background:currentColor;position:absolute;transform:rotate(-45deg)}
+.save-note {margin-top:12px;font-size:13px}
+#panel .support-ref {margin-top:2px;padding-top:4px;border-top:0}
+#panel .support-ref button {color:var(--accent);font-size:13px;padding:6px 0;font-variant-numeric:tabular-nums}
+.support-ref svg {width:14px}
+@media(max-width:600px) {
+  #panel .primary,.rail-end button,#panel>button {min-height:44px}
+  #composer .tools .icon {width:42px;height:42px;flex-shrink:0}
+  #role {max-width:calc(100% - 142px);padding:7px;min-height:42px}
+  #roleName {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #panel select {font-size:16px}
+  dialog {max-height:calc(100dvh - 22px - env(safe-area-inset-top));overscroll-behavior:contain}
+  #panel {padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  .history-item button:first-child {min-height:44px}
+  .history-item .icon {height:42px;width:40px}
+  #prompt {font-size:16px}
+  #scroll {overscroll-behavior-y:contain}
+}
+@media(max-height:520px) and (max-width:850px) {
+  header {height:50px;min-height:50px}
+  #messages {padding-top:8px}
+  #composer {padding-block:7px}
+  #prompt {max-height:24dvh}
+  #ideas .idea:nth-child(n+2) {display:none}
+}

@@ -39,6 +39,7 @@ function simulador() {
     getDoc: async ref => lite(await ref.get()),
     query: (q, aplicar) => aplicar(q),
     where: (...args) => q => q.where(...args),
+    orderBy: (...args) => q => q.orderBy(...args),
     limit: n => q => q.limit(n),
     getDocs: async q => ({ docs: (await q.get()).docs.map(lite) }),
     runTransaction: (db, fn) => db.runTransaction(tx => fn({
@@ -101,6 +102,35 @@ test('El adaptador de prueba sincroniza la cuenta y conserva el pase sin renovar
   const cuenta=await paseCuenta(db,s);
   assert.equal((await verificar(db,cuenta.deviceId,cuenta.claveCuenta)).expiraEn,original.expiraEn);
   const inicial=await datosCuenta(db,s);
-  await datosCuenta(db,s,{tipo:'memoria',revision:inicial.revMemoria,memoria:'Nuevo valor'});
-  assert.equal((await datosCuenta(db,s)).memoria,'Nuevo valor');
+  const opciones={porRol:{software:'Probar primero'},pausada:true,ahorro:false};
+  await datosCuenta(db,s,{tipo:'memoria',revision:inicial.revMemoria,memoria:'Nuevo valor',opciones});
+  const guardado=await datosCuenta(db,s);
+  assert.equal(guardado.memoria,'Nuevo valor');
+  assert.deepEqual(guardado.opciones,opciones);
+  await assert.rejects(datosCuenta(db,s,{tipo:'memoria',revision:inicial.revMemoria,memoria:'Nuevo valor',opciones:{}}),{codigo:'conflicto'});
+  assert.deepEqual((await datosCuenta(db,s)).opciones,opciones);
+});
+
+test('Lite conserva la referencia, aplica créditos una vez y controla las ventas y la pausa', async()=>{
+  const {gestionar}=await import('../lib/gestion.js');
+  const db=simulador(),req={headers:{'x-forwarded-for':'prueba'}};
+  const res={setHeader:(_,v)=>{req.headers.cookie=v.split(';')[0];}};
+  const {deviceId,referencia}=await sincronizar(db,req,res,{miId:'0193'});
+  const {usuarios}=await gestionar(db,{accion:'usuarios',deviceId});
+  assert.equal(usuarios[0].referencia,referencia);
+  const ajuste={accion:'creditos',cantidad:1,revision:0,deviceId,referencia,operacion:randomUUID()};
+  for(let i=0;i<2;i++)assert.equal((await gestionar(db,ajuste)).usuario.saldo,6);
+  const venta={accion:'registrar',tipo:'semanal',metodo:'Transferencia',deviceId,operacion:randomUUID()};
+  const {clave,venta:{id}}=await gestionar(db,venta);
+  assert.equal((await gestionar(db,venta)).clave,clave);
+  const permiso=pausado=>gestionar(db,{accion:'pase',id,pausado});
+  await permiso(true);
+  await assert.rejects(activar(db,deviceId,clave),{codigo:'pase_pausado'});
+  await permiso(false);
+  const plan=await activar(db,deviceId,clave);
+  const {ventas}=await gestionar(db,{accion:'ventas'});
+  assert.equal(ventas.length,1);
+  assert.equal(ventas[0].expiraEn,plan.expiraEn);
+  assert(!JSON.stringify(ventas).includes(clave));
+  assert.equal((await sincronizar(db,req,res,{})).saldo,6);
 });

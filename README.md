@@ -1,4 +1,4 @@
-# Lumina Pro 4.2
+# Lumina Pro 4.3
 
 Chat en español con siete especialidades, tres opciones de modelo, historial local o sincronizado y respuestas progresivas. El cliente está en `index.html` y `assets/`. Las funciones de Vercel están en `api/` y la lógica compartida en `lib/`.
 
@@ -15,7 +15,8 @@ Configura los valores por entorno en Vercel. Mantén las credenciales fuera del 
 | `FIREBASE_PREVIEW_AUTH` | Solo en esa vista previa. JSON protegido con `email` y `password` de la cuenta técnica de Firebase Authentication. |
 | `GEMINI_API_KEY` | Clave del proveedor o lista separada por comas para los intentos de respaldo. |
 | `LICENCIA_SECRET` | Mantén el valor anterior para los pases de 3.5. Mínimo 24 caracteres. |
-| `ADMIN_TOKEN` | Credencial del CRM y de emisión de pases. Mínimo 24 caracteres. |
+| `ADMIN_TOKEN` | Credencial del CRM anterior y de emisión de pases. Mínimo 24 caracteres. |
+| `LUMINA_ADMIN_TOKEN` | Clave independiente para gestionar usuarios, ventas y pases y consultar consumo. Generar 32 bytes aleatorios por entorno. Para pruebas, limitarla a Preview de `lumina-pro-4.0`. |
 | `IP_SECRET` | Secreto para identificar redes sin guardar la IP en los registros de saldo. Si falta se usa el secreto de licencias. |
 | `LUMINA_ALTAS_POR_RED` | Opcional. Número de perfiles nuevos con saldo de bienvenida por red y día UTC. Por defecto 5. Ajustar para redes compartidas. |
 
@@ -23,11 +24,11 @@ Solo `VERCEL_ENV=production` usa los nombres de colección de producción. Otros
 
 En la vista previa de `lumina-pro-4.0` se usa el proyecto `lumina-pro-4-pruebas`. El servidor comprueba el UID antes de acceder a Firestore. Mantén el registro público desactivado y limita las reglas a ese UID, al proveedor de contraseña y a las colecciones de prueba. Al rotar la cuenta actualiza las reglas, las dos variables y vuelve a desplegar la rama. Los pases de producción y de prueba tienen secretos distintos.
 
-## Cuentas de la vista previa 4.2
+## Cuentas de la vista previa
 
 La opción **Mi cuenta** permite seguir como invitado, crear una cuenta de prueba y recuperar la misma cuenta en otro navegador. Conserva el ID del pase, el saldo y el enlace de invitación sin conceder los créditos de bienvenida otra vez. El primer enlace requiere la cookie original y el servidor verifica el pase. Al recuperar una cuenta existente quedan separados los datos del invitado de ese dispositivo.
 
-La cuenta con código se limita a la rama de pruebas. El navegador genera 24 bytes aleatorios y presenta el código una vez. Hay que guardarlo en un gestor de contraseñas. Quien conozca ese código puede iniciar sesión. El servidor almacena una huella y emite una cookie segura HttpOnly de siete días, revocable al cerrar sesión. El equipo de soporte nunca debe pedir códigos, claves de pase ni tokens. Antes de abrir ventas, añadir recuperación verificada y rotación de credenciales.
+La cuenta con código se limita a la rama de pruebas. El navegador genera 24 bytes aleatorios y presenta el código una vez. Hay que guardarlo en un gestor de contraseñas. Quien conozca ese código puede iniciar sesión. El servidor almacena una huella y emite una cookie segura HttpOnly de siete días, revocable al cerrar sesión. El equipo de soporte nunca debe pedir códigos, claves de pase ni tokens. Desde **Mi cuenta → Seguridad de la cuenta** puedes cerrar las otras sesiones o cambiar el código. Ambas operaciones requieren el código vigente. Guarda el nuevo antes de confirmar. Al cambiarlo se rechaza el anterior y se invalidan las otras sesiones en su siguiente solicitud. Una sesión revocada no borra copias descargadas ni información ya visible en otro equipo. Falta una vía de recuperación verificada si se pierde el código.
 
 La importación de preferencias e historial local es opcional. Las conversaciones posteriores se sincronizan al guardar, volver a la pestaña o pulsar **Sincronizar ahora**. Se guardan hasta 50 chats y 800 000 bytes en total en Firestore. Se conservan el texto y los nombres de archivos, sin su contenido binario. La memoria contiene las preferencias escritas en Personalizar. Las revisiones independientes detectan ediciones concurrentes. Los cambios pendientes viven en la pestaña hasta que se confirma el guardado. Descargar una copia antes de salir si hay errores. El borrado de un chat sincronizado se aplica a la cuenta.
 
@@ -37,7 +38,13 @@ Los documentos privados de saldo, perfil, sesión y contenido usan identificador
 - `LUMINA_GOOGLE_HABILITADO` se deja sin configurar hasta que el contacto de soporte esté aceptado en Google, el proveedor esté activo, Firebase permita las altas previstas y el dominio estable esté autorizado. Usar `1` exclusivamente en la vista previa configurada y volver a desplegar para probar el flujo real. El servidor comprueba el ID token de Firebase, el proveedor, la verificación de correo y la antigüedad de autenticación. Una vez habilitado Google, la cuenta con código permite añadir Google desde Mi cuenta. Se exige el código original y un acceso reciente de Google. Solo se admite una asociación por cuenta y se conservan los datos y el acceso por código.
 - En Android, abrir **Personalizar → Instalar Lumina Pro**. La aplicación web usa conexión para el chat y la sincronización. Evitar cachés de datos de cuenta o respuestas privadas.
 
-## Consumo y límites heredados de la 4.1
+## Personalizar las respuestas
+
+En **Personalizar** o en el botón de memoria del chat, edita la nota general de hasta 700 caracteres y las notas de hasta 350 por especialidad. Solo se agrega a la consulta la nota general y la de la especialidad elegida. Desactiva **Usar mi memoria** para omitir las notas sin borrarlas. Esto conserva el contexto del chat abierto. Elige **Vaciar todas las notas** y **Guardar preferencias** para eliminarlas. Al comenzar un mensaje con «Recuerda que…» se puede revisar la sugerencia tras recibir la respuesta. Incorporarla a la memoria requiere confirmación.
+
+**Ahorro de tokens** viene activado. Reduce el contexto y el tope de salida para preguntas breves, conservando la pregunta actual y extractos del inicio y del contexto reciente. Los adjuntos, trabajos de programación, redacción, traducción y peticiones explícitas de detalle mantienen sus límites habituales. El ahorro efectivo depende del uso y de la longitud de las respuestas.
+
+## Consumo y límites
 
 | Plan | Consultas | Modelos | Máximo de salida por consulta | Archivo por mensaje |
 | --- | --- | --- | --- | --- |
@@ -61,14 +68,21 @@ Cada modelo tiene además un tope interno que se reinicia a medianoche del Pací
 
 Los textos admiten hasta 6 000, 18 000 o 36 000 tokens de entrada estimados según el plan. Las respuestas sencillas usan un tope menor. PDF e imágenes se miden con `countTokens`. Un archivo de tamaño permitido puede exceder el presupuesto de entrada. Un error 429 interrumpe los intentos de respaldo.
 
-Abre `/admin.html` desde Personalizar. Introduce solo la clave de estadísticas. El panel usa `GET /api/uso` con la cabecera `x-lumina-stats` y deja la clave en memoria hasta salir o cerrar la página. Muestra siete fechas de El Salvador, incluidos los días sin actividad. Se usa el último total de Gemini por generación y se indican las estimaciones. Una interrupción sin respuesta del proveedor puede dejar consumo sin medir. No se reconstruyen datos de versiones anteriores.
+## Panel de administración
 
-En Firestore, `saldos_v4` registra el consumo de la sesión y `vigencias_v4` el contador del pase. Las ventanas de actividad se guardan en `altas_v4` y las estadísticas agregadas en `visitas_diarias`, con el prefijo correspondiente al entorno. El panel no muestra preguntas, respuestas, direcciones de red ni pases. No envíes información personal, confidencial o sensible al servicio gratuito.
+En **Personalizar → Panel de administración** o en `/admin.html`, usa la clave de estadísticas para ver el consumo o la de administración para acceder también a Ventas y Usuarios. El servidor deniega las funciones de gestión si ambas claves coinciden. La clave del panel se conserva en memoria y se descarta al salir de la página o después de diez minutos de inactividad. Rota una clave comprometida en Vercel y vuelve a desplegar. Mantén el entorno de prueba separado del de producción.
+
+- **Consumo** muestra siete fechas de El Salvador. El panel consulta `GET /api/uso` con la cabecera `x-lumina-stats`. Con la pestaña visible y sin un diálogo abierto se actualiza cada minuto. Los avisos aparecen al 80 % y al 95 % de los topes internos por día, modelo o minuto, y al entrar en la reserva para pases. Son avisos en pantalla. No consultan la cuota total del proyecto de Google ni envían mensajes externos. Los totales indican las estimaciones. Una interrupción sin respuesta del proveedor puede dejar consumo sin medir.
+- **Ventas** y **Usuarios** usan `POST /api/gestion` con `x-lumina-admin`. Se actualizan al entrar, tras las operaciones o al pulsar **Actualizar**. Los importes de hoy y del mes corresponden a las 500 ventas más recientes y se marcan como parciales si hay más. Las claves se solicitan individualmente, fuera de la lista.
+- **Usuarios** muestra los últimos 120 perfiles incorporados. Los perfiles anteriores se agregan al volver a sincronizar. Busca por ID de cuatro cifras y confirma la referencia de soporte que aparece en **Ver planes** para distinguir perfiles con el mismo ID. Es posible añadir 1 o 5 créditos, pausar nuevas consultas o reanudarlas. El panel no muestra conversaciones, notas, códigos privados ni direcciones de red.
+
+En Firestore, `saldos_v4` registra el consumo de la sesión, el directorio privado y los ajustes administrativos. En `vigencias_v4` se guardan el contador del pase y los estados de pausa por clave. Las ventanas de actividad se guardan en `altas_v4` y las estadísticas agregadas en `visitas_diarias`, con el prefijo correspondiente al entorno. No envíes información personal, confidencial o sensible al servicio gratuito.
 
 ## Pases y ventas
 
 - Los precios se conservan en USD 1 por 7 días y USD 2.50 por 30 días. El botón de compra abre WhatsApp. No procesa pagos.
-- Después de verificar el pago, registra la venta una sola vez con el CRM y entrega **la clave devuelta en `venta.clave`**. El generador independiente sirve para emitir un pase sin registro de venta. No uses ambas operaciones para la misma compra. Cada operación crea una clave distinta.
+- Después de verificar el pago, elige **Ventas → Nueva venta** o **Renovar**, revisa el ID y confirma el pago. Entrega la clave al comprador de forma privada. En caso de interrupción, reintenta en el mismo formulario o comprueba la lista antes de crear otra venta. Cada formulario usa un identificador para evitar duplicados. No repitas la operación en el CRM anterior ni en el generador independiente.
+- **Pausar** impide usar o activar esa clave y **Reanudar** vuelve a habilitarla. La pausa conserva el vencimiento original. Una renovación emite una clave nueva y requiere activación. No hay cobros ni renovaciones automáticas.
 - Las claves nuevas incluyen un prefijo y seis grupos de cuatro caracteres. Comprueba que cualquier panel de ventas externo admita su longitud y no recorte el texto.
 - Una nueva clave suma los días al vencimiento vigente del mismo dispositivo y tipo de pase, o a la fecha de activación si el periodo terminó. Reingresar una clave devuelve su fecha original. Para disfrutar del periodo extendido se usa la clave nueva. La activación actualiza la venta correspondiente en la misma transacción.
 - Las claves de 3.5 se reconocen con o sin guiones. Una venta duplicada anterior registrada con la misma clave requiere revisión manual. Eliminar un registro del CRM no revoca un pase.
@@ -81,7 +95,7 @@ El primer registro admite el saldo local anterior hasta el límite inicial más 
 
 Una reserva impide gastar dos veces a la vez. Se confirma el cargo al completar la generación. Las reservas abandonadas caducan a los 90 segundos. Si la conexión se pierde después de confirmar la respuesta, al recargar se verá el saldo del servidor.
 
-En modo invitado se guardan hasta 50 chats en el navegador, según el espacio disponible. El navegador selecciona hasta 12 intercambios y la pregunta, con un máximo de 90 000 caracteres. El servidor condensa los turnos anteriores con extractos del objetivo inicial y del contexto reciente. Las preferencias se incluyen en cada consulta. Cada adjunto se retira tras una respuesta completa. Solo se guarda su nombre en el historial. Para volver a consultar el original, adjúntalo de nuevo.
+En modo invitado se guardan hasta 50 chats en el navegador, según el espacio disponible. El navegador selecciona hasta 12 intercambios y la pregunta, con un máximo de 90 000 caracteres. El servidor condensa los turnos anteriores con extractos del objetivo inicial y del contexto reciente. Las notas se incluyen si la memoria está habilitada. Cada adjunto se retira tras una respuesta completa. Solo se guarda su nombre en el historial. Para volver a consultar el original, adjúntalo de nuevo.
 
 Se acepta un archivo de hasta 3 MB. PDF e imágenes viajan en formato binario codificado. DOCX y XLSX se procesan como texto, celdas y fórmulas sin ejecutarlas, con un límite de 120 000 caracteres de texto y 40 hojas. Para documentos antiguos, gráficos o maquetación compleja usa PDF. La vista de código aísla HTML y JavaScript y limita la carga de recursos externos.
 

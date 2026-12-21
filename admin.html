@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090c14">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Consumo de IA · Lumina Pro 4.2</title>
+  <title>Panel de control · Lumina Pro 4.3</title>
   <link rel="icon" href="/assets/lumina.svg">
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/admin.css">
@@ -15,27 +15,34 @@
 <body>
   <main>
     <nav>
-      <a href="/" aria-label="Volver a Lumina"><img src="/assets/lumina.svg" width="34" alt="">Lumina Pro <small>4.2</small></a>
+      <a href="/" aria-label="Volver a Lumina"><img src="/assets/lumina.svg" width="34" alt="">Lumina Pro <small>4.3</small></a>
       <button id="logout" hidden>Salir</button>
     </nav>
     <section id="gate">
       <img src="/assets/lumina.svg" width="62" alt="">
       <div class="caption">Administración</div>
-      <h1>Consumo de IA</h1>
-      <p>Consulta la actividad y los límites de Lumina en los últimos siete días.</p>
+      <h1>Panel de control</h1>
+      <p>Revisa el consumo de IA, los pases y la actividad de tus usuarios.</p>
       <form id="login">
-        <label for="token">Clave de estadísticas</label>
+        <label for="token">Clave de acceso</label>
         <input id="token" type="password" required autocomplete="off" placeholder="Pega tu clave de acceso">
         <button class="primary">Abrir panel</button>
       </form>
-      <small>Acceso de solo lectura. Usa la clave de estadísticas de Vercel, distinta de tu pase y de la clave de Google.</small>
+      <small>La clave de estadísticas permite consultar el consumo. Para gestionar ventas y usuarios necesitas la clave de administración.</small>
     </section>
     <p id="error" class="error" role="alert"></p>
     <section id="dashboard" hidden>
-      <div class="heading"><div><div class="caption">Administración</div><h1>Consumo de IA</h1></div>
+      <div class="heading"><div><div class="caption" id="scope"></div><h1 id="pageTitle">Consumo de IA</h1></div>
         <button id="refresh"><svg aria-hidden="true"><use href="/assets/icons.svg#RefreshCw"></use></svg>Actualizar</button>
       </div>
       <p id="stamp" role="status"></p>
+      <div id="sections" hidden aria-label="Secciones">
+        <button data-view="overview" aria-pressed="true"><svg aria-hidden="true"><use href="/assets/icons.svg#ChartNoAxesCombined"></use></svg>Consumo</button>
+        <button data-view="sales" aria-pressed="false"><svg aria-hidden="true"><use href="/assets/icons.svg#Coins"></use></svg>Ventas</button>
+        <button data-view="people" aria-pressed="false"><svg aria-hidden="true"><use href="/assets/icons.svg#ShieldCheck"></use></svg>Usuarios</button>
+      </div>
+      <div id="alerts" role="status"></div>
+      <div id="overview">
       <div class="tiles">
         <section><h2>Consultas hoy</h2><strong id="count"></strong><small id="failed"></small></section>
         <section><h2>Tokens hoy</h2><strong id="tokens"></strong><small id="input"></small></section>
@@ -55,9 +62,45 @@
       </section>
       <section class="notes"><h2>Protección de cuota</h2><p id="limits"></p>
         <p>El contador incluye los respaldos y las mediciones de archivos. Los límites son internos de Lumina. Consulta tu cuota real en <a href="https://aistudio.google.com/rate-limit" rel="noopener noreferrer" target="_blank">Google AI Studio</a>.</p>
+        <p id="minute"></p>
         <p id="estimate"></p>
       </section>
+      </div>
+      <section id="sales" hidden>
+        <div class="tiles">
+          <section><h2>Ventas de hoy</h2><strong id="revenue"></strong><small id="sold"></small></section>
+          <section><h2>Este mes</h2><strong id="month"></strong><small id="monthly"></small></section>
+          <section class="capacity"><h2>Pases vigentes</h2><strong id="active"></strong><small id="pending"></small></section>
+        </div>
+        <div class="notes">
+          <div class="heading"><h2>Ventas y pases</h2><button class="primary" id="sell">+ Nueva venta</button></div>
+          <div class="filters">
+            <input type="search" id="findSale" placeholder="Nombre o ID" aria-label="Buscar ventas">
+            <select id="status" aria-label="Estado del pase"><option value="">Todos</option><option>Activo</option><option>Sin activar</option><option>En pausa</option><option>Vencido</option></select>
+          </div>
+          <small id="saleInfo"></small>
+          <div id="records"></div>
+          <button id="more" hidden>Ver más ventas</button>
+        </div>
+      </section>
+      <section class="notes" id="people" hidden>
+        <h2>Usuarios y créditos</h2>
+        <p>Busca por ID y comprueba la referencia que aparece en «Ver planes» antes de hacer un cambio.</p>
+        <form id="findUser" class="filters">
+          <input id="device" inputmode="numeric" placeholder="ID de 4 cifras" pattern="[0-9]{4}" maxlength="4" aria-label="ID de dispositivo">
+          <button class="primary">Buscar</button><button type="button" id="allUsers">Limpiar</button>
+        </form>
+        <small id="userInfo"></small>
+        <div id="users"></div>
+        <div class="heading"><button id="back" hidden>Anterior</button><button id="next" hidden>Siguiente</button></div>
+      </section>
+      <p id="noticeAdmin" role="status"></p>
     </section>
   </main>
+  <dialog id="action" aria-labelledby="actionTitle">
+    <div class="dialog-head"><h2 id="actionTitle"></h2><button class="icon" id="cancel" aria-label="Cerrar"><svg aria-hidden="true"><use href="/assets/icons.svg#X"></use></svg></button></div>
+    <div id="panel"></div>
+    <p id="actionError" role="alert" class="error"></p>
+  </dialog>
 </body>
 </html>

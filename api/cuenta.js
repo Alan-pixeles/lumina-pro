@@ -1,6 +1,6 @@
 import { bodyOf, database, fallo, Problema } from '../lib/db.js';
 import { idSesion } from '../lib/saldo.js';
-import { asociarGoogle, identidadPrivada, configWeb, datosCuenta, entrar, salir, sesionCuenta, validarGoogle } from '../lib/cuentas.js';
+import { protegerCuenta, asociarGoogle, identidadPrivada, configWeb, datosCuenta, entrar, salir, sesionCuenta, validarGoogle } from '../lib/cuentas.js';
 
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store');
@@ -30,6 +30,10 @@ export default async function handler(req,res) {
       return res.status(200).json(await entrar(await database(),req,res,usuario,idSesion(req),body));
     }
     const db=await database();
+    if (body.accion==='proteger') {
+      const s=await sesionCuenta(db,req);
+      return res.status(200).json(await protegerCuenta(db,req,s,body.actual,body.nuevo));
+    }
     if (body.accion==='asociarGoogle') {
       const s=await sesionCuenta(db,req);
       if (!s?.privada) throw new Problema(403,'Inicia sesión con tu código privado.');

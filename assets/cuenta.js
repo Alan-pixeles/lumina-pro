@@ -42,9 +42,9 @@ function aviso(e) {
   return 'No se pudo conectar. Comprueba tu conexión y vuelve a intentarlo.';
 }
 
-export function descargar(chats,memoria) {
+export function descargar(chats,memoria,opciones) {
   const a=el('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({chats,memoria},null,2)],{type:'application/json'}));
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({chats,memoria,opciones},null,2)],{type:'application/json'}));
   a.download='Lumina-mis-chats.json';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
@@ -113,7 +113,7 @@ export async function entrar({post,datos,listo,recargar}) {
     let codigo;
     if(token) panel.append(el('p',nombre,'status'));
     else {
-      codigo=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{8}/g).join('-');
+      codigo=generarCodigo();
       const clave=el('textarea');clave.rows=2;clave.readOnly=true;clave.value=codigo;clave.className='private-code';
       clave.setAttribute('aria-label','Código privado de recuperación');
       const guardado=el('label','','check-sync');
@@ -130,7 +130,7 @@ export async function entrar({post,datos,listo,recargar}) {
         if(info.deviceId!==local.deviceId) throw new Error();
         const importar=marcar.checked;
         const final=await post('cuenta',{accion:token?'vincular':'crearPrivada',token,codigo,deviceId:info.deviceId,
-          enlace:info.enlace,clave:info.clave,chats:importar?info.chats:[],memoria:importar?info.memoria:''});
+          enlace:info.enlace,clave:info.clave,chats:importar?info.chats:[],opciones:importar?info.opciones:{},memoria:importar?info.memoria:''});
         if(final.ok) recargar(true,importar,info);
       } catch(e){error.textContent=aviso(e);unir.disabled=false;}
     },'Check','primary');
@@ -140,6 +140,38 @@ export async function entrar({post,datos,listo,recargar}) {
       etiqueta,el('small','Si marcas la opción, moveremos a Firebase el texto de los chats y las preferencias. Se incluyen los nombres de los adjuntos, sin los archivos. Si la dejas sin marcar, seguirán en este navegador como invitado.'),
       unir,error,boton('Cancelar',()=>modal.close()));
   }
+}
+
+function generarCodigo() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{8}/g).join('-');
+}
+function proteger(post,rotar=false) {
+  abrir(rotar?'Cambiar código privado':'Seguridad de la cuenta');
+  const actual=el('input');actual.type='password';actual.maxLength=90;actual.autocomplete='off';
+  const etiqueta=el('label','Código privado actual');etiqueta.append(actual);
+  const calificar=el('p','','error');calificar.setAttribute('role','alert');
+  const nuevo=rotar?generarCodigo():null;
+  const confirmar=boton(rotar?'Cambiar código y cerrar otras sesiones':'Cerrar otras sesiones',async()=>{
+    if(!actual.value.trim())return actual.focus();
+    confirmar.disabled=true;
+    try {
+      await post('cuenta',{accion:'proteger',actual:actual.value,nuevo});
+      actual.value='';modal.close();toast(rotar?'Código cambiado y otras sesiones cerradas.':'Se cerraron las demás sesiones.');
+    }catch(e){calificar.textContent=aviso(e);confirmar.disabled=false;}
+  },'ShieldCheck','primary');
+  if(rotar) {
+    const texto=el('textarea','','private-code');texto.readOnly=true;texto.rows=3;texto.value=nuevo;
+    texto.setAttribute('aria-label','Nuevo código privado');
+    const guardado=el('label','','check-sync'),aceptar=el('input');aceptar.type='checkbox';
+    guardado.append(aceptar,'Guardé el nuevo código en un lugar seguro');
+    confirmar.disabled=true;aceptar.onchange=()=>{confirmar.disabled=!aceptar.checked;};
+    panel.append(el('p','Este código sustituirá al anterior. Guarda una copia antes de continuar. No lo compartas, ni siquiera con soporte.'),
+      texto,boton('Copiar nuevo código',()=>copiar(nuevo),'Copy'),guardado);
+  }
+  panel.append(el('small','Los demás dispositivos perderán acceso a la cuenta en su próxima conexión. Este dispositivo seguirá conectado. Se conservarán tus chats y tu saldo.'),
+    etiqueta,confirmar,calificar);
+  if(!rotar)panel.append(boton('Cambiar código privado',()=>proteger(post,true),'LockKeyhole'));
+  panel.append(boton('Volver',()=>$('account').click()));
 }
 
 export function miCuenta({cuenta,post,refrescar,recargar,datos,pendiente,estado}) {
@@ -192,10 +224,12 @@ export function miCuenta({cuenta,post,refrescar,recargar,datos,pendiente,estado}
     }catch(e){error.textContent=aviso(e);}
   },'ShieldCheck');
   asociar.hidden=!cuenta.puedeAsociar || !!pendiente;
-  const copia=boton('Descargar copia de mis chats',()=>descargar(datos().chats,datos().memoria),'Download');
+  const seguridad=boton('Seguridad de la cuenta',()=>proteger(post),'ShieldCheck');
+  seguridad.hidden=!cuenta.privada || !!pendiente;
+  const copia=boton('Descargar copia de mis chats',()=>descargar(datos().chats,datos().memoria,datos().opciones),'Download');
   panel.append(el('h3',cuenta.nombre),avisoEstado,
     el('p','Se guardan tus últimos 50 chats, hasta 800 KB en total. Los archivos originales quedan fuera. La sesión dura siete días.'),
-    actualizar,asociar,copia,cerrar,error,contacto());
+    actualizar,asociar,seguridad,copia,cerrar,error,contacto());
 }
 
 let instalar;

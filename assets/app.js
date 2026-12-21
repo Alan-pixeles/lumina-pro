@@ -1,4 +1,5 @@
 import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta } from './ui.js';
+import { opcionesValidas, recordar } from './memoria.js';
 import { entrar, miCuenta, instalarApp, contacto } from './cuenta.js';
 import { modelos, roles, contexto, recibir } from './conversacion.js';
 
@@ -13,7 +14,8 @@ const json=(k,fallback)=>{try{return JSON.parse(leer(k))??fallback;}catch{return
 const elegir=(map,k,otro)=>Object.hasOwn(map,k)?k:otro;
 let model=elegir(modelos,modeloActual(leer('lumina_selected_model')),LITE);
 let rol=elegir(roles,leer('lumina_selected_role'),'general');
-let memoria='';
+const OPCIONES='lumina_preferencias43';
+let memoria='', opcionesIA=opcionesValidas(), referencia='', pausa=false;
 let deviceId=leer(DEVICE);
 if(!/^\d{4}$/.test(deviceId)) deviceId=String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000);
 guardar(DEVICE,deviceId);
@@ -28,12 +30,13 @@ let cuenta=null, nube=null, pendiente=null, guardando=null, iniciando=true;
 let estadoNube='', falloCuenta=false;
 const CAMBIO='lumina_cambio_v42';
 const cabeceras=()=>({'Content-Type':'application/json',...(cuenta && {'X-Lumina-Cuenta':cuenta.id})});
-const datosLocales=()=>({chats:lista(),memoria,deviceId,enlace,clave:pago()?.clave});
+const datosLocales=()=>({chats:lista(),memoria,opciones:opcionesIA,deviceId,enlace,clave:pago()?.clave});
 function recargar(nueva,importar,info) {
   pendiente=null;
   if(nueva) {
     if(importar && JSON.stringify(lista())===JSON.stringify(info.chats)) guardar(H,null);
     if(importar && leer('lumina_memoria_v4')===info.memoria) guardar('lumina_memoria_v4',null);
+    if(importar && JSON.stringify(opcionesValidas(json(OPCIONES,{})))===JSON.stringify(info.opciones))guardar(OPCIONES,null);
     guardar(PLAN,null);guardar(DEVICE,null);guardar(REF,null);
   }
   guardar(CAMBIO,crypto.randomUUID());
@@ -48,7 +51,7 @@ function indicar(texto,tipo='') {
   $('syncStatus').dataset.state=tipo;
 }
 function instalarDatos(datos) {
-  nube=datos;memoria=datos.memoria;
+  nube=datos;memoria=datos.memoria;opcionesIA=opcionesValidas(datos.opciones);modo();
   if(actual && !peticion) {
     const remoto=datos.chats.find(c=>c.id===actual.id);
     if(remoto?.revision!==actual.revision && !prompt.value && !archivo) mostrarChat(remoto||null);
@@ -76,7 +79,7 @@ function subir(cambio) {
       toast('Hay otra versión de este chat. Pulsa Sincronizar para guardar una copia.');
     } else if(e.codigo==='conflicto') {
       pendiente=null;
-      if(cambio.tipo==='memoria') memoria=nube.memoria;
+      if(cambio.tipo==='memoria') {memoria=nube.memoria;opcionesIA=opcionesValidas(nube.opciones);modo();}
       toast('Hay otra versión. Se conservó el cambio del otro dispositivo. Vuelve a sincronizar.');
     } else toast(e.codigo?e.message:'Falta guardar. Reintenta desde Mi cuenta antes de salir.');
     indicar(pendiente?'Cambios pendientes':'Actualizar cuenta','error');
@@ -133,6 +136,7 @@ movil.addEventListener('change',()=>menu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open) menu(false);});
 
 function selectores() {
+  modo();
   if (!pago()) model=LITE;
   $('modelName').textContent=modelos[model][0];
   $('roleName').textContent=roles[rol][0];
@@ -172,29 +176,66 @@ function opciones(esModelo) {
 }
 $('model').onclick=()=>opciones(true);
 $('role').onclick=()=>opciones(false);
-$('prefs').onclick=async()=>{
+function modo() {
+  $('memoryMode').setAttribute('aria-label',opcionesIA.pausada?'Memoria en pausa. Personalizar':'Personalizar memoria y ahorro');
+  $('memoryMode').classList.toggle('enabled',!!recordar(memoria,opcionesIA,rol));
+  $('memoryMode').classList.toggle('paused',opcionesIA.pausada);
+  $('memoryMode').title=opcionesIA.pausada?'Memoria en pausa':'Memoria y ahorro';
+}
+function seleccion(titulo,detalle,activo) {
+  const label=el('label','','check-sync option43'),input=el('input');
+  input.type='checkbox';input.checked=activo;
+  const text=el('span',titulo);text.append(el('small',detalle));
+  label.append(input,text);return {label,input};
+}
+async function personalizar(sugerencia='') {
+  if(peticion||leyendo)return toast('Espera a que termine la consulta.');
   if(sesion) await sesion;
-  if(iniciando || (cuenta&&!nube))return toast('Actualiza la sesión para ver tus preferencias.');
+  if(guardando)await guardando;
+  if(iniciando || (cuenta&&!nube)||pendiente)return toast('Actualiza la sesión en Mi cuenta antes de cambiar las preferencias.');
   menu(false);abrir('Personalizar');
-  const input=el('textarea');input.rows=4;input.maxLength=700;input.value=memoria;
-  input.placeholder='Ejemplo: usa ejemplos de El Salvador y explica los pasos con frases cortas.';
-  const label=el('label','¿Qué quieres que Lumina recuerde?');label.append(input);
-  const stats=el('a','Panel de estadísticas','statslink');
-  stats.href='/admin.html';
-  stats.prepend(icono('ChartNoAxesCombined'));
+  const input=el('textarea');input.rows=2;input.maxLength=700;input.value=memoria;
+  input.placeholder='Por ejemplo, usa palabras sencillas y ejemplos de El Salvador.';
+  if(sugerencia) {
+    if((memoria+'\n'+sugerencia).trim().length<=700)input.value=(memoria+'\n'+sugerencia).trim();
+    else toast('No hay espacio para toda la sugerencia. Revisa tu memoria.');
+  }
+  const label=el('label','Memoria general');label.append(input);
+  const selector=el('select'),nota=el('textarea');
+  selector.setAttribute('aria-label','Especialidad de la nota');
+  for(const [id,[nombre]] of Object.entries(roles))selector.add(new Option(nombre,id));
+  const notas={...opcionesIA.porRol};
+  selector.value=rol;nota.value=notas[rol]||'';nota.rows=2;nota.maxLength=350;
+  nota.placeholder='Esta nota se usa solo con la especialidad elegida.';
+  nota.setAttribute('aria-label','Nota para esta especialidad');
+  nota.oninput=()=>{notas[selector.value]=nota.value;};
+  selector.onchange=()=>{nota.value=notas[selector.value]||'';};
+  const grupo=el('label','Memoria por especialidad');grupo.append(selector);
+  const pausar=seleccion('Usar mi memoria','Al desactivarla se conservan tus notas y se omiten en las consultas siguientes.',!opcionesIA.pausada);
+  const ahorro=seleccion('Ahorro de tokens','Reduce el contexto y la extensión de respuestas breves. Puedes pedir más detalle.',opcionesIA.ahorro);
+  const stats=el('a','Panel de administración','statslink');
+  stats.href='/admin.html';stats.prepend(icono('ChartNoAxesCombined'));
   const tema=boton('Cambiar tema claro u oscuro',()=>$('theme').onclick(),'Sun');
-  panel.append(tema,instalarApp(),el('hr'),label,el('p',cuenta?'Estas preferencias se sincronizan con tu cuenta y se envían con tus consultas. Borra el texto para olvidarlas.':'Estas preferencias se guardan en este navegador y se envían con tus consultas. Evita incluir datos privados. Borra el texto para olvidarlas.'),
+  const borrar=boton('Vaciar todas las notas',()=>{
+    input.value=nota.value='';for(const k of Object.keys(notas))delete notas[k];
+    toast('Pulsa Guardar para confirmar el borrado.');
+  },'Trash2');
+  panel.append(el('small',cuenta?'Estas preferencias se sincronizan con tu cuenta. Evita incluir datos privados.':'Tus preferencias se guardan en este navegador. Evita incluir datos privados.'),
+    label,grupo,nota,pausar.label,ahorro.label,
     boton('Guardar preferencias',async()=>{
-      if(sesion) await sesion;
-      if(cuenta && (!nube||pendiente||peticion)) return toast('Sincroniza primero desde Mi cuenta.');
+      if(peticion||sesion||guardando||pendiente)return toast('Espera a que termine la sincronización.');
       memoria=input.value.trim();
-      modal.close();
+      opcionesIA=opcionesValidas({porRol:notas,pausada:!pausar.input.checked,ahorro:ahorro.input.checked});
+      modo();modal.close();
       if(cuenta) {
-        if(await subir({tipo:'memoria',memoria,revision:nube.revMemoria})) toast('Preferencias sincronizadas');
-      } else toast(guardar('lumina_memoria_v4',memoria)?'Preferencias guardadas':'Solo se aplicarán en esta pestaña.');
-    },'Check','primary'),contacto(),stats);
-};
-
+        if(await subir({tipo:'memoria',memoria,opciones:opcionesIA,revision:nube.revMemoria})) toast('Preferencias sincronizadas');
+      } else {
+        const ok=guardar('lumina_memoria_v4',memoria)&&guardar(OPCIONES,JSON.stringify(opcionesIA));
+        toast(ok?'Preferencias guardadas':'Solo se aplicarán en esta pestaña.');
+      }
+    },'Check','primary'),borrar,el('hr'),tema,instalarApp(),contacto(),stats);
+}
+$('prefs').onclick=$('memoryMode').onclick=()=>personalizar();
 function pago() {
   if(plan && (!['semanal','mensual'].includes(plan.tipo) || (!cuenta && !plan.clave) || !(Number(plan.expiraEn)>Date.now()))) {
     if(!cuenta)guardar(PLAN,null);
@@ -213,20 +254,26 @@ function actualizar() {
   const hoy=restantes(vip);
   $('attach').title='Adjuntar archivo · hasta '+(vip?'3 MB':'500 KB');
   const dias=vip?Math.ceil((plan.expiraEn-Date.now())/86400000):0;
-  const texto=vip?(plan.tipo==='mensual'?'VIP':'Pase')+' · '+dias+' d':saldo===null?'Planes':saldo+(saldo===1?' crédito':' créditos');
+  const texto=pausa?'En pausa':vip?(plan.tipo==='mensual'?'VIP':'Pase')+' · '+dias+' d':saldo===null?'Planes':saldo+(saldo===1?' crédito':' créditos');
   $('credits').textContent=texto;
   $('balance').setAttribute('aria-label',texto+'. Ver planes');
   $('planTitle').textContent=vip?plan.nombre:'Ver planes';
-  $('planDetail').textContent=vip?(hoy===null?'Vence el '+new Date(plan.expiraEn).toLocaleDateString('es-SV'):hoy+' de '+niveles[vip.tipo].diarias+' disponibles hoy'):'Desde $1.00 por semana';
-  $('balance').title=hoy===null?'Ver planes':hoy+' consultas disponibles hoy';
+  $('planDetail').textContent=pausa?'En pausa · Contacta con soporte':vip?(hoy===null?'Vence el '+new Date(plan.expiraEn).toLocaleDateString('es-SV'):hoy+' de '+niveles[vip.tipo].diarias+' disponibles hoy'):'Desde $1.00 por semana';
+  $('balance').title=pausa?'En pausa. Ver planes':hoy===null?'Ver planes':hoy+' consultas disponibles hoy';
   $('invite').hidden=!!vip||invitaciones>=3;
 }
 async function post(path,body) {
-  const r=await fetch('/api/'+path,{method:'POST',headers:cabeceras(),body:JSON.stringify(body),signal:AbortSignal.timeout(16000)});
+  const r=await fetch('/api/'+path,{method:'POST',referrerPolicy:'same-origin',redirect:'error',headers:cabeceras(),body:JSON.stringify(body),signal:AbortSignal.timeout(16000)});
   const data=await r.json().catch(()=>null);
   if(!r.ok||!data) {
+    if(data?.codigo==='cuenta_sesion' && cuenta) {
+      falloCuenta=true;
+      // Quitar los datos de la pestaña si se revocó la sesión en otro dispositivo.
+      // Con cambios sin subir, conservar la opción de descargar una copia.
+      if(!pendiente)location.reload();
+    }
     const mensaje = typeof data?.error === 'string' ? data.error :
-      r.redirected ? 'Vuelve a iniciar sesión en la vista previa de Vercel.' : 'Servicio no disponible.';
+      'Servicio no disponible. Revisa la sesión de pruebas.';
     throw Object.assign(new Error(mensaje), { codigo: data?.codigo || 'servicio' });
   }
   return data;
@@ -258,7 +305,7 @@ function sincronizar() {
         if(primera) {model=elegir(modelos,modeloActual(leer('lumina_selected_model')),LITE);selectores();}
       } else {
         if(primera) {
-          memoria=leer('lumina_memoria_v4');plan=json(PLAN,null);
+          memoria=leer('lumina_memoria_v4');opcionesIA=opcionesValidas(json(OPCIONES,{}));plan=json(PLAN,null);
           model=elegir(modelos,modeloActual(leer('lumina_selected_model')),LITE);
           selectores();historial();
         }
@@ -268,9 +315,11 @@ function sincronizar() {
         }
         guardar(LEGACY,null);
       }
+      referencia=datos.referencia||'';pausa=!!(datos.pausado||datos.pasePausado);
       uso=datos.uso;
       saldo=datos.saldo;enlace=datos.enlace;invitaciones=datos.total;
-      actualizar();$('notice').hidden=true;
+      actualizar();$('notice').hidden=!pausa;
+      if(pausa)$('noticeText').textContent=datos.pausado?'Consultas en pausa. Contacta con soporte.':'Pase en pausa. Contacta con soporte.';
       if(!visita){visita=true;post('visitas',{}).catch(()=>{});}
       return true;
     }catch(err){
@@ -296,19 +345,24 @@ function pintarUso(tarjeta) {
   tarjeta.replaceChildren();
   const cabecera=el('div','','usage-top');
   const nombre=vip?vip.nombre:'Lumina Lite';
-  const leyenda=vip?(hoy===null?'Pase activo':'Quedan '+hoy+' de '+niveles[vip.tipo].diarias):
+  const leyenda=pausa?'En pausa':vip?(hoy===null?'Pase activo':'Quedan '+hoy+' de '+niveles[vip.tipo].diarias):
     saldo===null?'Actualizando…':saldo+(saldo===1?' crédito':' créditos');
   cabecera.append(el('b',nombre),el('strong',leyenda));
   tarjeta.append(cabecera);
-  if(vip && hoy!==null) {
+  if(!pausa && vip && hoy!==null) {
     const barra=el('progress');barra.max=niveles[vip.tipo].diarias;barra.value=hoy;
     barra.setAttribute('aria-label','Consultas disponibles hoy');tarjeta.append(barra);
   }
-  tarjeta.append(el('small',vip?'Consultas disponibles hasta medianoche en El Salvador. Tu pase vence el '+new Date(plan.expiraEn).toLocaleDateString('es-SV')+'.':
+  tarjeta.append(el('small',pausa?'Contacta con soporte y comparte tu referencia para revisar la pausa.':vip?'Consultas disponibles hasta medianoche en El Salvador. Tu pase vence el '+new Date(plan.expiraEn).toLocaleDateString('es-SV')+'.':
     '5 créditos iniciales · 7 especialidades · Archivos de hasta 500 KB'));
   const id=el('div','','device');
   id.append(el('span','ID de dispositivo'),el('b',deviceId));
   tarjeta.append(id);
+  if(referencia) {
+    const codigo=el('div','','device support-ref');
+    codigo.append(el('span','Ref. de soporte'),boton(referencia,()=>copiar(referencia),'Copy'));
+    tarjeta.append(codigo);
+  }
 }
 
 function planes() {
@@ -511,12 +565,13 @@ async function enviar() {
   peticion=controller;ocupado(true);
   if ((sesion || !enlace || (!pago()&&!saldo)) && !(await sincronizar())) return reposo();
   if(controller.signal.aborted||pendiente||(cuenta&&!nube))return reposo();
+  if(pausa && (!await sincronizar() || pausa)) {reposo();return toast('Revisa la pausa de tu perfil o pase.');}
   if (!pago() && !saldo) {reposo();planes();return;}
   if (!pago() && model!==LITE) selectores();
   if(restantes(pago())===0) {reposo();planes();return;}
   const nombre=archivo?.nombre;
   const history=contexto(actual?.mensajes||[],pregunta);
-  const body={history,model,rol,memoria,archivo,deviceId,clave:pago()?.clave,conPase:!!pago(),refId:cuenta?'':leer(REF)};
+  const body={history,model,rol,memoria:recordar(memoria,opcionesIA,rol),ahorro:opcionesIA.ahorro,archivo,deviceId,clave:pago()?.clave,conPase:!!pago(),refId:cuenta?'':leer(REF)};
   if (new Blob([JSON.stringify(body)]).size>4400000) {
     reposo();toast('Reduce el documento o abre un nuevo chat para enviarlo.');return;
   }
@@ -547,6 +602,10 @@ async function enviar() {
     Object.assign(actual,{rol,model,actualizadoEn:Date.now()});guardarChat();
     const seguir=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<105;
     respuesta(content,data.texto);
+    const sugerencia=/^(?:recuerda que|ten en cuenta que|mi preferencia es)\s+(.{3,300})$/i.exec(pregunta)?.[1];
+    if(sugerencia && !opcionesIA.pausada && !memoria.includes(sugerencia)) {
+      item.append(boton('Revisar y guardar en memoria',()=>personalizar(sugerencia),'Brain','save-note'));
+    }
     if(data.truncada)item.append(boton('Continuar',()=>{prompt.value='Continúa desde donde terminaste.';ajustar();prompt.focus();},'ArrowUpRight'));
     if(seguir)scroll.scrollTop=scroll.scrollHeight;
   } catch (err) {
@@ -559,7 +618,7 @@ async function enviar() {
     item.append(boton('Recuperar pregunta',()=>{prompt.value=pregunta;ajustar();prompt.focus();},'RotateCw'));
     if (['pase_invalido','pase_vencido'].includes(err.codigo)) {
       plan=null;if(!cuenta)guardar(PLAN,null);actualizar();planes();
-    } else if(err.codigo==='cupo_diario') {sincronizar();}
+    } else if(['cupo_diario','perfil_pausado','pase_pausado'].includes(err.codigo)) {sincronizar();}
     else if(err.codigo==='sin_creditos'){saldo=0;actualizar();planes();}
     else if(err.codigo==='cuenta_sesion'||err.codigo==='sesion'||controller.signal.aborted||err instanceof TypeError)sincronizar();
     scroll.scrollTop=scroll.scrollHeight;
