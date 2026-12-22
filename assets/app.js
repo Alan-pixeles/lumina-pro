@@ -225,8 +225,6 @@ async function personalizar(sugerencia='') {
   const grupo=el('label','Memoria por especialidad');grupo.append(selector);
   const pausar=seleccion('Usar mi memoria','Al desactivarla se conservan tus notas y se omiten en las consultas siguientes.',!opcionesIA.pausada);
   const ahorro=seleccion('Ahorro de tokens','Reduce el contexto y la extensión de respuestas breves. Puedes pedir más detalle.',opcionesIA.ahorro);
-  const stats=el('a','Panel de administración','statslink');
-  stats.href='/admin.html';stats.prepend(icono('ChartNoAxesCombined'));
   const tema=boton('Cambiar tema claro u oscuro',()=>$('theme').onclick(),'Sun');
   const borrar=boton('Vaciar todas las notas',()=>{
     favoritos.vaciar();input.value=nota.value='';for(const k of Object.keys(notas))delete notas[k];
@@ -245,7 +243,7 @@ async function personalizar(sugerencia='') {
         const ok=guardar('lumina_memoria_v4',memoria)&&guardar(OPCIONES,JSON.stringify(opcionesIA));
         toast(ok?'Preferencias guardadas':'Solo se aplicarán en esta pestaña.');
       }
-    },'Check','primary'),borrar,el('hr'),tema,instalarApp(),contacto(),stats);
+    },'Check','primary'),borrar,el('hr'),tema,instalarApp(),contacto());
 }
 $('prefs').onclick=$('memoryMode').onclick=()=>personalizar();
 let vencido=false,ocultado='';
