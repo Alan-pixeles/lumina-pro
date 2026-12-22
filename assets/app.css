@@ -228,7 +228,6 @@ iframe {width:100%;border:none;border-radius:12px;background:white;height:62vh}
   #balance {font-size:11px;padding:6px 8px}
   .model {font-size:14px}
   #role {max-width:calc(100% - 84px);padding:5px}
-  .idea span {display:none}
 }
 @media(max-height:730px) {
   #hero {height:74px}
@@ -315,7 +314,6 @@ iframe {width:100%;border:none;border-radius:12px;background:white;height:62vh}
   #messages {padding-top:8px}
   #composer {padding-block:7px}
   #prompt {max-height:24dvh}
-  #ideas .idea:nth-child(n+2) {display:none}
 }
 
 /* Dictado, recuerdos y vencimientos */
@@ -422,4 +420,54 @@ article .answer-tools button:hover {color:var(--text);background:var(--hover)}
   article .answer-tools button {gap:4px;padding-inline:5px}
   #composer .tools .icon {width:36px}
   #role {max-width:calc(100% - 188px)}
+}
+
+/* Plantillas y editor local */
+.segmentos {display:inline-flex;align-items:center;gap:3px;padding:4px;border-radius:15px;background:var(--rail);border:1px solid var(--line)}
+.segmentos button {font-size:13px;gap:7px;border-radius:11px;min-height:36px;color:var(--sub);padding:7px 14px}
+.segmentos button svg {width:16px;height:16px}
+.segmentos button[aria-pressed=true] {color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent)}
+#atajos {margin:4px auto 24px}
+#atajos svg {order:-1}
+.guide-foot,.editor-bar,.editor-buttons {display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.guide-foot {margin-top:-9px}
+.guide-foot .example,.restore,.back-copy {font-size:13px;color:var(--accent);padding:7px 0;gap:6px}
+.back-copy {justify-self:start}
+.guide-foot .example svg,.restore svg,.back-copy svg {width:16px;height:16px}
+.guide-foot .example:disabled {display:none}
+#panel .guide-field textarea,#panel .guide-field select {font-weight:450;font-size:16px}
+#panel .guide-foot small {font-size:11.5px;color:var(--dim)}
+#panel .guide-foot .example:disabled+small {margin-top:4px}
+.workspace {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.workspace .answer,#panel .workspace textarea {box-sizing:border-box;display:block;width:100%;height:clamp(158px,46dvh,550px);overflow:auto;background:var(--bg);padding:20px;border:1px solid var(--edge);border-radius:14px;line-height:1.65;resize:none;overflow-wrap:anywhere}
+#panel .workspace .answer p {color:var(--text);font-size:16px;line-height:1.65}
+.workspace .answer pre {white-space:pre-wrap}
+.workspace .answer *:first-child {margin-top:0}
+.workspace .answer *:last-child {margin-bottom:0}
+#modal.wide:has(.workspace){width:min(800px,95vw)}
+.editor-bar small {font-variant-numeric:tabular-nums}
+.editor-buttons {margin-left:auto}
+.editor-buttons button {min-height:42px}
+article .answer-tools .draft {color:var(--mint)}
+@media(max-width:620px){
+  #atajos {margin:4px auto 18px}
+  .segmentos button {padding-inline:11px;min-height:38px}
+  article .answer-tools {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;max-width:390px}
+  article .answer-tools button {flex-flow:column;gap:3px;min-height:54px;padding-inline:0;font-size:12px}
+  article .answer-tools svg {height:18px;width:18px}
+  .workspace .answer,#panel .workspace textarea {padding:12px;height:clamp(145px,38dvh,400px)}
+  .workspace {gap:11px}
+  .editor-buttons {display:grid;grid-template-columns:1fr 1.3fr;width:100%}
+  .editor-buttons button {padding-inline:5px;gap:6px}
+  .editor-actions {gap:4px}
+  .editor-bar small {font-size:11px}
+}
+@media(max-width:400px){
+  .workspace .segmentos button {padding-inline:9px}
+  .workspace .segmentos svg {display:none}
+  .editor-bar {gap:5px}
+  .guide-foot {gap:2px 12px}
+}
+@media(max-height:730px){
+  #atajos {margin:0 auto 12px}
 }

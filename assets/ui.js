@@ -84,14 +84,15 @@ function probar(codigo,lenguaje) {
   ejecutar();
 }
 
-function bloque(parent,codigo,lenguaje) {
+function bloque(parent,codigo,lenguaje,soloVista) {
   const box=el('div','','block'), bar=el('div','','actions'), pre=el('pre');
   bar.append(el('strong',lenguaje||'código'),el('span','','spacer'),boton('Copiar',()=>copiar(codigo),'Copy'));
   if (['html','htm','js','javascript','svg'].includes(lenguaje)||/^\s*<(!doctype html|html)/i.test(codigo)) {
     bar.append(boton('Probar',()=>probar(codigo,lenguaje),'Play'));
   }
   pre.append(el('code',codigo));
-  box.append(bar,pre);
+  if(!soloVista)box.append(bar);
+  box.append(pre);
   parent.append(box);
 }
 
@@ -131,8 +132,8 @@ function formato(destino,texto) {
       let tipo='th';
       while (i<lineas.length && lineas[i].includes('|')) {
         const tr=el('tr');
-        for(const celda of lineas[i].trim().replace(/^\||\|$/g,'').split('|')) {
-          const c=el(tipo); inline(c,celda.trim()); tr.append(c);
+        for(const celda of lineas[i].trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/)) {
+          const c=el(tipo); inline(c,celda.trim().replace(/\\\|/g,'|')); tr.append(c);
         }
         tabla.append(tr);
         i+=tipo==='th'?2:1;tipo='td';
@@ -156,16 +157,20 @@ function formato(destino,texto) {
     } else parrafo=lista=null;
   }
 }
-export function respuesta(destino,texto) {
+function renderizar(destino,texto,soloVista=false) {
   destino.replaceChildren();
   destino.className='answer';
   let pos=0;
   for(const bloqueCodigo of texto.matchAll(/```([\w.+#-]*)[ \t]*\n?([\s\S]*?)(?:```|$)/g)) {
     formato(destino,texto.slice(pos,bloqueCodigo.index));
-    bloque(destino,bloqueCodigo[2].replace(/\n$/,''),bloqueCodigo[1].toLowerCase());
+    bloque(destino,bloqueCodigo[2].replace(/\n$/,''),bloqueCodigo[1].toLowerCase(),soloVista);
     pos=bloqueCodigo.index+bloqueCodigo[0].length;
   }
   formato(destino,texto.slice(pos));
+}
+
+export function respuesta(destino,texto) {
+  renderizar(destino,texto);
   const fila=el('div','','row answer-tools');
   const pintar=activo=>{
     leer.replaceChildren(icono(activo?'Square':'Play'),activo?'Detener':'Escuchar');
@@ -174,12 +179,75 @@ export function respuesta(destino,texto) {
   const leer=boton('Escuchar',()=>escuchar(texto,pintar,toast),'Play');
   const copia=boton('Copiar',()=>copiar(texto),'Copy');
   copia.setAttribute('aria-label','Copiar respuesta');
-  fila.append(copia,leer,boton('Descargar',()=>exportar(texto),'Download'));
+  // Borrador privado de esta respuesta. No forma parte del historial ni del contexto.
+  let borrador=texto;
+  const editar=boton('Editar',()=>editarCopia(texto,borrador,valor=>{
+    borrador=valor;
+    editar.classList.toggle('draft',valor!==texto);
+    editar.replaceChildren(icono('PencilLine'),valor===texto?'Editar':'Mi copia');
+  }),'PencilLine');
+  const descargar=boton('Descargar',()=>{
+    if(borrador===texto || !borrador.trim())return exportar(texto);
+    abrir('¿Qué quieres descargar?');
+    panel.append(boton('Mi copia editada',()=>exportar(borrador,()=>editar.click()),'PencilLine','primary'),
+      boton('Respuesta original',()=>exportar(texto),'FileText'));
+  },'Download');
+  fila.append(copia,leer,editar,descargar);
   destino.after(fila);
 }
 
-async function exportar(texto){
-  abrir('Descargar respuesta');
+function editarCopia(original,borrador,guardar){
+  detenerLectura();
+  abrir('Editar una copia',true);
+  const escritorio=el('div','','workspace'), modos=el('div','','segmentos');
+  modos.setAttribute('role','group');
+  modos.setAttribute('aria-label','Modo del editor');
+  const entrada=el('textarea'), vista=el('div','','answer'), cuenta=el('small');
+  entrada.value=borrador;
+  entrada.setAttribute('aria-label','Copia editable de la respuesta');
+  entrada.maxLength=Math.max(50000,original.length+10000);
+  vista.tabIndex=0;
+  vista.setAttribute('aria-label','Vista previa de la copia');
+  const escribir=boton('Editar',()=>cambiar(false),'PencilLine');
+  const ver=boton('Vista previa',()=>cambiar(true),'BookOpen');
+  modos.append(escribir,ver);
+  const barra=el('div','','editor-bar');
+  barra.append(modos,cuenta);
+  const volver=()=>editarCopia(original,entrada.value,guardar);
+  const copiarCopia=boton('Copiar',()=>copiar(entrada.value),'Copy');
+  const descargar=boton('Descargar',()=>exportar(entrada.value,volver),'Download','primary');
+  const restaurar=boton('Restaurar original',()=>{
+    abrir('¿Restaurar el original?');
+    panel.append(el('p','Se perderán los cambios de tu copia.'),boton('Restaurar',()=>{
+      entrada.value=original;guardar(original);volver();
+    },'RotateCw','destructive'),boton('Cancelar',volver));
+  },'RotateCw','restore');
+  function cambiar(lectura){
+    escribir.setAttribute('aria-pressed',String(!lectura));
+    ver.setAttribute('aria-pressed',String(lectura));
+    entrada.hidden=lectura;vista.hidden=!lectura;
+    if(lectura){renderizar(vista,entrada.value,true);vista.scrollTop=0;}
+  }
+  function actualizar(){
+    const texto=entrada.value.trim();
+    const n=texto.match(/[\p{L}\p{N}]+(?:[.,'-][\p{L}\p{N}]+)*/gu)?.length||0;
+    cuenta.textContent=n+(n===1?' palabra':' palabras');
+    ver.disabled=copiarCopia.disabled=descargar.disabled=!texto;
+    restaurar.disabled=entrada.value===original;
+  }
+  entrada.oninput=()=>{guardar(entrada.value);actualizar();};
+  const pie=el('div','','editor-bar editor-actions');
+  const acciones=el('div','','editor-buttons');
+  acciones.append(copiarCopia,descargar);
+  pie.append(restaurar,acciones);
+  escritorio.append(barra,entrada,vista,pie);
+  panel.append(escritorio,el('small','Copia temporal, sin costo. Descárgala antes de cambiar de chat o recargar. La respuesta original se conserva.'));
+  cambiar(false);actualizar();
+}
+
+async function exportar(texto,volver){
+  abrir(volver?'Descargar mi copia':'Descargar respuesta');
+  if(volver)panel.append(boton('Volver a mi copia',volver,'PencilLine','back-copy'));
   const etiqueta=el('label','Nombre del archivo'),nombre=el('input');
   nombre.maxLength=70;
   nombre.value=texto.split('\n\n### Fuentes consultadas\n')[0].match(/^#{1,4} +(.+)/m)?.[1]?.replace(/[*_]/g,'').slice(0,65)||'Lumina Pro';

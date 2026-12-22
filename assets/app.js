@@ -1,4 +1,5 @@
 import { detenerLectura } from "./lectura.js";
+import { plantillas, componer } from './plantillas.js';
 import {dictar} from './dictado.js';
 import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta } from './ui.js';
 import { preferencias } from './recuerdos.js';
@@ -151,6 +152,81 @@ $('closeMenu').onclick=$('shade').onclick=()=>menu(false);
 movil.addEventListener('change',()=>menu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open) menu(false);});
 
+let usarGuias=true;
+function elegirInicio(guias){
+  usarGuias=guias;
+  pintarInicio();
+}
+$('guias').onclick=()=>elegirInicio(true);
+$('rapidas').onclick=()=>elegirInicio(false);
+
+function prepararMensaje(texto,revisar=false){
+  if(texto.length>prompt.maxLength)return toast('El mensaje es demasiado largo. Acorta el texto antes de continuar.');
+  prompt.value=texto;
+  if(modal.open)modal.close();
+  ajustar();prompt.focus();
+  const cursor=revisar?0:texto.length;
+  prompt.setSelectionRange(cursor,cursor);
+  if(revisar)prompt.scrollTop=0;
+}
+
+function abrirGuia(guia){
+  if(peticion)return;
+  abrir(guia.titulo);
+  const tema=el('textarea'), detalle=el('textarea'), opcion=el('select');
+  tema.rows=3;tema.maxLength=prompt.maxLength;tema.placeholder=guia.ejemplo;tema.value=prompt.value;
+  detalle.rows=2;detalle.maxLength=1200;detalle.placeholder=guia.pista;
+  for(const valor of guia.opciones)opcion.add(new Option(valor,valor));
+  const campo=(titulo,nodo)=>{
+    const label=el('label',titulo,'guide-field');
+    label.append(nodo);return label;
+  };
+  const ejemplo=boton('Usar ejemplo',()=>{
+    if(!tema.value.trim()){tema.value=guia.ejemplo;estado();tema.focus();}
+  },'Sparkles','example');
+  const pie=el('div','','guide-foot');
+  const revisar=boton('Revisar mensaje',()=>{
+    const texto=componer(guia,tema.value,opcion.value,detalle.value);
+    if(texto)prepararMensaje(texto,true);
+  },'ArrowUpRight','primary');
+  function estado(){
+    ejemplo.disabled=!!tema.value.trim();
+    revisar.disabled=!tema.value.trim();
+  }
+  tema.oninput=estado;
+  estado();
+  pie.append(ejemplo,el('small','Revisar es gratis'));
+  panel.append(campo(guia.campo,tema),pie,campo(guia.opcion,opcion),campo('Detalles opcionales',detalle),revisar);
+}
+
+function pintarInicio(){
+  const [,,,inicio,fin,ideas]=roles[rol];
+  const guiado=rol==='general' && usarGuias;
+  $('atajos').hidden=rol!=='general';
+  $('subtitle').hidden=rol==='general';
+  $('guias').setAttribute('aria-pressed',String(usarGuias));
+  $('rapidas').setAttribute('aria-pressed',String(!usarGuias));
+  $('title').replaceChildren(guiado?'¿Qué quieres ':inicio+' ',el('em',guiado?'crear?':fin));
+  const destino=$('ideas');
+  destino.replaceChildren();
+  function tarjeta(icon,titulo,desc,accion){
+    const b=boton('',accion,null,'idea');
+    const iq=el('i','','art'),arrow=icono('ArrowUpRight');
+    iq.append(icono(icon));arrow.classList.add('arrow');
+    b.append(iq,arrow,el('strong',titulo),el('span',desc));destino.append(b);
+  }
+  if(guiado) {
+    for(const guia of plantillas)tarjeta(guia.icono,guia.titulo,guia.descripcion,()=>abrirGuia(guia));
+  }else{
+    for(const [icon,titulo,desc,texto] of ideas){
+      tarjeta(icon,titulo,desc,()=>{
+        const anterior=ideas.find(idea=>prompt.value.startsWith(idea[3]));
+        prepararMensaje(texto+prompt.value.slice(anterior?.[3].length||0));
+      });
+    }
+  }
+}
+
 function selectores() {
   modo();
   if (!pago()) model=LITE;
@@ -159,15 +235,7 @@ function selectores() {
   $('role').setAttribute('aria-label','Especialidad · '+roles[rol][0]);
   $('roleShort').textContent=({general:'General',profesor:'Tutor',software:'Software',negocios:'Negocios',traductor:'Traducir',redactor:'Redactar',seguridad:'Seguridad'})[rol];
   $('roleIcon').replaceChildren(icono(roles[rol][1]));
-  const [,,,inicio,fin,ideas]=roles[rol];
-  $('title').replaceChildren(inicio+' ',el('em',fin));
-  $('ideas').replaceChildren();
-  for(const [icon,titulo,desc,texto] of ideas) {
-    const b=boton('',()=>{prompt.value=texto;ajustar();prompt.focus();},null,'idea');
-    const iq=el('i','','art'),arrow=icono('ArrowUpRight');
-    iq.append(icono(icon));arrow.classList.add('arrow');
-    b.append(iq,arrow,el('strong',titulo),el('span',desc));$('ideas').append(b);
-  }
+  pintarInicio();
 }
 function opciones(esModelo) {
   if(peticion) return toast('Espera a que termine la respuesta.');

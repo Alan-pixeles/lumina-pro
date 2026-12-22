@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a0c14">
-  <title>Lumina Pro 4.5 · Asistente de IA</title>
+  <title>Lumina Pro 4.6 · Asistente de IA</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/lumina.svg">
   <link rel="stylesheet" href="/assets/app.css">
@@ -15,7 +15,7 @@
 <body>
   <button id="shade" aria-label="Cerrar menú" hidden></button>
   <aside id="sidebar" aria-label="Conversaciones">
-    <div class="brand"><img src="/assets/lumina.svg" width="34" height="34" alt="">Lumina Pro <small>4.5</small>
+    <div class="brand"><img src="/assets/lumina.svg" width="34" height="34" alt="">Lumina Pro <small>4.6</small>
       <button id="closeMenu" class="icon mobile" aria-label="Cerrar menú" data-icon="X"></button>
     </div>
     <button id="new" class="primary"><i data-icon="Plus"></i>Nuevo chat</button>
@@ -45,9 +45,13 @@
     <div id="scroll">
       <section id="welcome">
         <div id="hero"><img src="/assets/lumina.svg" alt="Lumina Pro" width="82" height="82"></div>
-        <div class="eyebrow">Lumina Pro · 4.5</div>
-        <h1 id="title">¿En qué puedo <em>ayudarte?</em></h1>
-        <p id="subtitle">Pregunta, busca en internet o crea un documento.</p>
+        <div class="eyebrow">Lumina Pro · 4.6</div>
+        <h1 id="title">¿Qué quieres <em>crear?</em></h1>
+        <p id="subtitle" hidden>Pregunta, busca en internet o crea un documento.</p>
+        <div id="atajos" class="segmentos" role="group" aria-label="Formas de empezar">
+          <button id="guias" aria-pressed="true" aria-controls="ideas" data-icon="Layers">Plantillas</button>
+          <button id="rapidas" aria-pressed="false" aria-controls="ideas" data-icon="Lightbulb">Ideas rápidas</button>
+        </div>
         <div id="ideas"></div>
       </section>
       <section id="messages" class="measure" aria-label="Conversación" hidden></section>
