@@ -56,30 +56,44 @@ function mostrar(v,recargar=true) {
 }
 for(const boton of $('sections').children)boton.onclick=()=>mostrar(boton.dataset.view);
 function grafica() {
-  const dias = datos.dias;
+  const activos=campo==='activos';
+  const dias = activos?datos.actividad:datos.dias;
   const max = Math.max(1, ...dias.map(d => d[campo]));
   const total = dias.reduce((n, d) => n + d[campo], 0);
   $('byCount').setAttribute('aria-pressed', String(campo === 'consultas'));
   $('byTokens').setAttribute('aria-pressed', String(campo === 'tokens'));
+  $('byActive').setAttribute('aria-pressed',String(activos));
   $('chart').replaceChildren(...dias.map((d,i) => {
     const columna = document.createElement('div');
     const fecha = new Date(d.fecha + 'T12:00:00Z');
     const etiqueta = i === 6 ? 'Hoy' : formato(fecha, {weekday:'short'}).replace('.', '');
     const valor = d[campo];
-    const corto = new Intl.NumberFormat('es-SV',{notation:'compact',maximumFractionDigits:1}).format(valor);
+    const corto = valor==null?'—':new Intl.NumberFormat('es-SV',{notation:'compact',maximumFractionDigits:1}).format(valor);
     const barra = document.createElement('i');
     barra.style.height = Math.max(2, Math.round(110 * valor / max)) + 'px';
-    columna.title = d.fecha + ' · ' + numero(valor) + ' ' + campo;
+    columna.title = d.fecha + ' · ' + (valor==null?'Sin medición':numero(valor) + ' ' + campo+(d.parcial?' · Día parcial':''));
+    if(valor==null)barra.style.visibility='hidden';
     columna.setAttribute('aria-label', columna.title);
     columna.append(nodo('b', corto), barra, nodo('span', etiqueta));
     return columna;
   }));
-  $('legend').textContent = numero(total) + ' ' + campo + ' en los últimos 7 días';
+  $('legend').textContent = activos?'Perfiles únicos por día. La raya indica días sin medición.':numero(total) + ' ' + campo + ' en los últimos 7 días';
 }
 
 function pintar() {
   const { dias, limites } = datos;
   const hoy = dias.at(-1);
+  const [ayer,actual]=datos.actividad.slice(-2);
+  $('active').textContent=numero(actual.activos);
+  $('first').textContent=numero(actual.nuevos);
+  const cambio=actual.activos-ayer.activos;
+  $('growth').textContent=ayer.activos==null||ayer.parcial?'Sin base':ayer.activos===0?
+    (cambio?'+'+numero(cambio)+' perfiles':'Sin cambio'):
+    new Intl.NumberFormat('es-SV',{style:'percent',signDisplay:'exceptZero',maximumFractionDigits:1}).format(cambio/ayer.activos);
+  $('audienceNote').textContent='Cada perfil cuenta una vez al recibir una respuesta. Los nuevos recibieron su primera respuesta. '+
+    (actual.parcial?'Hoy se mide desde la actualización.':'Hoy está en curso. La comparación usa el día anterior completo.');
+  $('smart').textContent='Búsquedas web de hoy · '+numero(actual.web)+' / '+numero(limites.web)+
+    '. Solicitudes con ahorro automático · '+numero(actual.optimizadas)+'.';
   $('openSales').hidden=$('sections').hidden=!datos.gestion;
   if(datos.gestion)actualizarConsumo(datos);
   $('scope').textContent=(datos.pruebas?'Pruebas · ':'')+(datos.gestion?'Administración':'Solo lectura');
@@ -174,4 +188,5 @@ $('logout').onclick = salir;
 $('openSales').onclick=()=>{mostrar('sales');window.scrollTo(0,0);};
 $('byCount').onclick = () => { campo='consultas'; grafica(); };
 $('byTokens').onclick = () => { campo='tokens'; grafica(); };
+$('byActive').onclick = () => { campo='activos'; grafica(); };
 window.addEventListener('pagehide', salir);

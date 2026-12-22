@@ -2,7 +2,9 @@ import { database, bodyOf, fallo, Problema } from '../lib/db.js';
 import { sesionCuenta } from '../lib/cuentas.js';
 import { verificar } from '../lib/pases.js';
 import { reservar, finalizar, idSesion, red } from '../lib/saldo.js';
-import { registrarIntento } from '../lib/uso.js';
+import { registrarIntento, autorizarWeb } from '../lib/uso.js';
+import { validarTema, buscar } from '../lib/busqueda.js';
+import { salidaBajoPresion } from '../lib/contexto.js';
 import { preparar, generar } from '../lib/motor.js';
 
 export default async function handler(req, res) {
@@ -15,6 +17,7 @@ export default async function handler(req, res) {
   const escribir = evento => res.write(JSON.stringify(evento) + '\n');
   try {
     const body = bodyOf(req);
+    const tema=validarTema(body.temaWeb,body.archivo);
     if (typeof body.deviceId !== 'string' || !/^\d{4}$/.test(body.deviceId)) throw new Problema(401, 'Actualiza la sesión e inténtalo de nuevo.', 'sesion');
     db = await database();
     const s = await sesionCuenta(db, req);
@@ -31,13 +34,22 @@ export default async function handler(req, res) {
     reserva = await reservar(db, id, body.deviceId, tipo, Date.now(), s?.propietario);
     reserva.huella = huella;
     const payload = await preparar(body, tipo);
+    let fuentes;
+    if(tema){
+      await autorizarWeb(db,reserva);
+      fuentes=await buscar(tema,controller.signal);
+      payload.contents.at(-1).parts.push({text:fuentes.texto});
+    }
+    const ahorro=salidaBajoPresion(body,tipo);
+    reserva.adaptable=ahorro<payload.generationConfig.maxOutputTokens;
     const control = {
       tipo,
       async antes(entrada, modelo) {
         if (controller.signal.aborted) throw new Error('Consulta cancelada');
-        await registrarIntento(db, reserva, entrada, Date.now(), modelo);
+        const reducir=await registrarIntento(db, reserva, entrada, Date.now(), modelo);
         reserva.intentos++;
         reserva.entrada = entrada;
+        if(reducir)return ahorro;
       },
       consumo(valor) { consumo = valor; }
     };
@@ -50,6 +62,7 @@ export default async function handler(req, res) {
       escribir({ texto, modelo });
     }, controller.signal, fetch, control);
     if (controller.signal.aborted) throw new Error('Consulta detenida');
+    if(fuentes)escribir({texto:fuentes.enlaces,modelo:resultado.modelo});
     const estado = await finalizar(db, reserva, true, body.refId, huella, consumo);
     reserva = null;
     escribir({ fin: true, ...estado, ...resultado });

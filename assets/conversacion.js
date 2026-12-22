@@ -10,7 +10,7 @@ export const roles = {
   general: ['Asistente general','Sparkles','Ideas, preguntas y tareas diarias','¿En qué puedo','ayudarte?',[
     ['Lightbulb','Dame ideas','Explora nuevas posibilidades','Dame cinco ideas originales para '],
     ['ListChecks','Organiza mi día','Prioriza lo más importante','Ayúdame a organizar mi día con estas tareas y horarios: '],
-    ['FileText','Resume un texto','Extrae los puntos clave','Resume en cinco puntos el siguiente texto o archivo: ']
+    ['FileSpreadsheet','Crea un documento','Descárgalo en PDF, Word o Excel','Prepara un documento con título y una tabla sobre ']
   ]],
   profesor: ['Tutor académico','GraduationCap','Conceptos, ejercicios y guías de estudio','¿Qué quieres','aprender hoy?',[
     ['BookOpen','Explícame un tema','Con ejemplos paso a paso','Explícame paso a paso, con un ejemplo sencillo, el siguiente tema: '],

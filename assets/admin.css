@@ -28,6 +28,17 @@ small {font-size:12px}
 .tiles section:first-child strong {color:var(--mint)}
 .tiles section:nth-child(2) strong {color:var(--violet)}
 .split {grid-template-columns:1.75fr 1fr;margin-top:0}
+.split .heading {flex-wrap:wrap}
+.audience {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px;background:linear-gradient(120deg,#36d1b70c,transparent),var(--card)}
+.audience h2 {font-size:13px;color:var(--sub);font-weight:500}
+.audience strong {color:var(--mint);font-size:20px;font-variant-numeric:tabular-nums}
+.audience div:last-of-type strong {color:var(--accent)}
+.audience small {grid-column:1/-1}
+@media(max-width:550px){
+  .audience {grid-template-columns:1fr 1fr;margin-bottom:10px}
+  .audience div:last-of-type {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+  .audience div:last-of-type strong {font-size:15px}
+}
 .switch {display:flex;background:var(--bg);padding:3px;border-radius:10px}
 .switch button {padding:5px 10px;font-size:12px;color:var(--sub);border-radius:8px}
 .switch [aria-pressed=true] {background:var(--tint);color:var(--accent)}

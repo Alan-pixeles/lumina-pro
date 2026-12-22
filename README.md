@@ -1,6 +1,15 @@
-# Lumina Pro 4.4
+# Lumina Pro 4.5
 
 Chat en español con siete especialidades, tres opciones de modelo, historial local o sincronizado y respuestas progresivas. El cliente está en `index.html` y `assets/`. Las funciones de Vercel están en `api/` y la lógica compartida en `lib/`.
+
+## Novedades de la versión 4.5
+
+- **Descargar** genera un PDF, un documento Word o un libro Excel a partir de una respuesta, también desde el historial. Todo se procesa en el navegador. Las tablas Markdown se convierten en tablas de Word y en celdas de Excel. Las fórmulas se exportan como texto. Las líneas del PDF con símbolos fuera de WinAnsi se dibujan con las fuentes del dispositivo.
+- **Escuchar** usa la síntesis de voz del navegador y prefiere una voz local en español. La disponibilidad y el procesamiento remoto dependen del dispositivo. La lectura se detiene al cambiar de conversación, dictar o pulsar **Detener**.
+- **Buscar en internet** permite indicar un tema público para un único envío. El servidor consulta extractos de Wikipedia en español y titulares de los últimos siete días indexados por GDELT. Solo se transmite el tema a esas fuentes. Gemini recibe la pregunta actual y los resultados, sin memoria, historial ni adjuntos. El chat guarda la respuesta con enlaces. La cobertura depende de esas dos fuentes. No se activa la herramienta de búsqueda de pago de Google.
+- Un intento web consume un lugar del presupuesto de búsqueda, con seis segundos entre búsquedas por red. Si no hay fuentes utilizables se conserva el crédito y no se consulta a Gemini. Una respuesta completada consume una consulta normal.
+- El contexto prioriza intercambios relacionados, la petición inicial y los turnos recientes. Al llegar al 75 % del presupuesto diario de solicitudes o de entrada del minuto para el plan, se reduce el máximo de salida de las preguntas sencillas, incluso con el ahorro manual activo. Se conservan los límites de archivos, búsqueda y trabajos extensos.
+- En **Consumo**, un perfil activo recibió al menos una respuesta correcta ese día. Un perfil nuevo recibió su primera respuesta. La comparación usa el día en curso frente al anterior completo. Las mediciones empiezan con la primera solicitud de 4.5 y el primer día puede ser parcial. No se reconstruyen usuarios a partir de visitas.
 
 ## Probar la versión
 
@@ -65,6 +74,7 @@ El presupuesto compartido de esta aplicación es configurable en Vercel. Los sig
 | Variable | Valor inicial | Función |
 | --- | --- | --- |
 | `LUMINA_SOLICITUDES_DIA` | 100 | Máximo de llamadas diarias al proveedor en este entorno, incluyendo intentos de respaldo y conteos de adjuntos. |
+| `LUMINA_BUSQUEDAS_DIA` | 20 | Intentos web diarios compartidos por entorno. El valor 0 desactiva el acceso a las fuentes. |
 | `LUMINA_SOLICITUDES_MINUTO` | 6 | Llamadas en una ventana móvil de 60 segundos. |
 | `LUMINA_TOKENS_MINUTO` | 60000 | Presupuesto de entrada en 60 segundos. Se estima antes de generar y se corrige cuando llega el consumo. |
 | `LUMINA_RESERVA_PORCENTAJE` | 20 | El acceso gratuito se detiene antes del límite general para conservar capacidad para los pases. |

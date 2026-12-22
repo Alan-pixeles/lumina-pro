@@ -1,3 +1,5 @@
+import { escuchar, detenerLectura } from "./lectura.js";
+window.addEventListener("pagehide",detenerLectura);
 export const $ = id => document.getElementById(id);
 export function el(tag,text,clase) {
   const nodo=document.createElement(tag);
@@ -164,7 +166,43 @@ export function respuesta(destino,texto) {
     pos=bloqueCodigo.index+bloqueCodigo[0].length;
   }
   formato(destino,texto.slice(pos));
-  const fila=el('div','','row');
-  fila.append(boton('Copiar respuesta',()=>copiar(texto),'Copy'));
+  const fila=el('div','','row answer-tools');
+  const pintar=activo=>{
+    leer.replaceChildren(icono(activo?'Square':'Play'),activo?'Detener':'Escuchar');
+    leer.setAttribute('aria-pressed',String(activo));
+  };
+  const leer=boton('Escuchar',()=>escuchar(texto,pintar,toast),'Play');
+  const copia=boton('Copiar',()=>copiar(texto),'Copy');
+  copia.setAttribute('aria-label','Copiar respuesta');
+  fila.append(copia,leer,boton('Descargar',()=>exportar(texto),'Download'));
   destino.after(fila);
+}
+
+async function exportar(texto){
+  abrir('Descargar respuesta');
+  const etiqueta=el('label','Nombre del archivo'),nombre=el('input');
+  nombre.maxLength=70;
+  nombre.value=texto.split('\n\n### Fuentes consultadas\n')[0].match(/^#{1,4} +(.+)/m)?.[1]?.replace(/[*_]/g,'').slice(0,65)||'Lumina Pro';
+  etiqueta.append(nombre);
+  panel.append(etiqueta,el('p','El archivo se crea en este dispositivo sin usar más créditos.'));
+  const formatos=[
+    ['pdf','PDF','Para leer, compartir o imprimir','FileText'],
+    ['docx','Word','Texto y tablas editables','PencilLine'],
+    ['xlsx','Excel','Tablas en celdas y texto por filas','FileSpreadsheet']
+  ];
+  try{
+    const {descargar}=await import('./documentos.js');
+    if(!etiqueta.isConnected)return;
+    for(const [ext,titulo,descripcion,icon] of formatos){
+      const opcion=boton('',()=>{
+        try{descargar(texto,nombre.value,ext);modal.close();}
+        catch{toast('No se pudo crear el archivo. Prueba con otro formato o una respuesta más corta.');}
+      },null,'pick format '+ext);
+      const arte=el('i','','art'),cuerpo=el('span');
+      arte.append(icono(icon));
+      cuerpo.append(el('b',titulo+' · .'+ext),el('small',descripcion));
+      opcion.append(arte,cuerpo,icono('Download'));
+      panel.append(opcion);
+    }
+  }catch{if(etiqueta.isConnected)toast('No se pudo cargar el exportador. Revisa tu conexión.');}
 }

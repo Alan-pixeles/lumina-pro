@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090c14">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Panel de control · Lumina Pro 4.4</title>
+  <title>Panel de control · Lumina Pro 4.5</title>
   <link rel="icon" href="/assets/lumina.svg">
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/admin.css">
@@ -15,7 +15,7 @@
 <body>
   <main>
     <nav>
-      <a href="/" aria-label="Volver a Lumina"><img src="/assets/lumina.svg" width="34" alt="">Lumina Pro <small>4.4</small></a>
+      <a href="/" aria-label="Volver a Lumina"><img src="/assets/lumina.svg" width="34" alt="">Lumina Pro <small>4.5</small></a>
       <button id="logout" hidden>Salir</button>
     </nav>
     <section id="gate">
@@ -48,9 +48,15 @@
         <section><h2>Tokens hoy</h2><strong id="tokens"></strong><small id="input"></small></section>
         <section class="capacity"><h2>Solicitudes hoy</h2><strong id="attempts"></strong><progress id="budget" aria-label="Solicitudes usadas"></progress></section>
       </div>
+      <section class="notes audience">
+        <div><h2>Usuarios activos hoy</h2><strong id="active"></strong></div>
+        <div><h2>Nuevos hoy</h2><strong id="first"></strong></div>
+        <div><h2>Variación frente a ayer</h2><strong id="growth"></strong></div>
+        <small id="audienceNote"></small>
+      </section>
       <div class="split">
         <section><div class="heading"><h2>Últimos 7 días</h2>
-          <div class="switch"><button id="byCount" aria-pressed="true">Consultas</button><button id="byTokens" aria-pressed="false">Tokens</button></div>
+          <div class="switch"><button id="byCount" aria-pressed="true">Consultas</button><button id="byTokens" aria-pressed="false">Tokens</button><button id="byActive" aria-pressed="false">Activos</button></div>
         </div>
         <div id="chart" aria-label="Actividad diaria"></div>
         <small id="legend"></small></section>
@@ -61,6 +67,7 @@
         <div id="engines"></div>
       </section>
       <section class="notes"><h2>Protección de cuota</h2><p id="limits"></p>
+        <p id="smart"></p>
         <p>El contador incluye los respaldos y las mediciones de archivos. Los límites son internos de Lumina. Consulta tu cuota real en <a href="https://aistudio.google.com/rate-limit" rel="noopener noreferrer" target="_blank">Google AI Studio</a>.</p>
         <p id="minute"></p>
         <button id="openSales" hidden>Estimar cuántos pases puedo vender <svg aria-hidden="true"><use href="/assets/icons.svg#ArrowUpRight"></use></svg></button>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a0c14">
-  <title>Lumina Pro 4.4 · Asistente de IA</title>
+  <title>Lumina Pro 4.5 · Asistente de IA</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/lumina.svg">
   <link rel="stylesheet" href="/assets/app.css">
@@ -15,7 +15,7 @@
 <body>
   <button id="shade" aria-label="Cerrar menú" hidden></button>
   <aside id="sidebar" aria-label="Conversaciones">
-    <div class="brand"><img src="/assets/lumina.svg" width="34" height="34" alt="">Lumina Pro <small>4.4</small>
+    <div class="brand"><img src="/assets/lumina.svg" width="34" height="34" alt="">Lumina Pro <small>4.5</small>
       <button id="closeMenu" class="icon mobile" aria-label="Cerrar menú" data-icon="X"></button>
     </div>
     <button id="new" class="primary"><i data-icon="Plus"></i>Nuevo chat</button>
@@ -45,9 +45,9 @@
     <div id="scroll">
       <section id="welcome">
         <div id="hero"><img src="/assets/lumina.svg" alt="Lumina Pro" width="82" height="82"></div>
-        <div class="eyebrow">Lumina Pro · 4.4</div>
+        <div class="eyebrow">Lumina Pro · 4.5</div>
         <h1 id="title">¿En qué puedo <em>ayudarte?</em></h1>
-        <p id="subtitle">Elige una idea o escribe tu pregunta.</p>
+        <p id="subtitle">Pregunta, busca en internet o crea un documento.</p>
         <div id="ideas"></div>
       </section>
       <section id="messages" class="measure" aria-label="Conversación" hidden></section>
@@ -57,11 +57,13 @@
         <button id="bottom" class="icon" hidden aria-label="Ir al final" data-icon="ArrowDown"></button>
         <div id="notice" hidden><span id="noticeText"></span><button id="retrySync">Reintentar</button></div>
         <form id="composer">
+          <div id="topic" hidden><i data-icon="Globe"></i><button id="editTopic" type="button"></button><button type="button" id="clearTopic" class="icon" aria-label="Quitar búsqueda" data-icon="X"></button></div>
           <div id="attachment" hidden><i data-icon="FileText"></i><span></span><button type="button" class="icon" id="removeFile" aria-label="Quitar archivo" data-icon="X"></button></div>
           <textarea id="prompt" rows="1" maxlength="24000" placeholder="Escribe a Lumina…" aria-label="Mensaje a Lumina"></textarea>
           <div class="tools">
             <input type="file" id="file" hidden accept=".pdf,.docx,.xlsx,.png,.jpeg,.jpg,.gif,.webp,.md,.csv,.txt,.js,.py,.html,.css,.json,.sql,.ts,.xml">
             <button type="button" class="icon" id="attach" title="Adjuntar archivo · hasta 3 MB" aria-label="Adjuntar archivo" data-icon="Paperclip"></button>
+            <button type="button" class="icon" id="web" title="Buscar en internet" aria-label="Buscar en internet" aria-pressed="false" data-icon="Globe"></button>
             <button type="button" id="memoryMode" class="icon" aria-label="Memoria y ahorro" data-icon="Brain"></button>
             <button type="button" id="role"><i id="roleIcon"></i><span id="roleName">Especialidad</span><span id="roleShort">General</span><i data-icon="ChevronDown"></i></button>
             <div class="spacer"></div>

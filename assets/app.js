@@ -1,3 +1,4 @@
+import { detenerLectura } from "./lectura.js";
 import {dictar} from './dictado.js';
 import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta } from './ui.js';
 import { preferencias } from './recuerdos.js';
@@ -327,6 +328,7 @@ function sincronizar() {
       if(datos.paseVencido)vencido=true;
       if(datos.cuenta) {
         if(!cuenta) {
+          detenerLectura();modoWeb(false);
           memoria='';nube=null;actual=null;messages.replaceChildren();$('history').replaceChildren();
           $('welcome').hidden=false;messages.hidden=true;prompt.value='';adjuntar(null);$('search').value='';
           if(modal.open)modal.close();
@@ -522,7 +524,7 @@ function asistente(modelo) {
 }
 function mostrarChat(chat) {
   if (peticion) return toast('Espera a que termine la respuesta.');
-  menu(false);actual=chat;messages.replaceChildren();adjuntar(null);prompt.value='';ajustar();
+  detenerLectura();modoWeb(false);menu(false);actual=chat;messages.replaceChildren();adjuntar(null);prompt.value='';ajustar();
   messages.hidden=!chat;$('welcome').hidden=!!chat;
   if (chat) {
     rol=elegir(roles,chat.rol,rol);model=elegir(modelos,modeloActual(chat.model),model);selectores();
@@ -540,21 +542,50 @@ $('new').onclick=$('newMobile').onclick=()=>{mostrarChat(null);prompt.focus();};
 scroll.onscroll=()=>{$('bottom').hidden=messages.hidden||scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<110;};
 $('bottom').onclick=()=>{scroll.scrollTop=scroll.scrollHeight;};
 
+let temaWeb='';
+function modoWeb(tema){
+  temaWeb=tema||'';
+  $('web').setAttribute('aria-pressed',String(!!tema));
+  $('topic').hidden=!tema;
+  $('editTopic').textContent=tema?'Web · '+tema:'';
+  prompt.placeholder=tema?'¿Qué quieres saber? (opcional)':'Escribe a Lumina…';
+  ajustar();
+}
+function buscarWeb(){
+  if(leyendo||archivo)return toast('Quita el adjunto para buscar en internet.');
+  abrir('Buscar en internet');
+  const label=el('label','Tema de búsqueda'),tema=el('input');
+  tema.placeholder='Ej. Energía solar en El Salvador';tema.maxLength=100;
+  tema.value=temaWeb||'';
+  label.append(tema);
+  const activar=()=>{
+    if(tema.value.trim().length<2){tema.focus();return toast('Escribe el tema de tu búsqueda.');}
+    modoWeb(tema.value.trim());modal.close();prompt.focus();
+  };
+  tema.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();activar();}};
+  panel.append(label,el('p','Solo se compartirá este tema con Wikipedia y GDELT para buscar artículos y titulares recientes. Evita datos privados.'),
+    el('small','Se aplica al próximo envío. La respuesta con fuentes usa una consulta de tu plan.'),
+    boton('Usar en este mensaje',activar,'Globe','primary'));
+  tema.focus();
+}
+$('web').onclick=$('editTopic').onclick=buscarWeb;
+$('clearTopic').onclick=()=>modoWeb(false);
+
 function ajustar() {
   prompt.style.height='auto';prompt.style.height=prompt.scrollHeight+'px';
-  $('send').disabled=!peticion&&(leyendo||(!prompt.value.trim()&&!archivo));
+  $('send').disabled=!peticion&&(leyendo||(!prompt.value.trim()&&!archivo&&!temaWeb));
 }
 function adjuntar(f) {
   archivo=f;$('attachment').hidden=!f;
   $('attachment').querySelector('span').textContent=f?f.nombre+' · Solo en este envío':'';
   ajustar();
 }
-$('dictate').onclick=()=>dictar(prompt,ajustar);
-$('attach').onclick=()=>$('file').click();
+$('dictate').onclick=()=>{detenerLectura();dictar(prompt,ajustar);};
+$('attach').onclick=()=>temaWeb?toast('Quita la búsqueda para adjuntar un archivo.'):$('file').click();
 $('removeFile').onclick=()=>adjuntar(null);
 $('file').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';
-  if(!file || peticion) return;
+  if(!file || peticion || temaWeb) return;
   if(file.name.length>220)return toast('Acorta el nombre del archivo antes de subirlo.');
   const nivel=niveles[pago()?.tipo || 'gratis'];
   if(!file.size||file.size>nivel.archivo)return toast('Elige un archivo con contenido de hasta '+(pago()?'3 MB.':'500 KB.'));
@@ -581,7 +612,7 @@ prompt.onkeydown=e=>{
 function ocupado(v) {
   $('send').replaceChildren(icono(v?'Square':'ArrowUp'));
   $('send').setAttribute('aria-label',v?'Detener respuesta':'Enviar mensaje');
-  for(const id of ['attach','removeFile','role','model','new','newMobile','dictate'])$(id).disabled=v;
+  for(const id of ['attach','removeFile','role','model','new','newMobile','dictate','web','editTopic','clearTopic'])$(id).disabled=v;
   messages.setAttribute('aria-busy',String(v));
   ajustar();
 }
@@ -590,13 +621,14 @@ function reposo() {
 }
 
 async function enviar() {
-  const pregunta=prompt.value.trim()||(archivo?'Resume el archivo adjunto.':'');
+  const texto=prompt.value.trim();
+  const pregunta=temaWeb?'Búsqueda web · '+temaWeb+(texto?'\n'+texto:''):texto||(archivo?'Resume el archivo adjunto.':'');
   if (leyendo||!pregunta||peticion) return;
   if(guardando) await guardando;
   if(peticion)return;
   if(pendiente || (cuenta && !nube) || falloCuenta) return toast('Revisa la sincronización en Mi cuenta antes de enviar.');
   const controller=new AbortController();
-  peticion=controller;ocupado(true);
+  detenerLectura();peticion=controller;ocupado(true);
   if ((sesion || !enlace || (!pago()&&!saldo)) && !(await sincronizar())) return reposo();
   if(controller.signal.aborted||pendiente||(cuenta&&!nube))return reposo();
   if(pausa && (!await sincronizar() || pausa)) {reposo();return toast('Revisa la pausa de tu perfil o pase.');}
@@ -604,8 +636,8 @@ async function enviar() {
   if (!pago() && model!==LITE) selectores();
   if(restantes(pago())===0) {reposo();planes();return;}
   const nombre=archivo?.nombre;
-  const history=contexto(actual?.mensajes||[],pregunta);
-  const body={history,model,rol,memoria:recordar(memoria,opcionesIA,rol),ahorro:opcionesIA.ahorro,archivo,deviceId,clave:pago()?.clave,conPase:!!pago(),refId:cuenta?'':leer(REF)};
+  const history=contexto(temaWeb?[]:actual?.mensajes||[],pregunta);
+  const body={history,model,rol,temaWeb,memoria:temaWeb?'':recordar(memoria,opcionesIA,rol),ahorro:opcionesIA.ahorro,archivo,deviceId,clave:pago()?.clave,conPase:!!pago(),refId:cuenta?'':leer(REF)};
   if (new Blob([JSON.stringify(body)]).size>4400000) {
     reposo();toast('Reduce el documento o abre un nuevo chat para enviarlo.');return;
   }
@@ -613,7 +645,7 @@ async function enviar() {
   usuario(pregunta,nombre);
   prompt.value='';ajustar();
   const {content,detalle,item}=asistente(modelos[model][0]);
-  content.classList.add('streaming');content.textContent='Preparando respuesta…';
+  content.classList.add('streaming');content.textContent=temaWeb?'Consultando fuentes públicas…':'Preparando respuesta…';
   scroll.scrollTop=scroll.scrollHeight;
   let parcial='';
   const demora=setTimeout(()=>{
@@ -629,6 +661,8 @@ async function enviar() {
       if(seguir)scroll.scrollTop=scroll.scrollHeight;
     });
     saldo=data.saldo;uso=data.uso;actualizar();
+    if(body.temaWeb){modoWeb(false);detalle.textContent+=' · Web';}
+    if(data.optimizada)detalle.textContent+=' · Ahorro';
     if(nombre) adjuntar(null);
     if (body.refId) {guardar(REF,null);guardar('lumina_ref_registrado_v2','1');}
     if (!actual) actual={id:crypto.randomUUID(),titulo:pregunta.replace(/\s+/g,' ').slice(0,55),creadoEn:Date.now(),mensajes:[]};
@@ -648,8 +682,11 @@ async function enviar() {
     content.replaceChildren();
     if(parcial)content.append(el('p',parcial));
     item.append(el('p',motivo,'error'));
-    if (!prompt.value) prompt.value=pregunta;
-    item.append(boton('Recuperar pregunta',()=>{prompt.value=pregunta;ajustar();prompt.focus();},'RotateCw'));
+    if (!prompt.value) prompt.value=body.temaWeb?texto:pregunta;
+    item.append(boton('Recuperar pregunta',()=>{
+      if(body.temaWeb&&!archivo)modoWeb(body.temaWeb);
+      prompt.value=temaWeb&&body.temaWeb?texto:pregunta;ajustar();prompt.focus();
+    },'RotateCw'));
     if (['pase_invalido','pase_vencido'].includes(err.codigo)) {
       vencido=err.codigo==='pase_vencido';plan=null;if(!cuenta)guardar(PLAN,null);actualizar();planes();
     } else if(['cupo_diario','perfil_pausado','pase_pausado'].includes(err.codigo)) {sincronizar();}
