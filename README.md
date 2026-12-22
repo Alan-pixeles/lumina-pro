@@ -11,6 +11,14 @@ Chat en español con siete especialidades, tres opciones de modelo, historial lo
 - El contexto prioriza intercambios relacionados, la petición inicial y los turnos recientes. Al llegar al 75 % del presupuesto diario de solicitudes o de entrada del minuto para el plan, se reduce el máximo de salida de las preguntas sencillas, incluso con el ahorro manual activo. Se conservan los límites de archivos, búsqueda y trabajos extensos.
 - En **Consumo**, un perfil activo recibió al menos una respuesta correcta ese día. Un perfil nuevo recibió su primera respuesta. La comparación usa el día en curso frente al anterior completo. Las mediciones empiezan con la primera solicitud de 4.5 y el primer día puede ser parcial. No se reconstruyen usuarios a partir de visitas.
 
+## Invitación privada de cinco cupos
+
+La invitación usa una URL de despliegue individual de Vercel. Solo la compilación de pruebas con la opción de invitación activa en `lib/edicion.js` publica la portada de admisión en lugar del chat. No se publica el panel administrativo en esa compilación. La rama de pruebas vuelve a su versión habitual con la opción desactivada después de generar la edición de invitados. La prueba conserva su propia dirección.
+
+Al abrir la portada se comprueba la disponibilidad. Solo el botón **Entrar a la prueba** solicita una plaza. El servidor almacena hasta cinco hashes de cookies aleatorias en un documento de la colección de altas de prueba. Una transacción comprueba el cupo y lo asigna una sola vez. Cada acceso al chat y sus API requiere una plaza vigente. El panel habitual muestra el total a administración. Los cupos son independientes de los créditos y del límite de altas por red.
+
+El conteo es por perfil del navegador, sin identificar el hardware. Mantener las cookies hasta el final, abrir siempre desde el mismo navegador y evitar el modo privado. Borrar las cookies no libera la plaza. El vencimiento del servidor rige también para sesiones abiertas. Para otra campaña, cambiar su identificador y fecha y usar una nueva invitación temporal limitada a ese despliegue.
+
 ## Probar la versión
 
 Usa Node.js 22 y ejecuta `npm install`, `npm test` y `npm run build`. El directorio `dist` contiene el cliente. Para usar las funciones, inicia `vercel dev` con variables **de prueba**. Abrir el HTML directamente no inicia el servidor. Las pruebas automáticas usan datos ficticios y no llaman a Firebase ni a Gemini.

@@ -83,6 +83,10 @@ function grafica() {
 function pintar() {
   const { dias, limites } = datos;
   const hoy = dias.at(-1);
+  const p=datos.piloto;
+  $('pilotCount').hidden=!p;
+  $('pilotCount').textContent=p?'Prueba privada · '+(p.usados==null?'Sin datos':p.usados+' de '+p.limite+' cupos ocupados')+
+    (Date.now()<p.hasta?' · Hasta el '+formato(p.hasta,{dateStyle:'medium',timeStyle:'short'}):' · Finalizada'):'';
   const [ayer,actual]=datos.actividad.slice(-2);
   $('active').textContent=numero(actual.activos);
   $('first').textContent=numero(actual.nuevos);

@@ -9,6 +9,13 @@ import { modelos, roles, contexto, recibir } from './conversacion.js';
 import {vencePronto,plazo} from './negocio.js';
 import { LITE, modeloActual, planes as niveles, fechaLocal } from './planes.js';
 
+const finPiloto=Number(document.querySelector('meta[name="lumina-piloto"]')?.content);
+if(finPiloto){
+  history.replaceState(null,'','/');
+  const revisar=()=>{if(Date.now()>=finPiloto)location.replace('/');};
+  setTimeout(revisar,Math.max(0,finPiloto-Date.now()+100));
+  document.addEventListener('visibilitychange',revisar);
+}
 const phone='50366793318';
 const H='lumina_historial_v1', PLAN='lumina_plan_activo_v1', DEVICE='lumina_device_id_v1';
 const REF='lumina_ref_pendiente_v2', LEGACY='lumina_trial_credits_v5';
@@ -288,7 +295,7 @@ function actualizar() {
   $('planTitle').textContent=vip?plan.nombre:'Ver planes';
   $('planDetail').textContent=pausa?'En pausa · Contacta con soporte':vip?(hoy===null?'Vence el '+new Date(plan.expiraEn).toLocaleDateString('es-SV'):hoy+' de '+niveles[vip.tipo].diarias+' disponibles hoy'):'Desde $1.00 por semana';
   $('balance').title=pausa?'En pausa. Ver planes':hoy===null?'Ver planes':hoy+' consultas disponibles hoy';
-  $('invite').hidden=!!vip||invitaciones>=3;
+  $('invite').hidden=!!finPiloto||!!vip||invitaciones>=3;
   avisoPase();
 }
 async function post(path,body) {

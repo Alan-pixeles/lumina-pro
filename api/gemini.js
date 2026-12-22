@@ -1,3 +1,4 @@
+import { proteger } from '../lib/piloto.js';
 import { database, bodyOf, fallo, Problema } from '../lib/db.js';
 import { sesionCuenta } from '../lib/cuentas.js';
 import { verificar } from '../lib/pases.js';
@@ -7,7 +8,7 @@ import { validarTema, buscar } from '../lib/busqueda.js';
 import { salidaBajoPresion } from '../lib/contexto.js';
 import { preparar, generar } from '../lib/motor.js';
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store, no-transform');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
   const controller = new AbortController();
@@ -80,3 +81,5 @@ export default async function handler(req, res) {
     res.off('close', cerrar);
   }
 }
+
+export default proteger(handler);

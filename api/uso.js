@@ -1,3 +1,5 @@
+import { proteger, ocupacion } from '../lib/piloto.js';
+import { esPrueba,piloto } from '../lib/edicion.js';
 import { administrador, coincide } from '../lib/gestion.js';
 import { database, fallo } from '../lib/db.js';
 import { informe } from '../lib/uso.js';
@@ -6,7 +8,7 @@ export function autorizado(valor, secreto = process.env.LUMINA_STATS_TOKEN) {
   return coincide(valor,secreto);
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   if (req.method !== 'GET') return res.status(405).json({ error:'Método no permitido.' });
   const gestion=administrador(req.headers['x-lumina-stats']);
@@ -14,6 +16,13 @@ export default async function handler(req, res) {
     return res.status(401).json({ error:'Verifica la clave de acceso al panel.' });
   }
   try {
-    return res.status(200).json({...await informe(await database()),gestion,pruebas:process.env.VERCEL_ENV!=='production'});
+    const db=await database();
+    const reporte=await informe(db);
+    if(gestion&&esPrueba()) {
+      reporte.piloto={usados:await ocupacion(db).catch(()=>null),limite:piloto.limite,hasta:piloto.hasta};
+    }
+    return res.status(200).json({...reporte,gestion,pruebas:process.env.VERCEL_ENV!=='production'});
   } catch (err) { return fallo(res, err); }
 }
+
+export default proteger(handler,true);

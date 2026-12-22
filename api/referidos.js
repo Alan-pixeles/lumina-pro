@@ -1,3 +1,4 @@
+import { proteger } from '../lib/piloto.js';
 import { bodyOf, database, fallo, Problema } from '../lib/db.js';
 import { indexar } from '../lib/gestion.js';
 import { contadorPase, usoDiario, resumen } from '../lib/uso.js';
@@ -7,7 +8,7 @@ import { sesionCuenta } from '../lib/cuentas.js';
 import { NOMBRES } from '../lib/licencias.js';
 import { sincronizar, estado as resumenSaldo } from '../lib/saldo.js';
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
   try {
@@ -40,3 +41,5 @@ export default async function handler(req, res) {
     return res.status(200).json(estado);
   } catch (err) { return fallo(res, err); }
 }
+
+export default proteger(handler);

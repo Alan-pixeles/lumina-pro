@@ -34,6 +34,7 @@ small {font-size:12px}
 .audience strong {color:var(--mint);font-size:20px;font-variant-numeric:tabular-nums}
 .audience div:last-of-type strong {color:var(--accent)}
 .audience small {grid-column:1/-1}
+#pilotCount {padding:10px 13px;background:var(--tint);color:var(--accent);border-radius:10px;font-weight:600}
 @media(max-width:550px){
   .audience {grid-template-columns:1fr 1fr;margin-bottom:10px}
   .audience div:last-of-type {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}

@@ -1,3 +1,4 @@
+import { proteger } from '../lib/piloto.js';
 // api/crm.js
 // Registro de ventas del vendedor (Lumina Pro CRM).
 // Solo responde con la cabecera x-admin-token (ADMIN_TOKEN).
@@ -97,7 +98,7 @@ async function eliminarVenta(db, body, res) {
   return res.status(200).json({ ok: true });
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   // Cabeceras CORS: permiten que el panel llame a la API desde el celular.
   // Sin el token, la API no responde nada útil.
@@ -140,3 +141,5 @@ export default async function handler(req, res) {
     return res.status(500).json({ ok: false, error: 'Servicio de ventas no disponible' });
   }
 }
+
+export default proteger(handler,true);

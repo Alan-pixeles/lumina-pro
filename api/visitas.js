@@ -1,3 +1,4 @@
+import { proteger } from '../lib/piloto.js';
 import { database as obtenerDb } from '../lib/db.js';
 import { sesionCuenta } from '../lib/cuentas.js';
 import { idSesion } from '../lib/saldo.js';
@@ -15,7 +16,7 @@ function fechaDias(atras = 0) {
   }).format(d);
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -114,3 +115,5 @@ async function resumenVisitas(req, res, db) {
     dias: serie,
   });
 }
+
+export default proteger(handler);

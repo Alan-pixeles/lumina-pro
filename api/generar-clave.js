@@ -1,3 +1,4 @@
+import { proteger } from '../lib/piloto.js';
 import { emitir } from '../lib/pases.js';
 import { database } from '../lib/db.js';
 import crypto from 'crypto';
@@ -26,7 +27,7 @@ function tokenValido(recibido) {
   return crypto.timingSafeEqual(bufRecibido, bufEsperado);
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -80,3 +81,5 @@ export default async function handler(req, res) {
     return res.status(500).json({ ok: false, error: 'Servicio no disponible' });
   }
 }
+
+export default proteger(handler,true);

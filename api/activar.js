@@ -1,8 +1,9 @@
+import { proteger } from '../lib/piloto.js';
 import { bodyOf, database, fallo } from '../lib/db.js';
 import { sesionCuenta, recordarPase } from '../lib/cuentas.js';
 import { activar } from '../lib/pases.js';
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
   try {
@@ -19,3 +20,5 @@ export default async function handler(req, res) {
     return res.status(200).json(plan);
   } catch (err) { return fallo(res, err); }
 }
+
+export default proteger(handler);
