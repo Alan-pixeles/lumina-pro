@@ -1,8 +1,10 @@
+import {guardarAvance,limpiarAvance,planLocal,conAvance,notaEjemplo,planEjemplo,separarPlan,ultimoPendiente} from './tareas.js';
+import {vozValida,tonos} from './voz.js';
 import { detenerLectura } from "./lectura.js";
 import { plantillas, componer } from './plantillas.js';
 import {dictar} from './dictado.js';
-import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta } from './ui.js';
-import { preferencias } from './recuerdos.js';
+import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta, mostrarPlan } from './ui.js';
+import { preferencias, elegirVoz } from './recuerdos.js';
 import { opcionesValidas, recordar, sugerir, largoRecuerdo, maxRecuerdos } from './memoria.js';
 import { entrar, miCuenta, instalarApp, contacto } from './cuenta.js';
 import { modelos, roles, contexto, recibir } from './conversacion.js';
@@ -152,6 +154,32 @@ $('closeMenu').onclick=$('shade').onclick=()=>menu(false);
 movil.addEventListener('change',()=>menu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open) menu(false);});
 
+let organizando=false;
+function organizar(activo){
+  organizando=activo;
+  $('planChip').hidden=!activo;
+  $('startPlan').setAttribute('aria-pressed',String(activo));
+  $('composer').classList.toggle('planning',activo);
+  prompt.placeholder=activo?'Escribe o dicta tus notas…':temaWeb?'¿Qué quieres saber? (opcional)':'Escribe a Lumina…';
+  ajustar();
+}
+function iniciarPlan(){
+  if(peticion)return;
+  if(temaWeb)return toast('Quita la búsqueda web para organizar tus notas.');
+  if(modal.open)modal.close();
+  organizar(true);prompt.focus();
+}
+$('startPlan').onclick=iniciarPlan;
+$('removePlan').onclick=()=>{organizar(false);prompt.focus();};
+$('demoPlan').onclick=()=>{
+  if(peticion)return;
+  abrir('De notas a plan');
+  const muestra=el('div','','demo-plan');
+  muestra.append(el('small','Ejemplo interactivo · Sin gastar créditos'),el('p',notaEjemplo,'demo-note'));
+  mostrarPlan(muestra,separarPlan(planEjemplo));
+  panel.append(muestra,boton('Crear mi plan',iniciarPlan,'ListChecks','primary'));
+};
+
 let usarGuias=true;
 function elegirInicio(guias){
   usarGuias=guias;
@@ -162,6 +190,7 @@ $('rapidas').onclick=()=>elegirInicio(false);
 
 function prepararMensaje(texto,revisar=false){
   if(texto.length>prompt.maxLength)return toast('El mensaje es demasiado largo. Acorta el texto antes de continuar.');
+  organizar(false);
   prompt.value=texto;
   if(modal.open)modal.close();
   ajustar();prompt.focus();
@@ -202,15 +231,19 @@ function abrirGuia(guia){
 function pintarInicio(){
   const [,,,inicio,fin,ideas]=roles[rol];
   const guiado=rol==='general' && usarGuias;
+  $('welcome').classList.toggle('general',rol==='general');
+  $('planHome').hidden=rol!=='general';
+  if(rol!=='general' && organizando)organizar(false);
   $('atajos').hidden=rol!=='general';
   $('subtitle').hidden=rol==='general';
   $('guias').setAttribute('aria-pressed',String(usarGuias));
   $('rapidas').setAttribute('aria-pressed',String(!usarGuias));
-  $('title').replaceChildren(guiado?'¿Qué quieres ':inicio+' ',el('em',guiado?'crear?':fin));
+  $('title').replaceChildren(rol==='general'?'¿Qué tienes ':inicio+' ',el('em',rol==='general'?'en mente?':fin));
   const destino=$('ideas');
   destino.replaceChildren();
   function tarjeta(icon,titulo,desc,accion){
     const b=boton('',accion,null,'idea');
+    b.title=desc;
     const iq=el('i','','art'),arrow=icono('ArrowUpRight');
     iq.append(icono(icon));arrow.classList.add('arrow');
     b.append(iq,arrow,el('strong',titulo),el('span',desc));destino.append(b);
@@ -263,6 +296,9 @@ function opciones(esModelo) {
 $('model').onclick=()=>opciones(true);
 $('role').onclick=()=>opciones(false);
 function modo() {
+  const activo=!opcionesIA.pausada && ((opcionesIA.tono||'natural')!=='natural'||(opcionesIA.trato||'auto')!=='auto');
+  $('myTone').classList.toggle('chosen',!!activo);
+  $('myTone').title='Cómo te habla Lumina · '+(activo?tonos[opcionesIA.tono]||'Natural':'Natural');
   $('memoryMode').setAttribute('aria-label',opcionesIA.pausada?'Memoria en pausa. Personalizar':'Personalizar memoria y ahorro');
   $('memoryMode').classList.toggle('enabled',!!recordar(memoria,opcionesIA,rol));
   $('memoryMode').classList.toggle('paused',opcionesIA.pausada);
@@ -274,12 +310,32 @@ function seleccion(titulo,detalle,activo) {
   const text=el('span',titulo);text.append(el('small',detalle));
   label.append(input,text);return {label,input};
 }
-async function personalizar(sugerencia='') {
+async function guardarPreferencias(nuevaMemoria,nuevasOpciones){
+  if(peticion||sesion||guardando||pendiente)return toast('Espera a que termine la sincronización.');
+  memoria=nuevaMemoria;
+  opcionesIA=opcionesValidas(nuevasOpciones);
+  modo();modal.close();
+  if(cuenta) {
+    if(await subir({tipo:'memoria',memoria,opciones:opcionesIA,revision:nube.revMemoria})) toast('Preferencias sincronizadas');
+  } else {
+    const ok=guardar('lumina_memoria_v4',memoria)&&guardar(OPCIONES,JSON.stringify(opcionesIA));
+    toast(ok?'Preferencias guardadas':'Solo se aplicarán en esta pestaña.');
+  }
+}
+async function personalizar(sugerencia='',soloVoz=false) {
   if(peticion||leyendo)return toast('Espera a que termine la consulta.');
   if(sesion) await sesion;
   if(guardando)await guardando;
   if(iniciando || (cuenta&&!nube)||pendiente)return toast('Actualiza la sesión en Mi cuenta antes de cambiar las preferencias.');
-  menu(false);abrir('Personalizar');
+  menu(false);abrir(soloVoz?'Cómo te habla Lumina':'Personalizar');
+  const voz=elegirVoz(opcionesIA);
+  if(soloVoz){
+    panel.append(voz.caja,
+      el('small',opcionesIA.pausada?'Tu memoria está en pausa. Puedes guardar el tono y activarlo en Personalizar.':'Este estilo se aplica al conversar. Puedes pedir otro tono en cualquier mensaje.'),
+      boton('Guardar tono',()=>guardarPreferencias(memoria,{...opcionesIA,...voz.leer()}),'Check','primary'));
+    if(opcionesIA.pausada)panel.append(boton('Ir a Personalizar',()=>personalizar(),'Settings2'));
+    return;
+  }
   const input=el('textarea');input.rows=2;input.maxLength=700;input.value=memoria;
   input.placeholder='Por ejemplo, usa palabras sencillas y ejemplos de El Salvador.';
   const general=sugerencia && (sugerencia.length>largoRecuerdo || opcionesIA.recuerdos?.length>=maxRecuerdos);
@@ -307,20 +363,12 @@ async function personalizar(sugerencia='') {
     toast('Pulsa Guardar para confirmar el borrado.');
   },'Trash2');
   panel.append(el('small',cuenta?'Estas preferencias se sincronizan con tu cuenta. Evita incluir datos privados.':'Tus preferencias se guardan en este navegador. Evita incluir datos privados.'),
-    favoritos.caja,label,grupo,nota,pausar.label,ahorro.label,
-    boton('Guardar preferencias',async()=>{
-      if(peticion||sesion||guardando||pendiente)return toast('Espera a que termine la sincronización.');
-      memoria=input.value.trim();
-      opcionesIA=opcionesValidas({...favoritos.leer(),porRol:notas,pausada:!pausar.input.checked,ahorro:ahorro.input.checked});
-      modo();modal.close();
-      if(cuenta) {
-        if(await subir({tipo:'memoria',memoria,opciones:opcionesIA,revision:nube.revMemoria})) toast('Preferencias sincronizadas');
-      } else {
-        const ok=guardar('lumina_memoria_v4',memoria)&&guardar(OPCIONES,JSON.stringify(opcionesIA));
-        toast(ok?'Preferencias guardadas':'Solo se aplicarán en esta pestaña.');
-      }
-    },'Check','primary'),borrar,el('hr'),tema,instalarApp(),contacto());
+    voz.caja,favoritos.caja,label,grupo,nota,pausar.label,ahorro.label,
+    boton('Guardar preferencias',()=>guardarPreferencias(input.value.trim(),{
+      ...voz.leer(),...favoritos.leer(),porRol:notas,pausada:!pausar.input.checked,ahorro:ahorro.input.checked
+    }),'Check','primary'),borrar,el('hr'),tema,instalarApp(),contacto());
 }
+$('myTone').onclick=()=>personalizar('',true);
 $('prefs').onclick=$('memoryMode').onclick=()=>personalizar();
 let vencido=false,ocultado='';
 function avisoPase() {
@@ -403,7 +451,7 @@ function sincronizar() {
       if(datos.paseVencido)vencido=true;
       if(datos.cuenta) {
         if(!cuenta) {
-          detenerLectura();modoWeb(false);
+          detenerLectura();organizar(false);modoWeb(false);
           memoria='';nube=null;actual=null;messages.replaceChildren();$('history').replaceChildren();
           $('welcome').hidden=false;messages.hidden=true;prompt.value='';adjuntar(null);$('search').value='';
           if(modal.open)modal.close();
@@ -558,14 +606,34 @@ function guardarChat() {
   } else if (!guardar(H,JSON.stringify(chats))) toast('Sin espacio para guardar este chat. Puedes borrar chats antiguos.');
   historial();
 }
+function accesoPlan(chats){
+  const acceso=$('resumePlan');
+  const siguiente=ultimoPendiente(chats);
+  acceso.hidden=!siguiente;
+  $('demoPlan').hidden=!!siguiente;
+  acceso.onclick=null;
+  if(!siguiente)return;
+  const {chat,indice,listas,total}=siguiente;
+  acceso.textContent='Retomar · '+listas+'/'+total;
+  acceso.setAttribute('aria-label','Retomar plan con '+listas+' de '+total+' tareas completadas');
+  acceso.onclick=()=>{
+    if(leyendo||prompt.value.trim()||archivo||temaWeb)return toast('Termina o quita el borrador antes de abrir el plan.');
+    if(peticion)return;
+    mostrarChat(chat);
+    const bloque=messages.children[indice]?.querySelector('.plan-result');
+    if(bloque)bloque.scrollIntoView({block:'start'});
+  };
+}
 function historial() {
   const q=$('search').value.trim().toLocaleLowerCase();
-  const filtrados=lista().filter(c=>!q||[c.titulo,...c.mensajes.map(m=>m.texto)].join(' ').toLocaleLowerCase().includes(q));
+  const chats=lista();
+  if(!actual)accesoPlan(chats);
+  const filtrados=chats.filter(c=>!q||[c.titulo,...c.mensajes.map(m=>m.texto)].join(' ').toLocaleLowerCase().includes(q));
   const destino=$('history');destino.replaceChildren();
   if(!filtrados.length) destino.append(el('p',q?'No hay coincidencias.':cuenta?'Aquí aparecerán los chats de tu cuenta.':'Tus conversaciones aparecerán aquí, en este navegador.','empty'));
   for(const chat of filtrados) {
     const fila=el('div','','history-item'+(chat.id===actual?.id?' active':''));
-    const b=boton('',()=>mostrarChat(chat),'MessageSquareText');
+    const b=boton('',()=>mostrarChat(chat),chat.mensajes.some(m=>m.plan)?'ListChecks':'MessageSquareText');
     b.append(el('span',chat.titulo));b.title=chat.titulo;
     const borrar=boton('',()=>{
       if(peticion)return toast('Espera a que termine la respuesta.');
@@ -575,6 +643,7 @@ function historial() {
           if(pendiente || sesion) return toast('Sincroniza primero desde Mi cuenta.');
           if(!await subir({tipo:'borrar',id:chat.id,revision:chat.revision}))return;
         } else if(!guardar(H,JSON.stringify(lista().filter(c=>c.id!==chat.id))))return toast('No se pudo eliminar.');
+        limpiarAvance(chat.id);
         modal.close();
         if(actual?.id===chat.id)mostrarChat(null);
         historial();
@@ -597,15 +666,20 @@ function asistente(modelo) {
   item.append(by,content);messages.append(item);
   return {item,content,detalle};
 }
+function mostrarRespuesta(content,chat,indice){
+  const m=chat.mensajes[indice];
+  const plan=m.plan && planLocal(m.texto,chat.id,indice);
+  respuesta(content,m.texto||'',plan,p=>guardarAvance(chat.id,indice,p));
+}
 function mostrarChat(chat) {
   if (peticion) return toast('Espera a que termine la respuesta.');
-  detenerLectura();modoWeb(false);menu(false);actual=chat;messages.replaceChildren();adjuntar(null);prompt.value='';ajustar();
+  detenerLectura();organizar(false);modoWeb(false);menu(false);actual=chat;messages.replaceChildren();adjuntar(null);prompt.value='';ajustar();
   messages.hidden=!chat;$('welcome').hidden=!!chat;
   if (chat) {
     rol=elegir(roles,chat.rol,rol);model=elegir(modelos,modeloActual(chat.model),model);selectores();
-    for (const m of chat.mensajes) {
+    for (const [indice,m] of chat.mensajes.entries()) {
       if(m.role==='user')usuario(m.texto,m.adjuntoNombre);
-      else respuesta(asistente(m.modelo).content,m.texto||'');
+      else mostrarRespuesta(asistente(m.modelo).content,chat,indice);
     }
     if(chat.mensajes.some(m=>m.adjuntoNombre)) toast('Para consultar el archivo original, vuelve a adjuntarlo.');
   }
@@ -627,6 +701,7 @@ function modoWeb(tema){
   ajustar();
 }
 function buscarWeb(){
+  if(organizando)return toast('Quita el modo de plan para buscar en internet.');
   if(leyendo||archivo)return toast('Quita el adjunto para buscar en internet.');
   abrir('Buscar en internet');
   const label=el('label','Tema de búsqueda'),tema=el('input');
@@ -687,7 +762,7 @@ prompt.onkeydown=e=>{
 function ocupado(v) {
   $('send').replaceChildren(icono(v?'Square':'ArrowUp'));
   $('send').setAttribute('aria-label',v?'Detener respuesta':'Enviar mensaje');
-  for(const id of ['attach','removeFile','role','model','new','newMobile','dictate','web','editTopic','clearTopic'])$(id).disabled=v;
+  for(const id of ['attach','removeFile','startPlan','removePlan','resumePlan','role','model','new','newMobile','dictate','web','editTopic','clearTopic'])$(id).disabled=v;
   messages.setAttribute('aria-busy',String(v));
   ajustar();
 }
@@ -697,7 +772,8 @@ function reposo() {
 
 async function enviar() {
   const texto=prompt.value.trim();
-  const pregunta=temaWeb?'Búsqueda web · '+temaWeb+(texto?'\n'+texto:''):texto||(archivo?'Resume el archivo adjunto.':'');
+  const esPlan=organizando && !temaWeb && rol==='general';
+  const pregunta=temaWeb?'Búsqueda web · '+temaWeb+(texto?'\n'+texto:''):texto||(archivo?(esPlan?'Organiza las notas del archivo adjunto.':'Resume el archivo adjunto.'):'');
   if (leyendo||!pregunta||peticion) return;
   if(guardando) await guardando;
   if(peticion)return;
@@ -711,8 +787,10 @@ async function enviar() {
   if (!pago() && model!==LITE) selectores();
   if(restantes(pago())===0) {reposo();planes();return;}
   const nombre=archivo?.nombre;
-  const history=contexto(temaWeb?[]:actual?.mensajes||[],pregunta);
-  const body={history,model,rol,temaWeb,memoria:temaWeb?'':recordar(memoria,opcionesIA,rol),ahorro:opcionesIA.ahorro,archivo,deviceId,clave:pago()?.clave,conPase:!!pago(),refId:cuenta?'':leer(REF)};
+  const history=contexto(temaWeb?[]:conAvance(actual),pregunta);
+  const body={history,model,rol,temaWeb,...(esPlan&&{modo:'plan'}),
+    ...(!temaWeb && !opcionesIA.pausada && {voz:vozValida(opcionesIA)}),
+    memoria:temaWeb?'':recordar(memoria,opcionesIA,rol),ahorro:opcionesIA.ahorro,archivo,deviceId,clave:pago()?.clave,conPase:!!pago(),refId:cuenta?'':leer(REF)};
   if (new Blob([JSON.stringify(body)]).size>4400000) {
     reposo();toast('Reduce el documento o abre un nuevo chat para enviarlo.');return;
   }
@@ -720,7 +798,7 @@ async function enviar() {
   usuario(pregunta,nombre);
   prompt.value='';ajustar();
   const {content,detalle,item}=asistente(modelos[model][0]);
-  content.classList.add('streaming');content.textContent=temaWeb?'Consultando fuentes públicas…':'Preparando respuesta…';
+  content.classList.add('streaming');content.textContent=temaWeb?'Consultando fuentes públicas…':esPlan?'Ordenando tus notas…':'Preparando respuesta…';
   scroll.scrollTop=scroll.scrollHeight;
   let parcial='';
   const demora=setTimeout(()=>{
@@ -737,14 +815,15 @@ async function enviar() {
     });
     saldo=data.saldo;uso=data.uso;actualizar();
     if(body.temaWeb){modoWeb(false);detalle.textContent+=' · Web';}
+    if(esPlan){organizar(false);detalle.textContent+=' · Plan';}
     if(data.optimizada)detalle.textContent+=' · Ahorro';
     if(nombre) adjuntar(null);
     if (body.refId) {guardar(REF,null);guardar('lumina_ref_registrado_v2','1');}
     if (!actual) actual={id:crypto.randomUUID(),titulo:pregunta.replace(/\s+/g,' ').slice(0,55),creadoEn:Date.now(),mensajes:[]};
-    actual.mensajes.push({role:'user',texto:pregunta,adjuntoNombre:nombre},{role:'model',texto:data.texto,modelo:detalle.textContent});
+    actual.mensajes.push({role:'user',texto:pregunta,adjuntoNombre:nombre},{role:'model',texto:data.texto,modelo:detalle.textContent,...(esPlan&&{plan:true})});
     Object.assign(actual,{rol,model,actualizadoEn:Date.now()});guardarChat();
     const seguir=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<105;
-    respuesta(content,data.texto);
+    mostrarRespuesta(content,actual,actual.mensajes.length-1);
     const sugerencia=sugerir(pregunta,memoria,opcionesIA,rol);
     if(sugerencia) {
       item.append(boton('Revisar y guardar en memoria',()=>personalizar(sugerencia),'Brain','save-note'));

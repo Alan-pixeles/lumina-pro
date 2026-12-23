@@ -1,3 +1,4 @@
+import {vozValida} from './voz.js';
 // Solo se agregan a la consulta las preferencias aprobadas y la especialidad activa.
 export const especialidades=['general','profesor','software','negocios','traductor','redactor','seguridad'];
 export const estilos={breve:'Responde de forma breve.',pasos:'Organiza la respuesta en pasos.',ejemplos:'Incluye ejemplos prácticos.',simple:'Usa lenguaje sencillo.'};
@@ -9,7 +10,7 @@ export function opcionesValidas(valor) {
     const nota=valor?.porRol?.[rol];
     if (typeof nota==='string' && nota.trim()) porRol[rol]=nota.trim().slice(0,350);
   }
-  const salida={porRol,pausada:valor?.pausada===true,ahorro:valor?.ahorro!==false};
+  const salida={...vozValida(valor),porRol,pausada:valor?.pausada===true,ahorro:valor?.ahorro!==false};
   if(typeof valor?.estilo==='string'&&Object.hasOwn(estilos,valor.estilo))salida.estilo=valor.estilo;
   const notas=new Map();
   if(Array.isArray(valor?.recuerdos))for(const entrada of valor.recuerdos.slice(0,maxRecuerdos)) {

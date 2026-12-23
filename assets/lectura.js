@@ -11,6 +11,7 @@ export function detenerLectura(){
 export function fragmentos(texto){
   let t=texto.split('\n\n### Fuentes consultadas\n')[0]
     .replace(/\[([^\]]+)\]\(https?:\/\/[^)\s]+\)/g,'$1')
+    .replace(/^\s*- \[x\] /gim,'Completado. ').replace(/^\s*- \[ \] /gm,'Pendiente. ')
     .replace(/https?:\/\/\S+/g,'enlace').replace(/^\s*\|?[\s|:-]{3,}$/gm,'')
     .replace(/[*#\x60]/g,'').replace(/\|/g,', ').replace(/\s+/g,' ').trim();
   const partes=[];

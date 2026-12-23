@@ -1,6 +1,13 @@
-# Lumina Pro 4.6
+# Lumina Pro 4.7
 
 Chat en español con siete especialidades, tres opciones de modelo, historial local o sincronizado y respuestas progresivas. El cliente está en `index.html` y `assets/`. Las funciones de Vercel están en `api/` y la lógica compartida en `lib/`.
+
+## Novedades de la versión 4.7
+
+- **Tono** permite probar ejemplos locales y elegir un estilo natural, cercano, directo o profesional. El trato puede ser automático, tú, vos o usted. Se guardan con las preferencias existentes y se omiten al pausar la memoria y al buscar en internet. La petición actual y el destinatario del contenido tienen prioridad.
+- **De notas a plan** se activa desde Asistente general y aplica al siguiente envío. Se puede escribir, dictar o adjuntar notas. La generación utiliza el flujo habitual de saldo y límites con un tope de 800 tokens de salida. El ejemplo es interactivo y no consulta al modelo.
+- El resultado incluye tareas que se pueden marcar y, cuando corresponde, un mensaje independiente para copiar. El texto siempre queda disponible aunque el modelo omita el formato. El estado del plan se guarda como marcas locales por conversación y respuesta. Se incluye en las consultas de seguimiento de ese chat, en la copia y en la exportación. El historial sigue conservando la respuesta inicial. Las marcas no se sincronizan entre dispositivos. Al eliminar el chat se quita su avance local.
+- **Retomar** abre el último plan sin completar. La vista de invitados de 4.5 conserva su despliegue propio.
 
 ## Novedades de la versión 4.6
 

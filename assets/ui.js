@@ -1,3 +1,4 @@
+import {textoPlan} from './tareas.js';
 import { escuchar, detenerLectura } from "./lectura.js";
 window.addEventListener("pagehide",detenerLectura);
 export const $ = id => document.getElementById(id);
@@ -169,28 +170,68 @@ function renderizar(destino,texto,soloVista=false) {
   formato(destino,texto.slice(pos));
 }
 
-export function respuesta(destino,texto) {
-  renderizar(destino,texto);
+export function mostrarPlan(destino,plan,guardar){
+  const caja=el('div','','plan-result');
+  if(plan.entrada)formato(destino,plan.entrada);
+  const cabeza=el('div','','task-head'),total=el('span');
+  total.setAttribute('role','status');
+  cabeza.append(icono('ListChecks'),el('strong','Tu plan'),total);
+  const barra=el('progress');barra.max=plan.tareas.length;
+  barra.setAttribute('aria-label','Avance del plan');
+  function avance(){
+    const n=plan.tareas.filter(t=>t.lista).length;
+    total.textContent=n===barra.max?'Completado':n+' de '+barra.max;
+    barra.value=n;
+  }
+  caja.append(cabeza,barra);
+  for(const t of plan.tareas){
+    const fila=el('label','','task'),marca=el('input'),texto=el('span');
+    marca.type='checkbox';marca.checked=t.lista;
+    // Evitar controles interactivos, enlaces o HTML dentro de las etiquetas.
+    texto.textContent=t.texto.replace(/\*\*(.+?)\*\*/g,'$1');
+    marca.onchange=()=>{
+      t.lista=marca.checked;
+      avance();
+      if(guardar && !guardar(plan))toast('El avance solo se conservará en esta vista.');
+    };
+    fila.append(marca,texto);caja.append(fila);
+  }
+  avance();destino.append(caja);
+  if(plan.mensaje){
+    const mensaje=el('div','','ready-message'),cabecera=el('div','','task-head');
+    cabecera.append(icono('MessageCircle'),el('strong','Mensaje'),boton('Copiar',()=>copiar(plan.mensaje),'Copy'));
+    mensaje.append(cabecera,el('p',plan.mensaje));
+    destino.append(mensaje);
+  }
+  if(guardar)destino.append(el('small','Avance en este navegador. Lumina lo usa al continuar el chat.','task-info'));
+}
+
+export function respuesta(destino,original,plan,guardar) {
+  const texto=()=>plan?textoPlan(plan):original;
+  if(plan){
+    destino.replaceChildren();destino.className='answer';
+    mostrarPlan(destino,plan,guardar);
+  }else renderizar(destino,original);
   const fila=el('div','','row answer-tools');
   const pintar=activo=>{
     leer.replaceChildren(icono(activo?'Square':'Play'),activo?'Detener':'Escuchar');
     leer.setAttribute('aria-pressed',String(activo));
   };
-  const leer=boton('Escuchar',()=>escuchar(texto,pintar,toast),'Play');
-  const copia=boton('Copiar',()=>copiar(texto),'Copy');
+  const leer=boton('Escuchar',()=>escuchar(texto(),pintar,toast),'Play');
+  const copia=boton('Copiar',()=>copiar(texto()),'Copy');
   copia.setAttribute('aria-label','Copiar respuesta');
   // Borrador privado de esta respuesta. No forma parte del historial ni del contexto.
-  let borrador=texto;
-  const editar=boton('Editar',()=>editarCopia(texto,borrador,valor=>{
-    borrador=valor;
-    editar.classList.toggle('draft',valor!==texto);
-    editar.replaceChildren(icono('PencilLine'),valor===texto?'Editar':'Mi copia');
+  let borrador;
+  const editar=boton('Editar',()=>editarCopia(texto(),borrador??texto(),valor=>{
+    borrador=valor===texto()?undefined:valor;
+    editar.classList.toggle('draft',borrador!==undefined);
+    editar.replaceChildren(icono('PencilLine'),borrador===undefined?'Editar':'Mi copia');
   }),'PencilLine');
   const descargar=boton('Descargar',()=>{
-    if(borrador===texto || !borrador.trim())return exportar(texto);
+    if(!borrador?.trim())return exportar(texto());
     abrir('¿Qué quieres descargar?');
     panel.append(boton('Mi copia editada',()=>exportar(borrador,()=>editar.click()),'PencilLine','primary'),
-      boton('Respuesta original',()=>exportar(texto),'FileText'));
+      boton('Respuesta original',()=>exportar(texto()),'FileText'));
   },'Download');
   fila.append(copia,leer,editar,descargar);
   destino.after(fila);

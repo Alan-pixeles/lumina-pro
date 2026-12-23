@@ -176,3 +176,17 @@ test('Añadir Google exige código y sesión, preserva el perfil y evita unir sa
   assert.equal((await datosCuenta(db,google)).memoria,a.body.memoria);
   assert.equal((await paseCuenta(db,google)).deviceId,a.body.deviceId);
 });
+
+test('La cuenta conserva el tono y los planes sin aceptar marcas ajenas en el chat',async()=>{
+  const db=memoria(),{req,id,body}=await preparar(db);
+  const res=respuesta();
+  const mensajes=[{role:'user',texto:'Mis notas',plan:true},{role:'model',texto:'## Tareas\n- [ ] Llamar',plan:true,avance:'extra'}];
+  await entrar(db,req,res,usuario,id,{...body,chats:[{...chat,mensajes}],opciones:{tono:'natural',trato:'vos'}});
+  const s=await sesionCuenta(db,navegador(galleta(res)),true);
+  const datos=await datosCuenta(db,s);
+  assert.equal(datos.opciones.trato,'vos');
+  assert.equal(datos.opciones.tono,'natural');
+  const [u,m]=datos.chats[0].mensajes;
+  assert.equal(u.plan,undefined);
+  assert.equal(m.plan,true);assert.equal(m.avance,undefined);
+});

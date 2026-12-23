@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a0c14">
-  <title>Lumina Pro 4.6 · Asistente de IA</title>
+  <title>Lumina Pro 4.7 · Asistente de IA</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/lumina.svg">
   <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/identidad.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
   <script async src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
   <script type="module" src="/assets/app.js"></script>
@@ -15,7 +16,7 @@
 <body>
   <button id="shade" aria-label="Cerrar menú" hidden></button>
   <aside id="sidebar" aria-label="Conversaciones">
-    <div class="brand"><img src="/assets/lumina.svg" width="34" height="34" alt="">Lumina Pro <small>4.6</small>
+    <div class="brand"><img src="/assets/lumina.svg" width="34" height="34" alt="">Lumina Pro <small>4.7</small>
       <button id="closeMenu" class="icon mobile" aria-label="Cerrar menú" data-icon="X"></button>
     </div>
     <button id="new" class="primary"><i data-icon="Plus"></i>Nuevo chat</button>
@@ -34,6 +35,7 @@
       <button class="icon" id="menu" aria-label="Mostrar u ocultar historial" data-icon="PanelLeft" aria-controls="sidebar"></button>
       <button id="model" class="model" aria-label="Cambiar modelo"><span id="modelName">Lumina Lite</span><i data-icon="ChevronDown"></i></button>
       <div class="spacer"></div>
+      <button id="myTone" title="Cómo te habla Lumina" aria-label="Cómo te habla Lumina" data-icon="Feather"><span>Tono</span></button>
       <button id="newMobile" class="icon mobile" aria-label="Nuevo chat" data-icon="PenSquare"></button>
       <button id="theme" class="icon desktop" aria-label="Cambiar tema" data-icon="Sun"></button>
       <button id="balance" aria-label="Saldo y planes"><i data-icon="Coins"></i><span id="credits">Planes</span></button>
@@ -43,11 +45,23 @@
       <button id="hideRenew" aria-label="Ocultar aviso de vencimiento" class="icon" data-icon="X"></button>
     </div>
     <div id="scroll">
-      <section id="welcome">
+      <section id="welcome" class="general">
         <div id="hero"><img src="/assets/lumina.svg" alt="Lumina Pro" width="82" height="82"></div>
-        <div class="eyebrow">Lumina Pro · 4.6</div>
-        <h1 id="title">¿Qué quieres <em>crear?</em></h1>
+        <div class="eyebrow">Lumina Pro · 4.7</div>
+        <h1 id="title">¿Qué tienes <em>en mente?</em></h1>
         <p id="subtitle" hidden>Pregunta, busca en internet o crea un documento.</p>
+        <section id="planHome" aria-label="De notas a plan">
+          <div class="plan-copy">
+            <h2>De notas a plan</h2>
+            <p>Escribe o dicta tus ideas. Lumina las ordena en tareas que puedes marcar.</p>
+            <div class="start-buttons">
+              <button id="startPlan" data-icon="ListChecks">Crear plan</button>
+              <button id="resumePlan" hidden>Retomar</button>
+              <button id="demoPlan">Ver ejemplo</button>
+            </div>
+          </div>
+          <img src="/assets/plan.svg" alt="" class="plan-art" width="252" height="190">
+        </section>
         <div id="atajos" class="segmentos" role="group" aria-label="Formas de empezar">
           <button id="guias" aria-pressed="true" aria-controls="ideas" data-icon="Layers">Plantillas</button>
           <button id="rapidas" aria-pressed="false" aria-controls="ideas" data-icon="Lightbulb">Ideas rápidas</button>
@@ -61,6 +75,7 @@
         <button id="bottom" class="icon" hidden aria-label="Ir al final" data-icon="ArrowDown"></button>
         <div id="notice" hidden><span id="noticeText"></span><button id="retrySync">Reintentar</button></div>
         <form id="composer">
+          <div id="planChip" hidden><i data-icon="ListChecks"></i>De notas a plan · 1 consulta<button id="removePlan" type="button" class="icon" aria-label="Quitar el modo de plan" data-icon="X"></button></div>
           <div id="topic" hidden><i data-icon="Globe"></i><button id="editTopic" type="button"></button><button type="button" id="clearTopic" class="icon" aria-label="Quitar búsqueda" data-icon="X"></button></div>
           <div id="attachment" hidden><i data-icon="FileText"></i><span></span><button type="button" class="icon" id="removeFile" aria-label="Quitar archivo" data-icon="X"></button></div>
           <textarea id="prompt" rows="1" maxlength="24000" placeholder="Escribe a Lumina…" aria-label="Mensaje a Lumina"></textarea>
