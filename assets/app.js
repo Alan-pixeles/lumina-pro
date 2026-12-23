@@ -1,9 +1,10 @@
+import {ejemploRespuesta,separarRespuestas,reducirCaptura} from './respuestas.js';
 import {guardarAvance,limpiarAvance,planLocal,conAvance,notaEjemplo,planEjemplo,separarPlan,ultimoPendiente} from './tareas.js';
 import {vozValida,tonos} from './voz.js';
 import { detenerLectura } from "./lectura.js";
 import { plantillas, componer } from './plantillas.js';
 import {dictar} from './dictado.js';
-import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta, mostrarPlan } from './ui.js';
+import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta, mostrarPlan, mostrarRespuestas } from './ui.js';
 import { preferencias, elegirVoz } from './recuerdos.js';
 import { opcionesValidas, recordar, sugerir, largoRecuerdo, maxRecuerdos } from './memoria.js';
 import { entrar, miCuenta, instalarApp, contacto } from './cuenta.js';
@@ -154,7 +155,75 @@ $('closeMenu').onclick=$('shade').onclick=()=>menu(false);
 movil.addEventListener('change',()=>menu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open) menu(false);});
 
-let organizando=false;
+let organizando=false, respondiendo=false, antesDeResponder=null, carga=0;
+const recibido=$('received'), tiposArchivo=$('file').accept;
+const esImagen=nombre=>/\.(png|jpe?g|gif|webp)$/i.test(nombre);
+function modoRespuesta(activo){
+  if(!activo){
+    antesDeResponder=null;
+    recibido.value='';
+    carga++;
+  }
+  respondiendo=activo;
+  $('replyForm').hidden=$('replyChip').hidden=!activo;
+  $('replyError').hidden=true;
+  $('file').accept=activo?'.png,.jpg,.jpeg,.webp,.gif':tiposArchivo;
+  $('role').hidden=$('web').hidden=$('memoryMode').hidden=activo;
+  $('composer').classList.toggle('planning',activo);
+  prompt.placeholder=activo?'Escribe o dicta tu intención…':'Escribe a Lumina…';
+  prompt.setAttribute('aria-label',activo?'Lo que quieres responder':'Mensaje a Lumina');
+  ajustar();
+}
+function iniciarRespuesta(){
+  if(peticion || leyendo)return;
+  if(temaWeb)return toast('Quita la búsqueda web para preparar tu respuesta.');
+  if(archivo && !esImagen(archivo.nombre))return toast('Quita el documento o adjunta una captura.');
+  if(modal.open)modal.close();
+  antesDeResponder={texto:prompt.value,archivo};
+  organizar(false);
+  $('welcome').hidden=true;
+  modoRespuesta(true);
+  scroll.scrollTop=0;
+  $('replyTitle').focus({preventScroll:true});
+}
+$('startReply').onclick=iniciarRespuesta;
+$('closeReply').onclick=()=>{
+  prompt.value=antesDeResponder.texto;
+  adjuntar(antesDeResponder.archivo);
+  modoRespuesta(false);
+  $('welcome').hidden=false;
+  $('startReply').focus();
+};
+recibido.oninput=ajustar;
+$('addScreen').onclick=()=>$('file').click();
+$('viewScreen').onclick=()=>{
+  if(!archivo||!respondiendo)return;
+  const extension=archivo.nombre.split('.').pop().toLowerCase();
+  const img=el('img');
+  img.alt='Captura que vas a enviar';
+  img.src='data:image/'+(extension==='jpg'?'jpeg':extension)+';base64,'+archivo.data;
+  img.style.width='100%';
+  abrir('Revisa tu captura',true).append(img);
+};
+const intenciones=['Aceptar','Decir que no con amabilidad','Pedir más detalles','Proponer otra hora'];
+[...$('intentions').children].forEach((b,i)=>{
+  b.onclick=()=>{
+    const actual=prompt.value.trim();
+    prompt.value=(!actual || intenciones.includes(actual))?intenciones[i]:actual+' · '+intenciones[i];
+    ajustar();prompt.focus();
+  };
+});
+$('demoReply').onclick=()=>{
+  if(peticion)return;
+  abrir('¿Qué respondo?');
+  const muestra=el('div','','demo-plan');
+  muestra.append(el('small','Ejemplo interactivo · Sin gastar créditos'),
+    el('p',ejemploRespuesta.mensaje,'demo-note'),el('p',ejemploRespuesta.intencion));
+  const resultado=el('div');
+  mostrarRespuestas(resultado,separarRespuestas(ejemploRespuesta.texto));
+  muestra.append(resultado);
+  panel.append(muestra,boton('Probar con mi mensaje',iniciarRespuesta,'MessageCircle','primary'));
+};
 function organizar(activo){
   organizando=activo;
   $('planChip').hidden=!activo;
@@ -232,6 +301,7 @@ function pintarInicio(){
   const [,,,inicio,fin,ideas]=roles[rol];
   const guiado=rol==='general' && usarGuias;
   $('welcome').classList.toggle('general',rol==='general');
+  $('toolsHome').hidden=rol!=='general';
   $('planHome').hidden=rol!=='general';
   if(rol!=='general' && organizando)organizar(false);
   $('atajos').hidden=rol!=='general';
@@ -451,7 +521,7 @@ function sincronizar() {
       if(datos.paseVencido)vencido=true;
       if(datos.cuenta) {
         if(!cuenta) {
-          detenerLectura();organizar(false);modoWeb(false);
+          detenerLectura();modoRespuesta(false);organizar(false);modoWeb(false);
           memoria='';nube=null;actual=null;messages.replaceChildren();$('history').replaceChildren();
           $('welcome').hidden=false;messages.hidden=true;prompt.value='';adjuntar(null);$('search').value='';
           if(modal.open)modal.close();
@@ -668,12 +738,14 @@ function asistente(modelo) {
 }
 function mostrarRespuesta(content,chat,indice){
   const m=chat.mensajes[indice];
+  const opciones=m.respuestas && separarRespuestas(m.texto);
+  if(opciones)return mostrarRespuestas(content,opciones);
   const plan=m.plan && planLocal(m.texto,chat.id,indice);
   respuesta(content,m.texto||'',plan,p=>guardarAvance(chat.id,indice,p));
 }
 function mostrarChat(chat) {
   if (peticion) return toast('Espera a que termine la respuesta.');
-  detenerLectura();organizar(false);modoWeb(false);menu(false);actual=chat;messages.replaceChildren();adjuntar(null);prompt.value='';ajustar();
+  detenerLectura();modoRespuesta(false);organizar(false);modoWeb(false);menu(false);actual=chat;messages.replaceChildren();adjuntar(null);prompt.value='';ajustar();
   messages.hidden=!chat;$('welcome').hidden=!!chat;
   if (chat) {
     rol=elegir(roles,chat.rol,rol);model=elegir(modelos,modeloActual(chat.model),model);selectores();
@@ -723,7 +795,12 @@ $('clearTopic').onclick=()=>modoWeb(false);
 
 function ajustar() {
   prompt.style.height='auto';prompt.style.height=prompt.scrollHeight+'px';
-  $('send').disabled=!peticion&&(leyendo||(!prompt.value.trim()&&!archivo&&!temaWeb));
+  const incompleto=respondiendo?(!prompt.value.trim()||(!recibido.value.trim()&&!archivo)):
+    (!prompt.value.trim()&&!archivo&&!temaWeb);
+  $('send').disabled=!peticion&&(leyendo||incompleto);
+  $('attach').disabled=$('addScreen').disabled=peticion!==null||leyendo;
+  $('viewScreen').hidden=!respondiendo||!archivo||leyendo||!!peticion;
+  if(respondiendo)$('addScreen').replaceChildren(icono('Image'),leyendo?'Preparando imagen…':archivo?'Cambiar captura':'Adjuntar captura');
 }
 function adjuntar(f) {
   archivo=f;$('attachment').hidden=!f;
@@ -734,22 +811,30 @@ $('dictate').onclick=()=>{detenerLectura();dictar(prompt,ajustar);};
 $('attach').onclick=()=>temaWeb?toast('Quita la búsqueda para adjuntar un archivo.'):$('file').click();
 $('removeFile').onclick=()=>adjuntar(null);
 $('file').onchange=async e=>{
-  const file=e.target.files[0];e.target.value='';
-  if(!file || peticion || temaWeb) return;
+  let file=e.target.files[0];e.target.value='';
+  if(!file || peticion || temaWeb || leyendo) return;
+  if(respondiendo && !esImagen(file.name))return toast('Elige una imagen PNG, JPG, GIF o WebP.');
   if(file.name.length>220)return toast('Acorta el nombre del archivo antes de subirlo.');
   const nivel=niveles[pago()?.tipo || 'gratis'];
-  if(!file.size||file.size>nivel.archivo)return toast('Elige un archivo con contenido de hasta '+(pago()?'3 MB.':'500 KB.'));
+  if(!file.size||(!respondiendo && file.size>nivel.archivo))return toast('Elige un archivo con contenido de hasta '+(pago()?'3 MB.':'500 KB.'));
   if(!/\.(pdf|docx|xlsx|png|jpe?g|gif|webp|md|txt|csv|js|py|html|css|json|sql|ts|xml)$/i.test(file.name)) return toast('Usa PDF, DOCX, XLSX, texto o una imagen.');
-  const original=actual;
+  const original=actual, turno=++carga;
+  const reducir=respondiendo && file.size>nivel.archivo;
   leyendo=true;ajustar();
   try {
+    if(reducir)file=await reducirCaptura(file,nivel.archivo);
     const data=await new Promise((resolve,reject)=>{
       const lector=new FileReader();
       lector.onload=()=>resolve(String(lector.result).split(',')[1]);
       lector.onerror=reject;lector.readAsDataURL(file);
     });
-    if(original===actual)adjuntar({nombre:file.name,data});
-  } catch{toast('No se pudo leer el archivo.');}
+    if(original===actual && carga===turno){
+      adjuntar({nombre:file.name,data});
+      if(reducir)toast('Captura reducida en este dispositivo. Revisa que se lea bien.');
+    }
+  } catch{
+    if(carga===turno)toast(reducir?'Recorta la captura y vuelve a adjuntarla.':'No se pudo leer el archivo.');
+  }
   finally{leyendo=false;ajustar();}
 };
 prompt.oninput=ajustar;
@@ -762,7 +847,9 @@ prompt.onkeydown=e=>{
 function ocupado(v) {
   $('send').replaceChildren(icono(v?'Square':'ArrowUp'));
   $('send').setAttribute('aria-label',v?'Detener respuesta':'Enviar mensaje');
-  for(const id of ['attach','removeFile','startPlan','removePlan','resumePlan','role','model','new','newMobile','dictate','web','editTopic','clearTopic'])$(id).disabled=v;
+  prompt.readOnly=v && respondiendo;
+  for(const b of $('intentions').children)b.disabled=v;
+  for(const id of ['startReply','closeReply','received','demoReply','attach','removeFile','startPlan','removePlan','resumePlan','role','model','new','newMobile','dictate','web','editTopic','clearTopic'])$(id).disabled=v;
   messages.setAttribute('aria-busy',String(v));
   ajustar();
 }
@@ -772,8 +859,11 @@ function reposo() {
 
 async function enviar() {
   const texto=prompt.value.trim();
+  const esRespuesta=respondiendo;
+  const mensaje=recibido.value.trim();
+  if(esRespuesta && (!texto||(!mensaje&&!archivo)))return;
   const esPlan=organizando && !temaWeb && rol==='general';
-  const pregunta=temaWeb?'Búsqueda web · '+temaWeb+(texto?'\n'+texto:''):texto||(archivo?(esPlan?'Organiza las notas del archivo adjunto.':'Resume el archivo adjunto.'):'');
+  const pregunta=esRespuesta?'Mensaje recibido\n'+(mensaje||'Ver captura adjunta')+'\n\nMi intención\n'+texto:temaWeb?'Búsqueda web · '+temaWeb+(texto?'\n'+texto:''):texto||(archivo?(esPlan?'Organiza las notas del archivo adjunto.':'Resume el archivo adjunto.'):'');
   if (leyendo||!pregunta||peticion) return;
   if(guardando) await guardando;
   if(peticion)return;
@@ -781,24 +871,27 @@ async function enviar() {
   const controller=new AbortController();
   detenerLectura();peticion=controller;ocupado(true);
   if ((sesion || !enlace || (!pago()&&!saldo)) && !(await sincronizar())) return reposo();
-  if(controller.signal.aborted||pendiente||(cuenta&&!nube))return reposo();
+  if(esRespuesta!==respondiendo || controller.signal.aborted||pendiente||(cuenta&&!nube))return reposo();
   if(pausa && (!await sincronizar() || pausa)) {reposo();return toast('Revisa la pausa de tu perfil o pase.');}
   if (!pago() && !saldo) {reposo();planes();return;}
   if (!pago() && model!==LITE) selectores();
   if(restantes(pago())===0) {reposo();planes();return;}
-  const nombre=archivo?.nombre;
-  const history=contexto(temaWeb?[]:conAvance(actual),pregunta);
-  const body={history,model,rol,temaWeb,...(esPlan&&{modo:'plan'}),
+  const adjunto=esRespuesta && archivo?{...archivo,nombre:'captura.'+archivo.nombre.split('.').pop().toLowerCase()}:archivo;
+  const nombre=adjunto?.nombre;
+  const history=esRespuesta?[{role:'user',text:JSON.stringify({mensaje,intencion:texto})}]:
+    contexto(temaWeb?[]:conAvance(actual),pregunta);
+  const body={history,model,rol,temaWeb,...(esPlan&&{modo:'plan'}),...(esRespuesta&&{modo:'responder'}),
     ...(!temaWeb && !opcionesIA.pausada && {voz:vozValida(opcionesIA)}),
-    memoria:temaWeb?'':recordar(memoria,opcionesIA,rol),ahorro:opcionesIA.ahorro,archivo,deviceId,clave:pago()?.clave,conPase:!!pago(),refId:cuenta?'':leer(REF)};
+    memoria:temaWeb||esRespuesta?'':recordar(memoria,opcionesIA,rol),ahorro:opcionesIA.ahorro,archivo:adjunto,deviceId,clave:pago()?.clave,conPase:!!pago(),refId:cuenta?'':leer(REF)};
   if (new Blob([JSON.stringify(body)]).size>4400000) {
     reposo();toast('Reduce el documento o abre un nuevo chat para enviarlo.');return;
   }
   $('welcome').hidden=true;messages.hidden=false;
+  if(esRespuesta)$('replyForm').hidden=true;
   usuario(pregunta,nombre);
   prompt.value='';ajustar();
   const {content,detalle,item}=asistente(modelos[model][0]);
-  content.classList.add('streaming');content.textContent=temaWeb?'Consultando fuentes públicas…':esPlan?'Ordenando tus notas…':'Preparando respuesta…';
+  content.classList.add('streaming');content.textContent=esRespuesta?'Preparando tres respuestas…':temaWeb?'Consultando fuentes públicas…':esPlan?'Ordenando tus notas…':'Preparando respuesta…';
   scroll.scrollTop=scroll.scrollHeight;
   let parcial='';
   const demora=setTimeout(()=>{
@@ -809,22 +902,23 @@ async function enviar() {
     const response=await fetch('/api/gemini',{method:'POST',headers:cabeceras(),body:JSON.stringify(body),signal:controller.signal});
     const data=await recibir(response,(texto,motor)=>{
       const seguir=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<105;
-      parcial=texto;content.textContent=texto;
+      parcial=texto;if(!esRespuesta)content.textContent=texto;
       detalle.textContent=motor===model?modelos[model][0]:(modelos[motor]?.[0] || 'Lumina Lite')+' · respaldo';
       if(seguir)scroll.scrollTop=scroll.scrollHeight;
     });
     saldo=data.saldo;uso=data.uso;actualizar();
     if(body.temaWeb){modoWeb(false);detalle.textContent+=' · Web';}
+    if(esRespuesta){modoRespuesta(false);detalle.textContent+=' · Respuestas';}
     if(esPlan){organizar(false);detalle.textContent+=' · Plan';}
     if(data.optimizada)detalle.textContent+=' · Ahorro';
     if(nombre) adjuntar(null);
     if (body.refId) {guardar(REF,null);guardar('lumina_ref_registrado_v2','1');}
-    if (!actual) actual={id:crypto.randomUUID(),titulo:pregunta.replace(/\s+/g,' ').slice(0,55),creadoEn:Date.now(),mensajes:[]};
-    actual.mensajes.push({role:'user',texto:pregunta,adjuntoNombre:nombre},{role:'model',texto:data.texto,modelo:detalle.textContent,...(esPlan&&{plan:true})});
+    if (!actual) actual={id:crypto.randomUUID(),titulo:(esRespuesta?'Responder · '+texto:pregunta).replace(/\s+/g,' ').slice(0,55),creadoEn:Date.now(),mensajes:[]};
+    actual.mensajes.push({role:'user',texto:pregunta,adjuntoNombre:nombre},{role:'model',texto:data.texto,modelo:detalle.textContent,...(esPlan&&{plan:true}),...(esRespuesta&&{respuestas:true})});
     Object.assign(actual,{rol,model,actualizadoEn:Date.now()});guardarChat();
     const seguir=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<105;
     mostrarRespuesta(content,actual,actual.mensajes.length-1);
-    const sugerencia=sugerir(pregunta,memoria,opcionesIA,rol);
+    const sugerencia=!esRespuesta&&sugerir(pregunta,memoria,opcionesIA,rol);
     if(sugerencia) {
       item.append(boton('Revisar y guardar en memoria',()=>personalizar(sugerencia),'Brain','save-note'));
     }
@@ -833,14 +927,22 @@ async function enviar() {
   } catch (err) {
     content.className='answer';
     const motivo=controller.signal.aborted?'Respuesta detenida.':err.message;
-    content.replaceChildren();
-    if(parcial)content.append(el('p',parcial));
-    item.append(el('p',motivo,'error'));
-    if (!prompt.value) prompt.value=body.temaWeb?texto:pregunta;
-    item.append(boton('Recuperar pregunta',()=>{
-      if(body.temaWeb&&!archivo)modoWeb(body.temaWeb);
-      prompt.value=temaWeb&&body.temaWeb?texto:pregunta;ajustar();prompt.focus();
-    },'RotateCw'));
+    if(esRespuesta){
+      messages.replaceChildren();messages.hidden=true;
+      $('replyForm').hidden=false;
+      $('replyError').textContent=motivo;
+      $('replyError').hidden=false;
+      prompt.value=texto;
+    }else{
+      content.replaceChildren();
+      if(parcial)content.append(el('p',parcial));
+      item.append(el('p',motivo,'error'));
+      if (!prompt.value) prompt.value=body.temaWeb?texto:pregunta;
+      item.append(boton('Recuperar pregunta',()=>{
+        if(body.temaWeb&&!archivo)modoWeb(body.temaWeb);
+        prompt.value=temaWeb&&body.temaWeb?texto:pregunta;ajustar();prompt.focus();
+      },'RotateCw'));
+    }
     if (['pase_invalido','pase_vencido'].includes(err.codigo)) {
       vencido=err.codigo==='pase_vencido';plan=null;if(!cuenta)guardar(PLAN,null);actualizar();planes();
     } else if(['cupo_diario','perfil_pausado','pase_pausado'].includes(err.codigo)) {sincronizar();}

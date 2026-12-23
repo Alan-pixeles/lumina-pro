@@ -1,3 +1,4 @@
+import {esRespuesta} from '../assets/respuestas.js';
 import { proteger } from '../lib/piloto.js';
 import { database, bodyOf, fallo, Problema } from '../lib/db.js';
 import { sesionCuenta } from '../lib/cuentas.js';
@@ -35,6 +36,8 @@ async function handler(req, res) {
     reserva = await reservar(db, id, body.deviceId, tipo, Date.now(), s?.propietario);
     reserva.huella = huella;
     const payload = await preparar(body, tipo);
+    reserva.funcion = tema?'web':esRespuesta(body)?'responder':
+      body.modo==='plan' && body.rol==='general'?'plan':body.archivo?'archivo':'chat';
     let fuentes;
     if(tema){
       await autorizarWeb(db,reserva);

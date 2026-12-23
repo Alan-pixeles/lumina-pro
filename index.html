@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a0c14">
-  <title>Lumina Pro 4.7 · Asistente de IA</title>
+  <title>Lumina Pro 4.8 · Asistente de IA</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/lumina.svg">
   <link rel="stylesheet" href="/assets/app.css">
@@ -16,7 +16,7 @@
 <body>
   <button id="shade" aria-label="Cerrar menú" hidden></button>
   <aside id="sidebar" aria-label="Conversaciones">
-    <div class="brand"><img src="/assets/lumina.svg" width="34" height="34" alt="">Lumina Pro <small>4.7</small>
+    <div class="brand"><img src="/assets/lumina.svg" width="34" height="34" alt="">Lumina Pro <small>4.8</small>
       <button id="closeMenu" class="icon mobile" aria-label="Cerrar menú" data-icon="X"></button>
     </div>
     <button id="new" class="primary"><i data-icon="Plus"></i>Nuevo chat</button>
@@ -47,26 +47,60 @@
     <div id="scroll">
       <section id="welcome" class="general">
         <div id="hero"><img src="/assets/lumina.svg" alt="Lumina Pro" width="82" height="82"></div>
-        <div class="eyebrow">Lumina Pro · 4.7</div>
+        <div class="eyebrow">Lumina Pro · 4.8</div>
         <h1 id="title">¿Qué tienes <em>en mente?</em></h1>
         <p id="subtitle" hidden>Pregunta, busca en internet o crea un documento.</p>
-        <section id="planHome" aria-label="De notas a plan">
-          <div class="plan-copy">
-            <h2>De notas a plan</h2>
-            <p>Escribe o dicta tus ideas. Lumina las ordena en tareas que puedes marcar.</p>
-            <div class="start-buttons">
-              <button id="startPlan" data-icon="ListChecks">Crear plan</button>
-              <button id="resumePlan" hidden>Retomar</button>
-              <button id="demoPlan">Ver ejemplo</button>
+        <div id="toolsHome">
+          <section id="replyHome" aria-label="¿Qué respondo?">
+            <div class="plan-copy">
+              <h2>¿Qué respondo?</h2>
+              <p>De un mensaje o captura a tres formas de responder.</p>
+              <div class="start-buttons">
+                <button id="startReply" data-icon="MessageCircle">Responder</button>
+                <button id="demoReply">Ver ejemplo</button>
+              </div>
             </div>
-          </div>
-          <img src="/assets/plan.svg" alt="" class="plan-art" width="252" height="190">
-        </section>
+            <img src="/assets/responder.svg" alt="" class="plan-art" width="252" height="190">
+          </section>
+          <section id="planHome" aria-label="De notas a plan">
+            <div class="plan-copy">
+              <h2>De notas a plan</h2>
+              <p>Convierte tus ideas en tareas y marca tu avance.</p>
+              <div class="start-buttons">
+                <button id="startPlan" data-icon="ListChecks">Crear plan</button>
+                <button id="resumePlan" hidden>Retomar</button>
+                <button id="demoPlan">Ver ejemplo</button>
+              </div>
+            </div>
+            <img src="/assets/plan.svg" alt="" class="plan-art" width="252" height="190">
+          </section>
+        </div>
         <div id="atajos" class="segmentos" role="group" aria-label="Formas de empezar">
           <button id="guias" aria-pressed="true" aria-controls="ideas" data-icon="Layers">Plantillas</button>
           <button id="rapidas" aria-pressed="false" aria-controls="ideas" data-icon="Lightbulb">Ideas rápidas</button>
         </div>
         <div id="ideas"></div>
+      </section>
+      <section id="replyForm" class="measure" aria-labelledby="replyTitle" hidden>
+        <div class="reply-head">
+          <div><h2 id="replyTitle" tabindex="-1">¿Qué respondo?</h2>
+            <p>Encuentra una respuesta que suene a ti.</p></div>
+          <img src="/assets/responder.svg" alt="" width="108" height="82">
+          <button class="icon" id="closeReply" aria-label="Descartar respuesta y volver al inicio" data-icon="X"></button>
+        </div>
+        <label for="received">¿Qué te escribieron?</label>
+        <div class="incoming">
+          <textarea id="received" rows="3" maxlength="12000" aria-describedby="replyPrivacy" placeholder="Pega el mensaje aquí o adjunta una captura…"></textarea>
+          <button id="addScreen" data-icon="Image">Adjuntar captura</button>
+          <button id="viewScreen" hidden>Ver captura</button>
+        </div>
+        <small id="replyPrivacy">Oculta los datos privados antes de enviar. El texto se guarda en tu historial.</small>
+        <label for="prompt">¿Qué quieres decir?</label>
+        <div id="intentions" role="group" aria-label="Ideas para tu respuesta">
+          <button>Aceptar</button><button>Decir que no</button>
+          <button>Pedir detalles</button><button>Proponer otra hora</button>
+        </div>
+        <p id="replyError" role="alert" hidden></p>
       </section>
       <section id="messages" class="measure" aria-label="Conversación" hidden></section>
     </div>
@@ -75,6 +109,7 @@
         <button id="bottom" class="icon" hidden aria-label="Ir al final" data-icon="ArrowDown"></button>
         <div id="notice" hidden><span id="noticeText"></span><button id="retrySync">Reintentar</button></div>
         <form id="composer">
+          <div id="replyChip" hidden><i data-icon="MessageCircle"></i>3 respuestas · 1 consulta</div>
           <div id="planChip" hidden><i data-icon="ListChecks"></i>De notas a plan · 1 consulta<button id="removePlan" type="button" class="icon" aria-label="Quitar el modo de plan" data-icon="X"></button></div>
           <div id="topic" hidden><i data-icon="Globe"></i><button id="editTopic" type="button"></button><button type="button" id="clearTopic" class="icon" aria-label="Quitar búsqueda" data-icon="X"></button></div>
           <div id="attachment" hidden><i data-icon="FileText"></i><span></span><button type="button" class="icon" id="removeFile" aria-label="Quitar archivo" data-icon="X"></button></div>

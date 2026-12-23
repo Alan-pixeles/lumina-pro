@@ -1,3 +1,4 @@
+import {tonosRespuesta} from './respuestas.js';
 import {textoPlan} from './tareas.js';
 import { escuchar, detenerLectura } from "./lectura.js";
 window.addEventListener("pagehide",detenerLectura);
@@ -204,6 +205,46 @@ export function mostrarPlan(destino,plan,guardar){
     destino.append(mensaje);
   }
   if(guardar)destino.append(el('small','Avance en este navegador. Lumina lo usa al continuar el chat.','task-info'));
+}
+
+// Una copia por tono. Los cambios en este editor no se envían ni sobrescriben el chat.
+export function mostrarRespuestas(destino,opciones){
+  destino.className='answer reply-result';
+  const grupo=el('div','','reply-choice'), texto=el('p'), editor=el('textarea');
+  grupo.setAttribute('role','group');grupo.setAttribute('aria-label','Estilo de respuesta');
+  texto.setAttribute('aria-live','polite');
+  editor.rows=4;editor.maxLength=24000;
+  const copias=[...opciones];
+  let indice=0;
+  const botones=tonosRespuesta.map((t,i)=>boton(t,()=>seleccionar(i)));
+  const copiarTexto=boton('Copiar',()=>copiar(copias[indice]),'Copy','primary');
+  const editar=boton('Editar',()=>{edicion(editor.hidden);if(!editor.hidden)editor.focus();},'PencilLine');
+  const restaurar=boton('',()=>{copias[indice]=opciones[indice];seleccionar(indice);},'RotateCw','icon');
+  restaurar.title='Restaurar original';restaurar.setAttribute('aria-label',restaurar.title);
+  const pie=el('div','','reply-actions');
+  function edicion(activa){
+    editor.hidden=!activa;texto.hidden=activa;
+    texto.textContent=copias[indice];
+    editar.replaceChildren(icono(activa?'Check':'PencilLine'),activa?'Listo':'Editar');
+    actualizar();
+  }
+  function actualizar(){
+    copiarTexto.disabled=!copias[indice].trim();
+    restaurar.hidden=copias[indice]===opciones[indice];
+    editar.disabled=!editor.hidden&&copiarTexto.disabled;
+  }
+  function seleccionar(i){
+    indice=i;
+    botones.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    editor.value=copias[i];
+    editor.setAttribute('aria-label','Editar respuesta '+tonosRespuesta[i].toLowerCase());
+    edicion(!copias[i].trim());
+  }
+  editor.oninput=()=>{copias[indice]=editor.value;actualizar();};
+  grupo.append(...botones);
+  pie.append(restaurar,editar,copiarTexto);
+  destino.replaceChildren(grupo,texto,editor,pie);
+  seleccionar(0);
 }
 
 export function respuesta(destino,original,plan,guardar) {

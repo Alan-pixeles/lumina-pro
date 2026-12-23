@@ -1,6 +1,12 @@
-# Lumina Pro 4.7
+# Lumina Pro 4.8
 
 Chat en español con siete especialidades, tres opciones de modelo, historial local o sincronizado y respuestas progresivas. El cliente está en `index.html` y `assets/`. Las funciones de Vercel están en `api/` y la lógica compartida en `lib/`.
+
+## Novedades de la versión 4.8
+
+- **¿Qué respondo?** prepara tres versiones de un mensaje con una consulta y un máximo de 640 tokens de salida. En Asistente general se puede pegar un mensaje o adjuntar una captura y escribir o dictar una intención. Si la captura rebasa el tamaño del plan, el navegador intenta reducirla localmente antes del envío. Un ejemplo interactivo funciona sin consultar a la IA. Si el modelo omite el formato esperado, se presenta su texto completo.
+- En este modo solo se envían al modelo la solicitud actual, la captura opcional y las preferencias de estilo activas. El historial conserva el mensaje y las propuestas originales. Las ediciones se mantienen mientras la vista está abierta. Se puede copiar la opción elegida. La aplicación no contacta al destinatario.
+- El panel privado suma consultas con respuesta por función en la ventana de los últimos siete días y muestra cuántos perfiles recibieron respuestas ayer y hoy en El Salvador. Los contadores reutilizan la transacción de consumo y la fecha de última actividad. Se miden a partir de la actualización y no registran contenido ni identificadores adicionales.
 
 ## Novedades de la versión 4.7
 

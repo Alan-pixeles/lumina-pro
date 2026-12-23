@@ -80,7 +80,27 @@ function grafica() {
   $('legend').textContent = activos?'Perfiles únicos por día. La raya indica días sin medición.':numero(total) + ' ' + campo + ' en los últimos 7 días';
 }
 
+function pintarProducto(producto){
+  $('product').hidden=!producto;
+  if(!producto)return;
+  const nombres={responder:'¿Qué respondo?',plan:'De notas a plan',web:'Búsqueda web',archivo:'Adjuntos',chat:'Chat'};
+  const filas=Object.entries(nombres).map(([id,nombre])=>[nombre,producto.porFuncion[id]||0]).sort((a,b)=>b[1]-a[1]);
+  const total=filas.reduce((n,[,cantidad])=>n+cantidad,0);
+  $('productCount').textContent=total?numero(total)+(total===1?' consulta':' consultas'):'Sin respuestas aún';
+  $('breakdown').replaceChildren();
+  if(total)for(const [nombre,cantidad] of filas){
+    const barra=nodo('progress','');
+    barra.max=total;barra.value=cantidad;barra.setAttribute('aria-label',nombre+' · '+cantidad+' de '+total);
+    $('breakdown').append(nodo('span',nombre),barra,nodo('b',numero(cantidad)));
+  }
+  $('period48').textContent=producto.regresan===null?'La medición comienza con la primera consulta de la versión 4.8.':
+    'Consultas con respuesta desde el '+producto.desde.split('-').reverse().join('/')+
+    ' · Hasta 7 días. Cada consulta cuenta en una sola categoría. El primer día puede estar incompleto.';
+  $('returning').hidden=producto.regresan===null;
+  $('retained').textContent=numero(producto.regresan||0);
+}
 function pintar() {
+  pintarProducto(datos.producto);
   const { dias, limites } = datos;
   const hoy = dias.at(-1);
   const p=datos.piloto;

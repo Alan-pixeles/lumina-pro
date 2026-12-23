@@ -154,3 +154,70 @@
   header {padding-inline:8px}
   #myTone {padding-inline:4px}
 }
+
+/* Dos herramientas, con el mismo espacio para el ejemplo y la acción principal. */
+#toolsHome {display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(706px,100% - 52px);margin:auto}
+#toolsHome>section {position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;text-align:left;width:100%;margin:0;min-width:0;border-radius:22px;color:#f7faff}
+#replyHome {background:radial-gradient(ellipse at 90% 18%,#137c8caa,transparent 57%),linear-gradient(115deg,#112944,#10345b 55%,#154361);border:1px solid #3aabc98a;box-shadow:inset 0 1px #ffffff19}
+#replyHome:after {content:"";position:absolute;inset:0;z-index:-1;background:url(aurora.svg) 70% 54%/114% 135% no-repeat;opacity:.7;filter:hue-rotate(-49deg)}
+#toolsHome .plan-copy {padding:18px 17px 15px}
+#toolsHome h2 {font-size:22px}
+#toolsHome p {color:#dbe9ff;font-size:13.5px;width:65%;line-height:1.45;margin:6px 0 14px}
+#toolsHome .plan-art {position:absolute;top:6%;right:-3%;width:40%;margin:0}
+#toolsHome .start-buttons {gap:6px}
+#toolsHome .start-buttons button {font-size:13px;min-height:40px;padding-inline:12px}
+#startReply {background:#a1f6e4;color:#08293d;box-shadow:0 3px 18px #03083738}
+#startReply:hover {background:#cdfff4}
+#startReply svg {width:17px;height:17px}
+#toolsHome .start-buttons button:not(:first-child):hover {color:white;background:#ffffff18}
+#replyForm {width:min(610px,100% - 36px);margin:auto;flex:none;padding:12px 0 16px}
+.reply-head {display:flex;align-items:center;position:relative;gap:14px}
+.reply-head h2 {font-size:clamp(25px,4.2vw,34px);letter-spacing:-.045em;line-height:1.25;outline:none}
+.reply-head p,#replyPrivacy {color:var(--sub);margin-top:5px}
+.reply-head img {filter:drop-shadow(0 0 28px #55bbff40)}
+#closeReply {align-self:flex-start;margin-left:auto;color:var(--sub);border:1px solid var(--edge);border-radius:50%}
+#replyForm label {display:block;font-weight:620;margin:22px 0 9px}
+.incoming {padding:12px;border-radius:20px;border:1px solid var(--edge);background:var(--panel)}
+.incoming:focus-within {border-color:var(--accent)}
+#received {display:block;width:100%;padding:2px 4px;outline:none;resize:vertical;max-height:32vh;min-height:72px}
+#addScreen {background:var(--tint);color:var(--accent);font-size:13px;margin-top:10px}
+#replyPrivacy {display:block;line-height:1.45;margin-top:9px;font-size:12.5px}
+#intentions {display:flex;gap:8px;flex-wrap:wrap}
+#intentions button {border-radius:24px;font-size:13px;border:1px solid var(--edge);padding:10px 13px;background:var(--card)}
+#intentions button:hover {color:var(--mint);border-color:var(--mint)}
+#replyChip {display:flex;align-items:center;gap:8px;font-weight:580;color:var(--mint);font-size:13px;padding:0 6px 6px}
+#replyError {color:var(--danger);margin-top:8px}
+.reply-result {padding:13px;border-radius:20px;background:var(--card);border:1px solid var(--edge);margin-top:12px}
+.reply-choice {display:flex;background:var(--bg);padding:4px;border-radius:14px}
+.reply-choice button {color:var(--sub);flex:1;font-size:14px;padding:9px 4px}
+.reply-choice button[aria-pressed=true] {color:var(--mint);background:var(--panel);box-shadow:inset 0 0 0 1px var(--edge)}
+.reply-result>p,#panel .reply-result>p {font-size:16px;color:var(--text);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 4px}
+.reply-result textarea {display:block;width:100%;resize:vertical;padding:12px;margin:14px 0;background:var(--bg);border-radius:14px;line-height:1.5}
+.reply-actions {display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.reply-actions button {font-size:14px;padding:10px 14px}
+.reply-actions .icon {margin-right:auto}
+@media(max-width:780px){
+  #toolsHome {grid-template-columns:1fr;width:min(438px,100% - 32px);gap:10px}
+  #toolsHome .plan-copy {padding:13px 16px}
+  #toolsHome h2 {font-size:20px}
+  #toolsHome p {margin:3px 0 9px;font-size:13px}
+  #toolsHome .plan-art {top:4%;right:-2%;width:37%;max-width:148px}
+  .general #hero {height:65px}
+  .general #hero img {width:53px;height:53px}
+  .general h1 {margin:6px 0 15px}
+  .general #atajos {margin:12px auto 9px}
+  .reply-head {gap:6px}
+  .reply-head p {font-size:14px}
+  .reply-head img {width:78px}
+  #intentions button {padding:9px 11px}
+}
+@media(max-width:365px){
+  #toolsHome .plan-copy {padding-inline:12px}
+  #toolsHome .start-buttons button {padding-inline:8px}
+  #toolsHome .plan-art {width:34%;top:14%}
+  #toolsHome p {font-size:12.5px;width:68%}
+  .reply-head img {display:none}
+  .reply-choice button {font-size:13px}
+  .reply-actions button {padding-inline:10px}
+}
+#viewScreen {padding-inline:9px;color:var(--accent);font-size:13px}

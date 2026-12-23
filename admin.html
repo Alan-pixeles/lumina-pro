@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090c14">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Panel de control · Lumina Pro 4.7</title>
+  <title>Panel de control · Lumina Pro 4.8</title>
   <link rel="icon" href="/assets/lumina.svg">
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/admin.css">
@@ -15,7 +15,7 @@
 <body>
   <main>
     <nav>
-      <a href="/" aria-label="Volver a Lumina"><img src="/assets/lumina.svg" width="34" alt="">Lumina Pro <small>4.7</small></a>
+      <a href="/" aria-label="Volver a Lumina"><img src="/assets/lumina.svg" width="34" alt="">Lumina Pro <small>4.8</small></a>
       <button id="logout" hidden>Salir</button>
     </nav>
     <section id="gate">
@@ -54,6 +54,12 @@
         <div><h2>Variación frente a ayer</h2><strong id="growth"></strong></div>
         <small id="audienceNote"></small>
         <small id="pilotCount" hidden></small>
+      </section>
+      <section class="notes" id="product" hidden>
+        <div class="heading"><h2>Qué usan más</h2><b id="productCount"></b></div>
+        <div id="breakdown"></div>
+        <small id="period48"></small>
+        <div id="returning"><strong id="retained"></strong><span>Perfiles que recibieron respuestas ayer y hoy</span></div>
       </section>
       <div class="split">
         <section><div class="heading"><h2>Últimos 7 días</h2>
