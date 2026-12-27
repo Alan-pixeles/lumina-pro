@@ -8,7 +8,7 @@ import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta, mos
 import { preferencias, elegirVoz } from './recuerdos.js';
 import { opcionesValidas, recordar, sugerir, largoRecuerdo, maxRecuerdos } from './memoria.js';
 import { entrar, miCuenta, instalarApp, contacto } from './cuenta.js';
-import { modelos, roles, contexto, recibir } from './conversacion.js';
+import { modelos, proximosModelos, roles, contexto, recibir } from './conversacion.js';
 
 import {vencePronto,plazo} from './negocio.js';
 import { LITE, modeloActual, planes as niveles, fechaLocal } from './planes.js';
@@ -386,7 +386,20 @@ function opciones(esModelo) {
     } else if(activo)b.append(icono('Check'));
     panel.append(b);
   }
-  if(esModelo)panel.append(el('small','Si un modelo llega al límite interno o no está disponible, Lumina puede responder con Lite y te lo indicará.'));
+  if(esModelo) {
+    for(const [nombre,icon,desc] of proximosModelos) {
+      const b=boton('',()=>{
+        toast(nombre+' llegará pronto para llevar tus proyectos al siguiente nivel.');
+      },null,'pick upcoming');
+      b.setAttribute('aria-disabled','true');
+      const art=el('i','','art');art.append(icono(icon));
+      const label=el('span');label.append(el('b',nombre),el('small',desc));
+      const marca=el('span','Próximamente','soon-pill');marca.prepend(icono('Clock3'));
+      b.append(art,label,marca);
+      panel.append(b);
+    }
+    panel.append(el('small','Si un modelo llega al límite interno o no está disponible, Lumina puede responder con Lite y te lo indicará.'));
+  }
 }
 $('model').onclick=()=>opciones(true);
 $('role').onclick=()=>opciones(false);

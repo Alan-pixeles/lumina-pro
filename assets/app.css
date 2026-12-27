@@ -697,3 +697,10 @@ article .answer-tools .draft {color:var(--mint)}
   .doc-format-btn {flex-direction:row;align-items:center}
 }
 
+/* Vista previa discreta de modelos de próxima generación */
+#panel .pick.upcoming {--color:var(--violet);margin-top:2px;border:1px dashed color-mix(in srgb,var(--violet) 38%,var(--edge));background:linear-gradient(125deg,color-mix(in srgb,var(--violet) 8%,transparent),transparent 70%);opacity:.88}
+#panel .pick.upcoming:hover {opacity:1;border-color:color-mix(in srgb,var(--violet) 65%,var(--edge));background:linear-gradient(125deg,color-mix(in srgb,var(--violet) 13%,transparent),var(--hover))}
+#panel .pick.upcoming .soon-pill {display:inline-flex;align-items:center;flex:none;gap:5px;font-size:11px;font-weight:650;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--violet) 16%,transparent);color:var(--violet);border:1px solid color-mix(in srgb,var(--violet) 32%,transparent)}
+#panel .pick.upcoming .soon-pill svg {width:12px;height:12px}
+
+

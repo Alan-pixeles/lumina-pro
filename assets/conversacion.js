@@ -6,6 +6,10 @@ export const modelos = {
   [PRO]: ['Lumina Pro','Brain','Para problemas de varios pasos']
 };
 
+export const proximosModelos = [
+  ['Lumina Ultra', 'Sparkles', 'Razonamiento profundo y análisis de próxima generación']
+];
+
 export const roles = {
   general: ['Asistente general','Sparkles','Ideas, preguntas y tareas diarias','¿En qué puedo','ayudarte?',[
     ['Lightbulb','Dame ideas','Explora nuevas posibilidades','Dame cinco ideas originales para '],
