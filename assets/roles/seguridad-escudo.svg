@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 190" fill="none">
+ <defs>
+  <radialGradient id="sg" cx=".55" cy=".52" r=".55"><stop stop-color="#34d399" stop-opacity=".78"/><stop offset="1" stop-color="#064e3b" stop-opacity="0"/></radialGradient>
+  <linearGradient id="sshield" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#6ee7b7"/><stop offset=".5" stop-color="#10b981"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
+  <linearGradient id="slock" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#d1fae5"/></linearGradient>
+  <path id="sglint" d="M0-15Q1-2 11 0Q1 2 0 15Q-1 2-11 0Q-1-2 0-15Z"/>
+ </defs>
+ <ellipse cx="134" cy="100" rx="112" ry="86" fill="url(#sg)"/>
+ <circle cx="130" cy="96" r="82" stroke="#6ee7b7" stroke-opacity=".28" stroke-dasharray="2 7"/>
+ <circle cx="130" cy="96" r="62" stroke="#34d399" stroke-opacity=".22" stroke-width="2"/>
+ <g transform="translate(68 20)">
+  <path d="M62 10L116 30V78C116 116 91 143 62 154C33 143 8 116 8 78V30L62 10Z" fill="#064e3b" opacity=".55"/>
+  <path d="M62 4L116 24V72C116 110 91 137 62 148C33 137 8 110 8 72V24L62 4Z" fill="url(#sshield)" stroke="#d1fae5" stroke-width="2.2"/>
+  <path d="M46 72V60C46 51 53 44 62 44C71 44 78 51 78 60V72" stroke="#ecfdf5" stroke-width="7" stroke-linecap="round"/>
+  <rect x="36" y="70" width="52" height="42" rx="12" fill="url(#slock)" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="62" cy="88" r="5.5" fill="#047857"/>
+  <path d="M62 92V101" stroke="#047857" stroke-width="4.5" stroke-linecap="round"/>
+ </g>
+ <use href="#sglint" x="48" y="42" fill="#d1fae5"/>
+ <use href="#sglint" transform="translate(216 66) scale(.85)" fill="#67e8f9"/>
+ <circle cx="44" cy="134" r="3" fill="#a7f3d0"/>
+</svg>

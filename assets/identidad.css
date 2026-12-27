@@ -287,3 +287,72 @@
   .general #subtitle {margin-bottom:10px}
 }
 
+/* Tarjetas ilustradas para cada especialidad (Tutor, Software, Negocios, Traductor, Redactor, Ciberseguridad) */
+#roleCards {
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;
+  width:min(706px,100% - 52px);margin:0 auto 16px;
+}
+#roleCards[hidden] {display:none}
+#roleCards>section {
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
+  text-align:left;width:100%;margin:0;min-width:0;border-radius:22px;color:#f7faff;
+  box-shadow:inset 0 1px 0 #ffffff1c,0 16px 42px #0609202a;
+  transition:transform .2s ease,box-shadow .22s ease,border-color .2s ease;
+}
+#roleCards>section:hover {transform:translateY(-2px);box-shadow:0 20px 50px #0609203a}
+#roleCards>section::after {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:url(aurora.svg) 74% 52%/114% 136% no-repeat;
+  opacity:.52;pointer-events:none;
+}
+#roleCards .plan-copy {padding:18px 17px 15px;flex:1;min-width:0}
+#roleCards h2 {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:21px;max-width:70%}
+#roleCards p {color:#e5eeff;font-size:13.5px;width:64%;line-height:1.45;margin:6px 0 14px}
+#roleCards .plan-art {position:absolute;top:6%;right:-3%;width:40%;margin:0;pointer-events:none}
+#roleCards .start-buttons {gap:6px}
+#roleCards .start-buttons button {font-size:13px;min-height:40px;padding-inline:12px}
+#roleCards .role-cta {background:#e8f4ff;color:#0e1d3a;box-shadow:0 3px 18px #050a2640}
+#roleCards .role-cta:hover {background:#ffffff}
+#roleCards .role-cta svg {width:17px;height:17px}
+#roleCards .role-sec {color:#eef4ff}
+#roleCards .role-sec:hover {background:#ffffff1a;color:#ffffff}
+.role-pill {
+  font-size:10px;font-weight:720;letter-spacing:.5px;
+  padding:2px 8px;border-radius:999px;
+  background:#ffffff1f;border:1px solid #ffffff3b;color:#ffffff;
+}
+#roleCards .role-blue {background:radial-gradient(ellipse at 88% 18%,#3b82f690,transparent 58%),linear-gradient(116deg,#0f2148,#153068 52%,#163b6d);border:1px solid #60a5fa80}
+#roleCards .role-blue .role-cta {background:#dbeafe;color:#0f2454}
+#roleCards .role-violet {background:radial-gradient(ellipse at 88% 18%,#9333ea8c,transparent 58%),linear-gradient(116deg,#1d1442,#2e1961 52%,#22235c);border:1px solid #a78bfa82}
+#roleCards .role-violet .role-cta {background:#f0dcff;color:#230d45}
+#roleCards .role-indigo {background:radial-gradient(ellipse at 88% 18%,#6366f194,transparent 58%),linear-gradient(116deg,#12183f,#1e2561 52%,#162b5c);border:1px solid #818cf882}
+#roleCards .role-indigo .role-cta {background:#e0e7ff;color:#141a4a}
+#roleCards .role-cyan {background:radial-gradient(ellipse at 88% 18%,#06b6d490,transparent 58%),linear-gradient(116deg,#0b2538,#0d3652 52%,#13395d);border:1px solid #38bdf882}
+#roleCards .role-cyan .role-cta {background:#cffafe;color:#082c42}
+#roleCards .role-emerald {background:radial-gradient(ellipse at 88% 18%,#10b9818f,transparent 58%),linear-gradient(116deg,#0b2928,#0e3c39 52%,#14384e);border:1px solid #34d39980}
+#roleCards .role-emerald .role-cta {background:#befce6;color:#062e26}
+#roleCards .role-gold {background:radial-gradient(ellipse at 88% 18%,#d9770688,transparent 58%),linear-gradient(116deg,#2c1e0e,#3e2a10 52%,#27283f);border:1px solid #fbbf247d}
+#roleCards .role-gold .role-cta {background:#fef3c7;color:#3d2204}
+#roleCards .role-teal {background:radial-gradient(ellipse at 88% 18%,#14b8a690,transparent 58%),linear-gradient(116deg,#0c2937,#0e3c4c 52%,#153b59);border:1px solid #2dd4bf80}
+#roleCards .role-teal .role-cta {background:#ccfbf1;color:#073138}
+#roleCards .role-magenta {background:radial-gradient(ellipse at 88% 18%,#ec48998c,transparent 58%),linear-gradient(116deg,#311235,#451748 52%,#271e52);border:1px solid #f472b682}
+#roleCards .role-magenta .role-cta {background:#fce7f3;color:#450a2c}
+#roleCards .role-cyber {background:radial-gradient(ellipse at 88% 18%,#05966992,transparent 58%),linear-gradient(116deg,#072625,#0a3936 52%,#103344);border:1px solid #34d39988}
+#roleCards .role-cyber .role-cta {background:#a7f3d0;color:#042b22}
+#roleCards .role-amber {background:radial-gradient(ellipse at 88% 18%,#ea580c88,transparent 58%),linear-gradient(116deg,#2b1a10,#3f2412 52%,#25223d);border:1px solid #fb923c80}
+#roleCards .role-amber .role-cta {background:#ffedd5;color:#431407}
+@media(max-width:780px){
+  #roleCards {grid-template-columns:1fr;width:min(438px,100% - 32px);gap:10px;margin-bottom:12px}
+  #roleCards .plan-copy {padding:14px 16px}
+  #roleCards h2 {font-size:19px}
+  #roleCards p {margin:4px 0 10px;font-size:13px}
+  #roleCards .plan-art {top:4%;right:-2%;width:37%;max-width:148px}
+}
+@media(max-width:365px){
+  #roleCards .plan-copy {padding-inline:12px}
+  #roleCards .start-buttons button {padding-inline:8px}
+  #roleCards .plan-art {width:34%;top:14%}
+  #roleCards p {font-size:12.5px;width:68%}
+}
+
+

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 190" fill="none">
+ <defs>
+  <radialGradient id="rg" cx=".55" cy=".52" r=".55"><stop stop-color="#f472b6" stop-opacity=".75"/><stop offset="1" stop-color="#831843" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rcard" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#fdf2f8"/><stop offset="1" stop-color="#fbcfe8"/></linearGradient>
+  <linearGradient id="rvid" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#f472b6"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+  <linearGradient id="rplay" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#fde68a"/><stop offset=".6" stop-color="#f472b6"/><stop offset="1" stop-color="#db2777"/></linearGradient>
+  <path id="rglint" d="M0-15Q1-2 11 0Q1 2 0 15Q-1 2-11 0Q-1-2 0-15Z"/>
+ </defs>
+ <ellipse cx="134" cy="100" rx="112" ry="86" fill="url(#rg)"/>
+ <circle cx="128" cy="96" r="82" stroke="#fbcfe8" stroke-opacity=".28" stroke-dasharray="2 7"/>
+ <g transform="translate(66 20) rotate(8)">
+  <rect y="7" width="114" height="142" rx="24" fill="#831843" opacity=".52"/>
+  <rect width="114" height="142" rx="24" fill="url(#rcard)" stroke="#ffffff" stroke-width="2"/>
+  <rect x="11" y="12" width="92" height="92" rx="16" fill="url(#rvid)"/>
+  <polygon points="48,42 48,74 75,58" fill="#ffffff" opacity=".95"/>
+  <path d="M18 118H74" stroke="#ec4899" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M18 131H56" stroke="#c084fc" stroke-width="5.5" stroke-linecap="round"/>
+ </g>
+ <circle cx="188" cy="142" r="30" fill="#500724" opacity=".48"/>
+ <circle cx="188" cy="138" r="28" fill="url(#rplay)" stroke="#fff1f2" stroke-width="2"/>
+ <path d="M188 150C188 150 174 141 174 132.5C174 128 177.5 125 181.5 125C184.5 125 186.8 126.7 188 129C189.2 126.7 191.5 125 194.5 125C198.5 125 202 128 202 132.5C202 141 188 150 188 150Z" fill="#ffffff"/>
+ <use href="#rglint" x="46" y="46" fill="#fce7f3"/>
+ <use href="#rglint" transform="translate(218 64) scale(.8)" fill="#fde68a"/>
+</svg>

@@ -15,6 +15,7 @@ import { LITE, modeloActual, planes as niveles, fechaLocal } from './planes.js';
 import { siguienteSaludo } from './bienvenida.js';
 import { abrirEstudioImagen, describirCuotaImagen, mostrarEjemplosEstilos, mostrarTarjetaImagen, pintarCargandoImagen, registrarImagenEnSesion } from './imagen.js';
 import { abrirEstudioArchivos, detectarFormatoArchivo } from './archivos.js';
+import { tarjetasEspecialidad } from './especialidades.js';
 
 const finPiloto=Number(document.querySelector('meta[name="lumina-piloto"]')?.content);
 if(finPiloto){
@@ -310,13 +311,14 @@ function rotarSaludo(){
 function pintarInicio(){
   const [,,,inicio,fin,ideas]=roles[rol];
   const esGeneral=rol==='general';
+  const esp=!esGeneral ? tarjetasEspecialidad[rol] : null;
   $('welcome').classList.toggle('general',esGeneral);
   $('toolsHome').hidden=!esGeneral;
   $('planHome').hidden=!esGeneral;
   if(!esGeneral && organizando)organizar(false);
   $('atajos').hidden=!esGeneral;
   $('subtitle').hidden=false;
-  $('subtitle').textContent=saludoActual.subtitulo;
+  $('subtitle').textContent=esp?.subtitulo || saludoActual.subtitulo;
   for(const [clave,id] of Object.entries(botonesInicio)) {
     $(id).setAttribute('aria-pressed',String(modoInicio===clave));
   }
@@ -324,6 +326,28 @@ function pintarInicio(){
     $('title').replaceChildren(saludoActual.inicio,el('em',saludoActual.enfasis));
   }else{
     $('title').replaceChildren(inicio+' ',el('em',fin));
+  }
+  const cajaRol=$('roleCards');
+  cajaRol.hidden=!esp;
+  cajaRol.replaceChildren();
+  if(esp) {
+    for(const t of esp.tarjetas) {
+      const sec=el('section','',t.tema);
+      sec.setAttribute('aria-label',t.titulo);
+      const copy=el('div','','plan-copy');
+      const h2=el('h2',t.titulo);
+      if(t.etiqueta) h2.append(' ',el('small',t.etiqueta,'role-pill'));
+      const p=el('p',t.descripcion);
+      const btns=el('div','','start-buttons');
+      const b1=boton(t.principal.texto,()=>prepararMensaje(t.principal.prompt),t.icono,'role-cta');
+      const b2=boton(t.secundario.texto,()=>prepararMensaje(t.secundario.prompt),null,'role-sec');
+      btns.append(b1,b2);
+      copy.append(h2,p,btns);
+      const img=el('img','','plan-art');
+      img.src=t.imagen;img.alt='';img.width=252;img.height=190;
+      sec.append(copy,img);
+      cajaRol.append(sec);
+    }
   }
   const destino=$('ideas');
   destino.replaceChildren();

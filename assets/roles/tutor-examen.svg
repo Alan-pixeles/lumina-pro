@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 190" fill="none">
+ <defs>
+  <radialGradient id="eg" cx=".55" cy=".52" r=".55"><stop stop-color="#a78bfa" stop-opacity=".75"/><stop offset="1" stop-color="#4c1d95" stop-opacity="0"/></radialGradient>
+  <linearGradient id="eboard" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
+  <linearGradient id="epaper" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#f3e8ff"/><stop offset="1" stop-color="#d8b4fe"/></linearGradient>
+  <linearGradient id="ebadge" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#9dffda"/><stop offset="1" stop-color="#10b981"/></linearGradient>
+  <path id="eglint" d="M0-15Q1-2 11 0Q1 2 0 15Q-1 2-11 0Q-1-2 0-15Z"/>
+ </defs>
+ <ellipse cx="134" cy="100" rx="112" ry="86" fill="url(#eg)"/>
+ <circle cx="128" cy="96" r="82" stroke="#ddd6fe" stroke-opacity=".26" stroke-dasharray="2 7"/>
+ <g transform="translate(66 24) rotate(7)">
+  <rect y="6" width="118" height="136" rx="22" fill="#3b0764" opacity=".55"/>
+  <rect width="118" height="136" rx="22" fill="url(#eboard)" stroke="#e9d5ff" stroke-width="1.8"/>
+  <rect x="11" y="16" width="96" height="108" rx="14" fill="url(#epaper)"/>
+  <rect x="37" y="4" width="44" height="18" rx="9" fill="#f5d0fe" stroke="#ffffff" stroke-width="1.5"/>
+  <path d="M25 44L31 50L42 38M25 70L31 76L42 64" stroke="#7c3aed" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="98" r="6" stroke="#a78bfa" stroke-width="3.2"/>
+  <path d="M52 44H93M52 70H88M52 98H80" stroke="#7c3aed" stroke-opacity=".58" stroke-width="6" stroke-linecap="round"/>
+ </g>
+ <circle cx="188" cy="142" r="30" fill="#064e3b" opacity=".48"/>
+ <circle cx="188" cy="138" r="28" fill="url(#ebadge)" stroke="#d1fae5" stroke-width="2"/>
+ <text x="188" y="147" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="23" fill="#064e3b">A+</text>
+ <use href="#eglint" x="48" y="44" fill="#f3e8ff"/>
+ <use href="#eglint" transform="translate(216 62) scale(.8)" fill="#a7f3d0"/>
+ <circle cx="42" cy="128" r="3" fill="#ddd6fe"/>
+</svg>
