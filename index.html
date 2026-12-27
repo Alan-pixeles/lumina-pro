@@ -311,6 +311,10 @@
                             <i class="fa-solid fa-paperclip text-sm sm:text-base"></i>
                         </button>
                         <input type="file" id="file-input" onchange="manejarSeleccionArchivo(event)" class="hidden" accept="image/*,.txt,.md,.js,.ts,.jsx,.tsx,.py,.html,.css,.json,.pdf,.csv,.sql,.xml,.docx,.xlsx,.xls">
+                        <!-- Generar Imagen IA (FLUX) -->
+                        <button onclick="abrirModalImagen()" id="btn-crear-imagen" title="Crear imagen con IA (FLUX)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/30 text-fuchsia-300 hover:text-white flex items-center justify-center shrink-0 transition-all active:scale-95">
+                            <i class="fa-solid fa-wand-magic-sparkles text-sm sm:text-base"></i>
+                        </button>
                         <!-- Textarea sin scrollbar -->
                         <textarea 
                             id="prompt-input" 
@@ -405,6 +409,10 @@
                             </li>
                             <li class="flex items-center gap-2">
                                 <i class="fa-solid fa-check text-blue-400 text-[10px]"></i>
+                                <span>Hasta 5 imágenes IA al día (FLUX)</span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i class="fa-solid fa-check text-blue-400 text-[10px]"></i>
                                 <span>Subida de PDF, Excel, Word e imágenes</span>
                             </li>
                             <li class="flex items-center gap-2">
@@ -444,6 +452,10 @@
                             <li class="flex items-center gap-2">
                                 <i class="fa-solid fa-check text-cyan-400 text-[10px]"></i>
                                 <span>30 Días de acceso total sin límites</span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i class="fa-solid fa-check text-cyan-400 text-[10px]"></i>
+                                <span>Hasta 10 imágenes IA al día (FLUX)</span>
                             </li>
                             <li class="flex items-center gap-2">
                                 <i class="fa-solid fa-check text-cyan-400 text-[10px]"></i>
@@ -531,6 +543,67 @@
                 <p class="text-xs text-slate-400">Guardado en este dispositivo (máximo 20 conversaciones).</p>
             </div>
             <div id="lista-historial" class="space-y-2 max-h-[55vh] overflow-y-auto"></div>
+        </div>
+    </div>
+    <!-- MODAL GENERADOR DE IMÁGENES IA (CLOUDFLARE FLUX) -->
+    <div id="modal-imagen" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto animate-fade-in">
+        <div class="bg-[#0f172a] border border-fuchsia-500/25 rounded-2xl w-full max-w-sm p-4 sm:p-5 shadow-2xl relative space-y-3.5 my-auto">
+            <button onclick="cerrarModalImagen()" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-white transition-colors">
+                <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+            <div class="text-center space-y-1">
+                <div class="inline-flex p-2.5 rounded-xl bg-fuchsia-500/10 border border-fuchsia-500/25 text-fuchsia-400">
+                    <i class="fa-solid fa-wand-magic-sparkles text-xl"></i>
+                </div>
+                <h3 class="text-base font-bold text-white">Crear Imagen con IA</h3>
+                <p class="text-xs text-slate-400">Motor FLUX · Escribe en español, nosotros optimizamos el prompt.</p>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs">
+                <span class="text-slate-300">Imágenes disponibles</span>
+                <span id="img-cuota-badge" class="font-mono font-semibold text-fuchsia-300">Cargando...</span>
+            </div>
+            <div class="space-y-1.5">
+                <label for="img-prompt-input" class="text-xs font-medium text-slate-300">Describe tu imagen:</label>
+                <textarea
+                    id="img-prompt-input"
+                    rows="3"
+                    maxlength="800"
+                    placeholder="Ej: Un gato astronauta tomando café en la luna, iluminación cinematográfica..."
+                    class="w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none focus:border-fuchsia-500/60 resize-none"
+                ></textarea>
+            </div>
+            <div class="space-y-1.5">
+                <div class="text-xs font-medium text-slate-300">Estilo visual:</div>
+                <div id="img-estilos-grid" class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-estilo="libre" onclick="seleccionarEstiloImagen('libre')" class="img-estilo-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all bg-fuchsia-500/20 border-fuchsia-400/50 text-white">Libre</button>
+                    <button type="button" data-estilo="realista" onclick="seleccionarEstiloImagen('realista')" class="img-estilo-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">Realista</button>
+                    <button type="button" data-estilo="cine" onclick="seleccionarEstiloImagen('cine')" class="img-estilo-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">Cine</button>
+                    <button type="button" data-estilo="anime" onclick="seleccionarEstiloImagen('anime')" class="img-estilo-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">Anime</button>
+                    <button type="button" data-estilo="3d" onclick="seleccionarEstiloImagen('3d')" class="img-estilo-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">3D</button>
+                    <button type="button" data-estilo="logo" onclick="seleccionarEstiloImagen('logo')" class="img-estilo-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all bg-white/5 border-white/10 text-slate-300 hover:bg-white/10">Logo</button>
+                </div>
+            </div>
+            <button onclick="generarImagenDesdeModal()" id="btn-generar-imagen-submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-fuchsia-600/25 transition-all active:scale-[0.98]">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Generar Imagen</span>
+            </button>
+            <p class="text-[10px] text-center text-slate-400 leading-relaxed">
+                Gratis: 1 prueba · Pase Semanal: 5/día · Pase VIP: 10/día
+            </p>
+        </div>
+    </div>
+    <!-- VISOR DE IMAGEN EN PANTALLA COMPLETA -->
+    <div id="modal-visor-imagen" onclick="cerrarVisorImagen()" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-[55] flex flex-col items-center justify-center p-4 animate-fade-in">
+        <div onclick="event.stopPropagation()" class="relative max-w-2xl w-full flex flex-col items-center gap-3">
+            <img id="visor-imagen-el" src="" alt="Imagen generada" class="max-h-[78vh] w-auto rounded-2xl border border-white/15 shadow-2xl object-contain">
+            <div class="flex items-center gap-2">
+                <button onclick="descargarImagenVisor()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-download"></i><span>Descargar JPG</span>
+                </button>
+                <button onclick="cerrarVisorImagen()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
+                    Cerrar
+                </button>
+            </div>
         </div>
     </div>
     <!-- TOAST NOTIFICACIONES -->
@@ -636,13 +709,26 @@
         };
         const FRASES_BIENVENIDA = [
             '¿Qué quieres resolver hoy con Lumina Pro?',
-            'Analiza PDFs, imágenes y documentos con Lumina Pro',
+            'Crea imágenes espectaculares con IA (FLUX)',
+            'Analiza PDFs, Word, Excel e imágenes con Lumina Pro',
             'Genera una app web y pruébala en el Sandbox',
             'Resuelve fórmulas con renderizado matemático KaTeX',
             'Tu conversación se mantiene con memoria multi-turno',
             'Pide código, revísalo y ejecútalo en un solo lugar',
             'Cambia de especialidad y obtén respuestas a tu medida'
         ];
+        const NOMBRES_ESTILOS_IMAGEN = {
+            libre: 'Libre',
+            realista: 'Realista',
+            cine: 'Cine',
+            anime: 'Anime',
+            '3d': '3D',
+            logo: 'Logo'
+        };
+        const imagenesMemoria = new Map();
+        let estiloImagenActual = 'libre';
+        let generandoImagen = false;
+        let imagenVisorActual = '';
         let modeloActual = localStorage.getItem('lumina_selected_model') || 'gemini-3.5-flash-lite';
         let rolActual = localStorage.getItem('lumina_selected_role') || 'profesor';
         let adjuntoActual = null;
@@ -692,6 +778,7 @@
             conversacionActual = null;
             chatMemory = [];
             bloquesCodigoMemoria.clear();
+            imagenesMemoria.clear();
         }
         function limpiarVistaChat(mostrarBienvenida) {
             const contenedor = document.getElementById('chat-messages');
@@ -859,6 +946,7 @@
         function abrirModalHistorial() {
             cerrarModalPlanes();
             cerrarModalReferidos();
+            cerrarModalImagen();
             renderizarListaHistorial();
             document.getElementById('modal-historial').classList.remove('hidden');
         }
@@ -1817,6 +1905,7 @@
         function abrirModalPlanes() {
             cerrarModalReferidos();
             cerrarModalHistorial();
+            cerrarModalImagen();
             document.getElementById('modal-planes').classList.remove('hidden');
         }
         function cerrarModalPlanes() {
@@ -1825,6 +1914,7 @@
         function abrirModalReferidos() {
             cerrarModalPlanes();
             cerrarModalHistorial();
+            cerrarModalImagen();
             renderizarProgresoReferidos();
             document.getElementById('modal-referidos').classList.remove('hidden');
             // Actualiza el conteo desde el servidor cada vez que se abre
@@ -1832,6 +1922,253 @@
         }
         function cerrarModalReferidos() {
             document.getElementById('modal-referidos').classList.add('hidden');
+        }
+        // ==========================================
+        // GENERACIÓN DE IMÁGENES IA (CLOUDFLARE FLUX)
+        // ==========================================
+        function abrirModalImagen() {
+            cerrarModalPlanes();
+            cerrarModalReferidos();
+            cerrarModalHistorial();
+            // Si el usuario ya escribió texto en la barra principal, lo prellena aquí
+            const chatInput = document.getElementById('prompt-input');
+            const imgInput = document.getElementById('img-prompt-input');
+            if (imgInput && !imgInput.value.trim() && chatInput && chatInput.value.trim()) {
+                imgInput.value = chatInput.value.trim();
+            }
+            document.getElementById('modal-imagen').classList.remove('hidden');
+            cargarEstadoImagenes();
+            if (imgInput) setTimeout(() => imgInput.focus(), 60);
+        }
+        function cerrarModalImagen() {
+            const modal = document.getElementById('modal-imagen');
+            if (modal) modal.classList.add('hidden');
+        }
+        function seleccionarEstiloImagen(estilo) {
+            if (!NOMBRES_ESTILOS_IMAGEN[estilo]) return;
+            estiloImagenActual = estilo;
+            document.querySelectorAll('.img-estilo-btn').forEach((btn) => {
+                const activo = btn.getAttribute('data-estilo') === estilo;
+                btn.className = activo
+                    ? 'img-estilo-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all bg-fuchsia-500/20 border-fuchsia-400/50 text-white'
+                    : 'img-estilo-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all bg-white/5 border-white/10 text-slate-300 hover:bg-white/10';
+            });
+        }
+        function actualizarBadgeCuotaImagen(data) {
+            const badge = document.getElementById('img-cuota-badge');
+            if (!badge || !data) return;
+            const restantes = Number(data.imagenesRestantes ?? 0);
+            const limite = Number(data.limite ?? 1);
+            if (data.periodo === 'prueba') {
+                badge.textContent = restantes > 0 ? `${restantes} de ${limite} (prueba gratis)` : '0 disponibles (prueba agotada)';
+            } else {
+                badge.textContent = `${restantes} de ${limite} hoy`;
+            }
+        }
+        async function cargarEstadoImagenes() {
+            const badge = document.getElementById('img-cuota-badge');
+            if (badge) badge.textContent = 'Consultando...';
+            const plan = obtenerPlanActivo();
+            try {
+                const r = await fetch('/api/imagen', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        accion: 'estado',
+                        deviceId: localStorage.getItem(CLAVE_DEVICE_ID),
+                        clientId: localStorage.getItem(CLAVE_CLIENT_ID),
+                        clave: plan ? plan.clave : null
+                    })
+                });
+                const data = await r.json().catch(() => ({}));
+                if (r.ok && data.ok) {
+                    actualizarBadgeCuotaImagen(data);
+                } else if (badge) {
+                    badge.textContent = plan ? 'Pase activo' : '1 de prueba';
+                }
+            } catch {
+                if (badge) badge.textContent = plan ? 'Pase activo' : '1 de prueba';
+            }
+        }
+        function generarImagenDesdeModal() {
+            const imgInput = document.getElementById('img-prompt-input');
+            const prompt = (imgInput ? imgInput.value : '').trim();
+            if (prompt.length < 3) {
+                mostrarToast('Describe la imagen que quieres crear.', 'error');
+                return;
+            }
+            if (imgInput) imgInput.value = '';
+            const chatInput = document.getElementById('prompt-input');
+            if (chatInput && chatInput.value.trim() === prompt) {
+                chatInput.value = '';
+                autoResizeTextarea(chatInput);
+            }
+            cerrarModalImagen();
+            generarImagenIA(prompt, estiloImagenActual);
+        }
+        function renderizarBurbujaEsperaImagen(id, estilo) {
+            const contenedor = document.getElementById('chat-messages');
+            if (!contenedor) return;
+            const div = document.createElement('div');
+            div.className = 'flex justify-start w-full animate-fade-in scroll-mt-6';
+            div.id = id;
+            const nombreEstilo = NOMBRES_ESTILOS_IMAGEN[estilo] || 'Libre';
+            div.innerHTML = `
+                <div class="max-w-[88%] sm:max-w-[78%] bg-[#131026] text-slate-200 px-3.5 py-3 rounded-2xl rounded-bl-xs border border-fuchsia-500/30 shadow-lg flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-center text-fuchsia-400 shrink-0">
+                        <i class="fa-solid fa-wand-magic-sparkles animate-pulse text-base"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold text-slate-100">Creando imagen (${escaparHTML(nombreEstilo)})...</span>
+                            <i class="fa-solid fa-circle-notch fa-spin text-fuchsia-400 text-[10px]"></i>
+                        </div>
+                        <div class="text-[10px] text-slate-400 font-mono mt-0.5">
+                            FLUX AI · <span id="thinking-timer-${id}" class="text-fuchsia-300 font-semibold">0.0s</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            contenedor.appendChild(div);
+            const inicio = Date.now();
+            detenerCronometro();
+            cronometroActivo = setInterval(() => {
+                const timer = document.getElementById(`thinking-timer-${id}`);
+                if (timer) timer.textContent = `${((Date.now() - inicio) / 1000).toFixed(1)}s`;
+            }, 100);
+        }
+        async function generarImagenIA(prompt, estilo = 'libre') {
+            if (enviando || generandoImagen) {
+                mostrarToast('Espera a que termine el proceso actual.', 'error');
+                return;
+            }
+            const welcome = document.getElementById('chat-welcome');
+            if (welcome) welcome.style.display = 'none';
+
+            const nombreEstilo = NOMBRES_ESTILOS_IMAGEN[estilo] || 'Libre';
+            renderizarBurbujaUsuario(`🎨 Crear imagen (${nombreEstilo}): ${prompt}`, null);
+
+            const idRespuesta = `img-${Date.now()}`;
+            renderizarBurbujaEsperaImagen(idRespuesta, estilo);
+            scrollChatAlFondo();
+
+            generandoImagen = true;
+            const plan = obtenerPlanActivo();
+            try {
+                const response = await fetch('/api/imagen', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        deviceId: localStorage.getItem(CLAVE_DEVICE_ID),
+                        clientId: localStorage.getItem(CLAVE_CLIENT_ID),
+                        clave: plan ? plan.clave : null,
+                        prompt,
+                        estilo
+                    })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || !data.ok) {
+                    if (PASE_RECHAZADO.includes(data.codigo) || response.status === 403) {
+                        localStorage.removeItem('lumina_plan_activo_v1');
+                        verificarEstadoSuscripcion();
+                        abrirModalPlanes();
+                    } else if (data.codigo === 'sin_imagenes' || response.status === 402) {
+                        abrirModalPlanes();
+                    }
+                    throw new Error(data.error || 'No se pudo generar la imagen.');
+                }
+
+                detenerCronometro();
+                imagenesMemoria.set(idRespuesta, {
+                    imageUrl: data.imageUrl,
+                    prompt,
+                    estilo
+                });
+                const el = document.getElementById(idRespuesta);
+                if (el) {
+                    const etiquetaCuota = data.periodo === 'prueba'
+                        ? 'Imagen de prueba usada'
+                        : `Te quedan ${data.imagenesRestantes} de ${data.limite} hoy`;
+                    el.innerHTML = `
+                        <div class="max-w-[92%] sm:max-w-[78%] bg-slate-900/90 text-slate-100 p-3 rounded-2xl rounded-bl-xs border border-fuchsia-500/25 shadow-xl space-y-2.5">
+                            <div class="flex items-center justify-between gap-2 text-[11px]">
+                                <span class="font-semibold text-fuchsia-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>Lumina Imagen · ${escaparHTML(nombreEstilo)}</span>
+                                </span>
+                                <span class="text-[10px] font-mono text-slate-400">${escaparHTML(etiquetaCuota)}</span>
+                            </div>
+                            <div class="rounded-xl overflow-hidden border border-white/10 bg-black/40 cursor-zoom-in" onclick="abrirVisorImagen('${idRespuesta}')">
+                                <img src="${data.imageUrl}" alt="${escaparHTML(prompt)}" class="w-full max-w-sm max-h-96 object-contain mx-auto block">
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                <button onclick="descargarImagenGenerada('${idRespuesta}')" class="px-2.5 py-1.5 rounded-lg bg-blue-600/25 hover:bg-blue-600 border border-blue-500/30 text-blue-200 hover:text-white text-[11px] font-semibold flex items-center gap-1.5 transition-colors">
+                                    <i class="fa-solid fa-download text-[10px]"></i><span>Descargar</span>
+                                </button>
+                                <button onclick="abrirVisorImagen('${idRespuesta}')" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-[11px] font-semibold flex items-center gap-1.5 transition-colors">
+                                    <i class="fa-solid fa-expand text-[10px]"></i><span>Ampliar</span>
+                                </button>
+                                <button onclick="regenerarImagen('${idRespuesta}')" class="px-2.5 py-1.5 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/30 border border-fuchsia-500/30 text-fuchsia-200 text-[11px] font-semibold flex items-center gap-1.5 transition-colors">
+                                    <i class="fa-solid fa-rotate text-[10px]"></i><span>Otra versión</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+                desplazarAlPrincipioDeRespuesta(idRespuesta);
+                mostrarToast('¡Imagen generada con éxito!', 'success');
+            } catch (err) {
+                detenerCronometro();
+                const placeholder = document.getElementById(idRespuesta);
+                if (placeholder) {
+                    placeholder.innerHTML = `
+                        <div class="text-rose-300 text-xs sm:text-sm flex items-start gap-2 p-3 bg-rose-500/10 rounded-xl border border-rose-500/20">
+                            <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+                            <span>${escaparHTML(err.message)}</span>
+                        </div>
+                    `;
+                }
+                mostrarToast(err.message || 'Error al generar la imagen', 'error');
+            } finally {
+                generandoImagen = false;
+            }
+        }
+        function regenerarImagen(idRespuesta) {
+            const item = imagenesMemoria.get(idRespuesta);
+            if (!item) return;
+            generarImagenIA(item.prompt, item.estilo);
+        }
+        function descargarImagenGenerada(idRespuesta) {
+            const item = imagenesMemoria.get(idRespuesta);
+            if (!item || !item.imageUrl) return;
+            const a = document.createElement('a');
+            a.href = item.imageUrl;
+            a.download = `lumina-pro-${Date.now()}.jpg`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            mostrarToast('Descargando imagen...', 'success');
+        }
+        function abrirVisorImagen(idRespuesta) {
+            const item = imagenesMemoria.get(idRespuesta);
+            if (!item || !item.imageUrl) return;
+            imagenVisorActual = item.imageUrl;
+            const img = document.getElementById('visor-imagen-el');
+            if (img) img.src = item.imageUrl;
+            document.getElementById('modal-visor-imagen').classList.remove('hidden');
+        }
+        function cerrarVisorImagen() {
+            const modal = document.getElementById('modal-visor-imagen');
+            if (modal) modal.classList.add('hidden');
+        }
+        function descargarImagenVisor() {
+            if (!imagenVisorActual) return;
+            const a = document.createElement('a');
+            a.href = imagenVisorActual;
+            a.download = `lumina-pro-${Date.now()}.jpg`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
         }
         function scrollChatAlFondo() {
             const pane = document.getElementById('chat-messages');
