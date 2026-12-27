@@ -1,19 +1,14 @@
-import admin from 'firebase-admin';
+import {
+  aplicarCabecerasSeguridad,
+  esClientIdValido,
+  esDeviceIdValido,
+  leerBody,
+  obtenerDb,
+  obtenerFieldValue,
+  tokenAdminValido,
+} from '../lib/servidor.js';
 
-const ID_VALIDO = /^\d{4}$/;
 const ZONA = 'America/El_Salvador';
-
-let db;
-
-function obtenerDb() {
-  if (!admin.apps.length) {
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
-    });
-  }
-  if (!db) db = admin.firestore();
-  return db;
-}
 
 // Fecha YYYY-MM-DD en zona de El Salvador, con desplazamiento de días hacia atrás
 function fechaDias(atras = 0) {
@@ -27,11 +22,9 @@ function fechaDias(atras = 0) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-token');
+  aplicarCabecerasSeguridad(res, { corsAdmin: true, metodos: 'GET, POST, OPTIONS' });
 
-  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method === 'OPTIONS') return res.status(204).end();
 
   try {
     const db = obtenerDb();
@@ -39,6 +32,7 @@ export default async function handler(req, res) {
     if (req.method === 'POST') return await registrarVisita(req, res, db);
     if (req.method === 'GET') return await resumenVisitas(req, res, db);
 
+    res.setHeader('Allow', 'GET, POST, OPTIONS');
     return res.status(405).json({ error: 'Método no permitido' });
   } catch (error) {
     console.error('Error en visitas:', error);
@@ -47,20 +41,26 @@ export default async function handler(req, res) {
 }
 
 async function registrarVisita(req, res, db) {
-  let body = req.body;
-  if (typeof body === 'string') {
-    try { body = JSON.parse(body); } catch { body = {}; }
+  const body = leerBody(req);
+  if (!body) {
+    return res.status(400).json({ error: 'Solicitud inválida' });
   }
-  body = body || {};
 
   const fecha = fechaDias(0);
-  const deviceId = typeof body.deviceId === 'string' && ID_VALIDO.test(body.deviceId)
-    ? body.deviceId
-    : null;
+  const clientId = String(body.clientId || '').trim();
+  const deviceId = String(body.deviceId || '').trim();
 
+  // Usa clientId (sin colisiones) si viene del frontend nuevo, o deviceId como respaldo
+  const visitanteId = esClientIdValido(clientId)
+    ? `c_${clientId}`
+    : esDeviceIdValido(deviceId)
+      ? deviceId
+      : null;
+
+  const FieldValue = obtenerFieldValue();
   const diaRef = db.collection('visitas_diarias').doc(fecha);
-  const visitanteRef = deviceId
-    ? db.collection('visitas_visitantes').doc(`${fecha}_${deviceId}`)
+  const visitanteRef = visitanteId
+    ? db.collection('visitas_visitantes').doc(`${fecha}_${visitanteId}`)
     : null;
 
   await db.runTransaction(async (t) => {
@@ -70,7 +70,12 @@ async function registrarVisita(req, res, db) {
       const snap = await t.get(visitanteRef);
       esNuevo = !snap.exists;
       if (esNuevo) {
-        t.set(visitanteRef, { fecha, deviceId, creadoEn: Date.now() });
+        t.set(visitanteRef, {
+          fecha,
+          deviceId: esDeviceIdValido(deviceId) ? deviceId : null,
+          clientId: esClientIdValido(clientId) ? clientId : null,
+          creadoEn: Date.now(),
+        });
       }
     }
 
@@ -78,8 +83,8 @@ async function registrarVisita(req, res, db) {
       diaRef,
       {
         fecha,
-        visitas: admin.firestore.FieldValue.increment(1),
-        unicos: admin.firestore.FieldValue.increment(esNuevo ? 1 : 0),
+        visitas: FieldValue.increment(1),
+        unicos: FieldValue.increment(esNuevo ? 1 : 0),
       },
       { merge: true }
     );
@@ -89,14 +94,21 @@ async function registrarVisita(req, res, db) {
 }
 
 async function resumenVisitas(req, res, db) {
-  const token = req.headers['x-admin-token'];
-  if (!token || token !== process.env.ADMIN_TOKEN) {
+  let autorizado = false;
+  try {
+    autorizado = tokenAdminValido(req.headers['x-admin-token']);
+  } catch (err) {
+    console.error('Error de configuración ADMIN_TOKEN:', err);
+    return res.status(500).json({ error: 'Servicio no disponible' });
+  }
+
+  if (!autorizado) {
     return res.status(401).json({ error: 'No autorizado' });
   }
 
   const snap = await db.collection('visitas_diarias').get();
   const mapa = {};
-  let total = { visitas: 0, unicos: 0 };
+  const total = { visitas: 0, unicos: 0 };
 
   snap.docs.forEach((doc) => {
     const datos = doc.data();
