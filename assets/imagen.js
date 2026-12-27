@@ -7,8 +7,9 @@ export const ESTILOS_IMAGEN = [
   {
     id: 'libre',
     nombre: 'Libre',
-    desc: 'Sin filtro fijo',
+    desc: 'Arte sin filtro fijo',
     icono: 'Sparkles',
+    preview: '/assets/estilos/libre.jpg',
     ejemploTitulo: 'Bosque mágico',
     ejemplo: 'Un bosque bioluminiscente con luciérnagas azules bajo un cielo estrellado',
   },
@@ -17,6 +18,7 @@ export const ESTILOS_IMAGEN = [
     nombre: 'Realista',
     desc: 'Fotografía 8K nítida',
     icono: 'Camera',
+    preview: '/assets/estilos/realista.jpg',
     ejemploTitulo: 'Volcán al atardecer',
     ejemplo: 'Paisaje realista de un volcán en El Salvador al atardecer con nubes doradas y lago cristalino',
   },
@@ -25,31 +27,35 @@ export const ESTILOS_IMAGEN = [
     nombre: 'Cine',
     desc: 'Escena de película',
     icono: 'Clapperboard',
-    ejemploTitulo: 'Gato astronauta',
-    ejemplo: 'Un gato astronauta flotando en el espacio con reflejos neón en su casco',
+    preview: '/assets/estilos/cine.jpg',
+    ejemploTitulo: 'Calle futurista',
+    ejemplo: 'Calle futurista de noche bajo la lluvia con reflejos neón turquesa y naranja estilo película',
   },
   {
     id: 'anime',
     nombre: 'Anime',
     desc: 'Ilustración vibrante',
     icono: 'Palette',
+    preview: '/assets/estilos/anime.jpg',
     ejemploTitulo: 'Ciudad anime',
-    ejemplo: 'Atardecer estilo anime sobre una ciudad luminosa con cielo rosado y nubes dramáticas',
+    ejemplo: 'Atardecer estilo anime sobre una ciudad luminosa con cielo rosado y faroles cálidos',
   },
   {
     id: '3d',
     nombre: '3D',
     desc: 'Render estilo Pixar',
     icono: 'Box',
-    ejemploTitulo: 'Robot barista',
-    ejemplo: 'Un pequeño robot amigable preparando café en una cafetería acogedora en miniatura',
+    preview: '/assets/estilos/3d.jpg',
+    ejemploTitulo: 'Robot 3D',
+    ejemplo: 'Un pequeño robot amigable sosteniendo una esfera luminosa azul en un taller acogedor',
   },
   {
     id: 'logo',
     nombre: 'Logo',
     desc: 'Vector minimalista',
     icono: 'PenTool',
-    ejemploTitulo: 'Logo cafetería',
+    preview: '/assets/estilos/logo.jpg',
+    ejemploTitulo: 'Logo moderno',
     ejemplo: 'Logo minimalista moderno de una cafetería salvadoreña con un grano de café y montañas',
   },
 ];
@@ -64,11 +70,62 @@ export function obtenerImagenSesion(id) {
   return imagenesEnSesion.get(id) || null;
 }
 
+export function describirCuotaImagen(info, planActivo) {
+  if (!info) {
+    const limite = planActivo?.tipo === 'mensual' ? 10 : planActivo?.tipo === 'semanal' ? 5 : 1;
+    return {
+      etiquetaPlan: planActivo?.tipo === 'mensual' ? 'Pase Mensual VIP · 30 días' : planActivo?.tipo === 'semanal' ? 'Pase Semanal · 7 días' : 'Plan Gratis · Prueba',
+      restantes: null,
+      limite,
+      corto: planActivo ? `${limite}/día` : '1 prueba',
+      detalle: planActivo ? `Hasta ${limite} imágenes IA al día · Se renueva a medianoche` : '1 imagen IA de prueba gratis',
+    };
+  }
+  const n = Math.max(0, Number(info.imagenesRestantes ?? 0));
+  const limite = Math.max(1, Number(info.limite ?? 1));
+  const tipo = info.plan || planActivo?.tipo || 'gratis';
+  const esMensual = tipo === 'mensual';
+  const esSemanal = tipo === 'semanal';
+  const etiquetaPlan = esMensual
+    ? 'Pase Mensual VIP · 30 días'
+    : esSemanal
+      ? 'Pase Semanal · 7 días'
+      : 'Plan Gratis · Prueba';
+
+  if (info.periodo === 'hoy') {
+    return {
+      etiquetaPlan,
+      restantes: n,
+      limite,
+      corto: `${n}/${limite} hoy`,
+      detalle:
+        n > 0
+          ? `Puedes generar ${n} ${n === 1 ? 'imagen más' : 'imágenes más'} hoy · Se renueva a medianoche en El Salvador`
+          : `Usaste tus ${limite} imágenes de hoy · Tu contador se reinicia a medianoche`,
+    };
+  }
+  return {
+    etiquetaPlan,
+    restantes: n,
+    limite,
+    corto: `${n}/${limite} prueba`,
+    detalle:
+      n > 0
+        ? 'Tienes 1 imagen gratis de prueba · Con pase obtienes 5/día (7 días) o 10/día (30 días)'
+        : 'Ya usaste tu prueba gratis · Activa Pase Semanal (5/día) o VIP (10/día)',
+  };
+}
+
 function crearMiniaturaEstilo(estilo, conCheck = false) {
   const thumb = el('div', '', `img-style-art style-${estilo.id}`);
+  const img = el('img');
+  img.src = estilo.preview;
+  img.alt = `Referencia visual estilo ${estilo.nombre}`;
+  img.loading = 'lazy';
+  img.decoding = 'async';
   const badge = el('span', '', 'img-style-badge');
   badge.append(icono(estilo.icono));
-  thumb.append(badge);
+  thumb.append(img, badge);
   if (conCheck) {
     const check = el('span', '', 'img-style-check');
     check.append(icono('Check'));
@@ -154,16 +211,37 @@ export function mostrarTarjetaImagen(destino, { id, imageUrl, prompt, estilo }, 
 
 export function abrirEstudioImagen({
   estadoInicial = '',
+  cuotaInicial = null,
+  planActivo = null,
   consultarEstado,
   alGenerar,
   abrirPlanes,
 }) {
   const destino = abrir('Crear imagen con IA · FLUX');
 
-  const cuotaBox = el('div', '', 'img-quota');
-  const cuotaIcon = icono('Sparkles');
-  const cuotaTexto = el('span', 'Consultando tu cuota de imágenes…');
-  cuotaBox.append(cuotaIcon, cuotaTexto);
+  // Contador visual de imágenes según el plan activo
+  const cuotaCard = el('div', '', 'img-quota-card');
+  const cuotaTop = el('div', '', 'img-quota-top');
+  const cuotaPlan = el('span', '', 'img-quota-plan');
+  const cuotaNum = el('strong', '', 'img-quota-num');
+  cuotaTop.append(cuotaPlan, cuotaNum);
+  const cuotaBarra = el('progress');
+  cuotaBarra.setAttribute('aria-label', 'Imágenes disponibles');
+  const cuotaDetalle = el('small', 'Consultando tu contador de imágenes…');
+  cuotaCard.append(cuotaTop, cuotaBarra, cuotaDetalle);
+
+  let sinCuota = false;
+  function pintarContador(info) {
+    const res = describirCuotaImagen(info, planActivo);
+    cuotaPlan.replaceChildren(icono(planActivo ? 'Crown' : 'Sparkles'), res.etiquetaPlan);
+    cuotaNum.textContent = res.restantes === null ? res.corto : `${res.restantes} / ${res.limite}`;
+    cuotaBarra.max = res.limite;
+    cuotaBarra.value = res.restantes === null ? res.limite : res.restantes;
+    cuotaDetalle.textContent = res.detalle;
+    sinCuota = res.restantes !== null && res.restantes <= 0;
+    cuotaCard.classList.toggle('empty-quota', sinCuota);
+  }
+  pintarContador(cuotaInicial);
 
   const label = el('label', 'Describe tu imagen en español');
   const entrada = el('textarea');
@@ -211,7 +289,6 @@ export function abrirEstudioImagen({
   const avisoError = el('p', '', 'error');
   avisoError.setAttribute('role', 'alert');
 
-  let sinCuota = false;
   const generarBtn = boton('Generar imagen', () => {
     if (sinCuota) {
       abrirPlanes();
@@ -248,47 +325,27 @@ export function abrirEstudioImagen({
   actualizarEstadoBoton();
 
   destino.append(
-    cuotaBox,
+    cuotaCard,
     label,
     ejemplosWrap,
     labelEstilo,
     estilosGrid,
     avisoError,
-    generarBtn,
-    el('small', 'Lumina optimiza tu descripción automáticamente para FLUX.1. Gratis: 1 prueba · Semanal: 5/día · VIP: 10/día.')
+    generarBtn
   );
   entrada.focus();
 
   consultarEstado()
     .then((info) => {
-      if (!cuotaBox.isConnected) return;
-      if (!info) {
-        cuotaTexto.textContent = '1 imagen gratis de prueba · Hasta 10/día con Pase VIP';
-        return;
-      }
-      const n = Number(info.imagenesRestantes ?? 0);
-      const limite = Number(info.limite ?? 1);
-      if (n <= 0) {
-        sinCuota = true;
-        cuotaBox.classList.add('empty-quota');
-        cuotaTexto.textContent =
-          info.periodo === 'hoy'
-            ? `Usaste tus ${limite} imágenes de hoy. Se renuevan a medianoche.`
-            : 'Ya usaste tu imagen gratis de prueba. Adquiere un pase para generar hasta 10 al día.';
-        actualizarEstadoBoton();
-      } else if (info.periodo === 'hoy') {
-        cuotaTexto.textContent = `Quedan ${n} de ${limite} imágenes hoy · ${info.plan === 'mensual' ? 'VIP' : 'Semanal'}`;
-      } else {
-        cuotaTexto.textContent = `Tienes ${n} imagen gratis de prueba disponible`;
-      }
+      if (!cuotaCard.isConnected) return;
+      if (info) pintarContador(info);
+      actualizarEstadoBoton();
     })
     .catch((err) => {
-      if (!cuotaBox.isConnected) return;
+      if (!cuotaCard.isConnected) return;
       if (err?.codigo === 'pase_vencido' || err?.codigo === 'pase_invalido') {
-        cuotaBox.classList.add('empty-quota');
-        cuotaTexto.textContent = err.message;
-      } else {
-        cuotaTexto.textContent = 'Listo para generar · FLUX.1';
+        cuotaCard.classList.add('empty-quota');
+        cuotaDetalle.textContent = err.message;
       }
     });
 }
@@ -314,7 +371,7 @@ export function pintarCargandoImagen(content, descripcion) {
 
 export function mostrarEjemplosEstilos(alProbar) {
   const destino = abrir('Estilos de Lumina Imagen · FLUX');
-  destino.append(el('p', 'Toca cualquier tarjeta para abrir el estudio con ese estilo visual listo y un ejemplo editable.'));
+  destino.append(el('p', 'Cada tarjeta muestra una referencia real del estilo. Toca cualquiera para probarla o editarla.'));
 
   const galeria = el('div', '', 'img-showcase');
   for (const st of ESTILOS_IMAGEN) {
@@ -335,7 +392,7 @@ export function mostrarEjemplosEstilos(alProbar) {
 
   destino.append(
     galeria,
-    el('small', 'Gratis: 1 imagen de prueba · Pase Semanal: 5/día · Pase Mensual VIP: 10/día.'),
+    el('small', 'Gratis: 1 imagen de prueba · Pase Semanal (7 días): 5/día · Pase Mensual VIP (30 días): 10/día.'),
     boton('Abrir estudio de imágenes', () => {
       modal.close();
       alProbar('');

@@ -26,6 +26,51 @@ export const plantillas = [
   }
 ];
 
+export const plantillasExtra = [
+  {
+    icono:'FileText', titulo:'Crear PDF o Word', descripcion:'Informe, ensayo o carta lista para bajar',
+    campo:'¿Sobre qué tema necesitas tu documento?', ejemplo:'Informe de avances del trimestre con objetivos logrados y próximos pasos',
+    opcion:'Formato', opciones:['PDF','Word'],
+    pista:'Ej. Tono profesional, extensión media, incluye una tabla resumen.',
+    pedido:(tema,formato)=>'Crea un documento '+formato+' profesional y listo para descargar sobre:\n'+tema+
+      '\nUsa un título principal (#), subtítulos claros (##), redacción natural y listas o tablas si ayudan.'
+  },
+  {
+    icono:'Calculator', titulo:'Cotización o Excel', descripcion:'Presupuesto o tabla lista en .xlsx / PDF',
+    campo:'¿Qué conceptos o productos quieres incluir?', ejemplo:'Diseño de logo $45, manejo de redes 1 mes $80 y 10 publicaciones extra $35',
+    opcion:'Formato', opciones:['Excel','PDF'],
+    pista:'Ej. Moneda en USD, incluye columna de subtotal y total final.',
+    pedido:(tema,formato)=>'Prepara una cotización o presupuesto en '+formato+' listo para descargar con estos datos:\n'+tema+
+      '\nIncluye una tabla Markdown limpia con encabezados, cantidades, precios numéricos claros y un resumen de condiciones.'
+  },
+  {
+    icono:'Mail', titulo:'CV o correo laboral', descripcion:'Destaca en trabajo o entrevistas',
+    campo:'¿Qué puesto o situación quieres redactar?', ejemplo:'Correo para postularme al puesto de asistente administrativo con 2 años de experiencia',
+    opcion:'Tipo', opciones:['Currículum Word','Correo formal','Carta de presentación'],
+    pista:'Ej. Menciona disponibilidad inmediata y manejo de Excel.',
+    pedido:(tema,tipo)=>'Redacta un '+tipo.toLowerCase()+' claro, humano y profesional con esta información:\n'+tema+
+      '\nEntrega el documento estructurado y listo para usar o descargar sin rellenos innecesarios.'
+  }
+];
+
+export const atajosDiarios = {
+  estudio: [
+    ['GraduationCap','Guía de estudio PDF','Resumen claro y preguntas de repaso','Crea un PDF con una guía de estudio clara, ejemplos sencillos y 5 preguntas de práctica con respuestas sobre: ','profesor'],
+    ['Calculator','Resolver paso a paso','Entiende cada fórmula y operación','Explícame paso a paso y de forma muy clara cómo resolver este ejercicio: ','profesor'],
+    ['ClipboardList','Simulador de examen','Practica antes de tu prueba','Hazme un examen de práctica de 5 preguntas, una por una, evaluando cada respuesta sobre: ','profesor']
+  ],
+  trabajo: [
+    ['FileText','Informe ejecutivo PDF','Listo para presentar o enviar','Crea un informe ejecutivo en PDF bien estructurado con resumen, puntos clave y tabla de próximos pasos sobre: ','general'],
+    ['PencilLine','Currículum en Word','Editable y listo para postular','Crea un currículum profesional en Word (.docx) limpio y moderno con esta información: ','redactor'],
+    ['Mail','Correo profesional','Claro, cortés y sin rodeos','Redacta un correo laboral claro, natural y listo para enviar sobre: ','redactor']
+  ],
+  negocio: [
+    ['Calculator','Cotización en PDF','Tabla de precios lista para cliente','Crea una cotización profesional en PDF con tabla de conceptos, totales en USD y condiciones para: ','negocios'],
+    ['FileSpreadsheet','Control en Excel','Gastos, ventas o inventario .xlsx','Crea una hoja de Excel (.xlsx) organizada con tabla clara y números limpios para llevar el control de: ','negocios'],
+    ['Megaphone','Vender por WhatsApp','Mensaje atractivo que convierte','Redacta un mensaje breve y persuasivo para vender por WhatsApp e Instagram lo siguiente: ','negocios']
+  ]
+};
+
 export function componer(guia,tema,opcion,detalle='') {
   if(!tema.trim() || !guia.opciones.includes(opcion))return '';
   const extra=detalle.trim();

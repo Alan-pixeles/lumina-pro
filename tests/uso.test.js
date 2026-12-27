@@ -27,7 +27,7 @@ const crear = async (db, ip) => {
 const operacion = (tipo='gratis',huella=randomUUID()) => ({tipo,huella,fecha,operacion:randomUUID()});
 
 test('El servidor decide el modelo, el adjunto y la longitud con el plan verificado', async () => {
-  for (const [tipo,tope] of [['gratis',800],['semanal',2000],['mensual',4000]]) {
+  for (const [tipo,tope] of [['gratis',2400],['semanal',4096],['mensual',8192]]) {
     const corto = await preparar(datos('Hola'),tipo);
     const largo = await preparar(datos('Explícame paso a paso cómo construir un sitio'),tipo);
     assert.equal(largo.generationConfig.maxOutputTokens,tope);
@@ -224,6 +224,6 @@ test('Los motores de pago usan su propia configuración y admiten una respuesta 
     });
     assert.equal(res.modelo,model);
     assert(llamada.url.includes(model));
-    assert.deepEqual(llamada.config,{maxOutputTokens:4000,thinkingConfig:{thinkingLevel:nivel}});
+    assert.deepEqual(llamada.config,{maxOutputTokens:8192,thinkingConfig:{thinkingLevel:nivel}});
   }
 });

@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0a0c14">
-  <title>Lumina Pro 4.8 · Asistente de IA</title>
+  <title>Lumina Pro · Tu asistente de IA diario para estudio, trabajo y negocio</title>
+  <meta name="description" content="Chatea con IA natural en español, crea archivos PDF, Word y Excel listos para descargar, genera imágenes FLUX, organiza tus notas y responde mensajes en segundos.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lumina Pro · Asistente de IA para estudio, trabajo y negocio">
+  <meta property="og:description" content="Crea PDFs, Word y Excel descargables al instante, genera imágenes con IA FLUX, organiza planes y obtén respuestas claras cada día.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/lumina.svg">
   <link rel="stylesheet" href="/assets/app.css">
@@ -47,9 +52,9 @@
     <div id="scroll">
       <section id="welcome" class="general">
         <div id="hero"><img src="/assets/lumina.svg" alt="Lumina Pro" width="82" height="82"></div>
-        <div class="eyebrow">Lumina Pro · 4.8</div>
+        <div class="eyebrow">Lumina Pro · Estudio, trabajo y negocio</div>
         <h1 id="title">¿Qué tienes <em>en mente?</em></h1>
-        <p id="subtitle" hidden>Pregunta, busca en internet o crea un documento.</p>
+        <p id="subtitle" hidden>Pregunta, crea archivos PDF/Word/Excel o genera imágenes con IA.</p>
         <div id="toolsHome">
           <section id="replyHome" aria-label="¿Qué respondo?">
             <div class="plan-copy">
@@ -76,18 +81,31 @@
           </section>
           <section id="imageHome" aria-label="Crear imagen con IA">
             <div class="plan-copy">
-              <h2>Crear imagen con IA <small class="flux-pill">FLUX.1</small></h2>
-              <p>Describe tu idea en español y genera arte, fotos o logos en segundos.</p>
+              <h2>Crear imagen IA <small class="flux-pill">FLUX.1</small><small id="imageQuotaHome" class="flux-counter" hidden></small></h2>
+              <p>Genera fotos, arte 3D, anime o logos en segundos.</p>
+              <div class="start-buttons">
+                <button id="startImage" data-icon="WandSparkles">Crear imagen</button>
+                <button id="demoImage">Ver estilos</button>
+              </div>
             </div>
-            <div class="start-buttons">
-              <button id="startImage" data-icon="WandSparkles">Crear imagen</button>
-              <button id="demoImage">Ver estilos</button>
+          </section>
+          <section id="docHome" aria-label="Crear archivos PDF, Word y Excel">
+            <div class="plan-copy">
+              <h2>Crear archivos <small class="doc-pill">PDF · Word · Excel</small></h2>
+              <p>Guías, CV, cotizaciones y tablas listas para descargar.</p>
+              <div class="start-buttons">
+                <button id="startDoc" data-icon="FileText">Crear archivo</button>
+                <button id="quickExcel">Tabla Excel</button>
+              </div>
             </div>
           </section>
         </div>
         <div id="atajos" class="segmentos" role="group" aria-label="Formas de empezar">
           <button id="guias" aria-pressed="true" aria-controls="ideas" data-icon="Layers">Plantillas</button>
-          <button id="rapidas" aria-pressed="false" aria-controls="ideas" data-icon="Lightbulb">Ideas rápidas</button>
+          <button id="catEstudio" aria-pressed="false" aria-controls="ideas" data-icon="GraduationCap">Estudio</button>
+          <button id="catTrabajo" aria-pressed="false" aria-controls="ideas" data-icon="ClipboardList">Trabajo</button>
+          <button id="catNegocio" aria-pressed="false" aria-controls="ideas" data-icon="ChartNoAxesCombined">Negocio</button>
+          <button id="rapidas" aria-pressed="false" aria-controls="ideas" data-icon="Lightbulb">Ideas</button>
         </div>
         <div id="ideas"></div>
       </section>

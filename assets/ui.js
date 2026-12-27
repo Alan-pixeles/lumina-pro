@@ -1,6 +1,8 @@
 import {tonosRespuesta} from './respuestas.js';
 import {textoPlan} from './tareas.js';
 import { escuchar, detenerLectura } from "./lectura.js";
+import { crearTarjetaArchivo } from './archivos.js';
+import { infoLenguaje, crearLogoLenguaje, renderizarCodigoColoreado, descargarArchivoCodigo } from './codigo.js';
 window.addEventListener("pagehide",detenerLectura);
 export const $ = id => document.getElementById(id);
 export function el(tag,text,clase) {
@@ -87,12 +89,23 @@ function probar(codigo,lenguaje) {
 }
 
 function bloque(parent,codigo,lenguaje,soloVista) {
-  const box=el('div','','block'), bar=el('div','','actions'), pre=el('pre');
-  bar.append(el('strong',lenguaje||'código'),el('span','','spacer'),boton('Copiar',()=>copiar(codigo),'Copy'));
+  const info=infoLenguaje(lenguaje,codigo);
+  const box=el('div','','block'), bar=el('div','','actions'), pre=el('pre'), codeEl=el('code');
+  const numLineas=renderizarCodigoColoreado(codeEl,codigo,info);
+  const langBox=el('div','','code-lang');
+  const dots=el('span','','code-dots');
+  dots.setAttribute('aria-hidden','true');
+  dots.append(el('i'),el('i'),el('i'));
+  langBox.append(dots,crearLogoLenguaje(info),el('strong',info.nombre),el('span',numLineas+(numLineas===1?' línea':' líneas'),'code-lines-pill'));
+  bar.append(langBox,el('span','','spacer'));
   if (['html','htm','js','javascript','svg'].includes(lenguaje)||/^\s*<(!doctype html|html)/i.test(codigo)) {
-    bar.append(boton('Probar',()=>probar(codigo,lenguaje),'Play'));
+    bar.append(boton('Probar',()=>probar(codigo,lenguaje),'Play','code-run-btn'));
   }
-  pre.append(el('code',codigo));
+  bar.append(
+    boton('Copiar',()=>copiar(codigo),'Copy'),
+    boton('.'+info.ext,()=>descargarArchivoCodigo(codigo,info),'Download')
+  );
+  pre.append(codeEl);
   if(!soloVista)box.append(bar);
   box.append(pre);
   parent.append(box);
@@ -247,7 +260,7 @@ export function mostrarRespuestas(destino,opciones){
   seleccionar(0);
 }
 
-export function respuesta(destino,original,plan,guardar) {
+export function respuesta(destino,original,plan,guardar,opciones={}) {
   const texto=()=>plan?textoPlan(plan):original;
   if(plan){
     destino.replaceChildren();destino.className='answer';
@@ -275,7 +288,24 @@ export function respuesta(destino,original,plan,guardar) {
       boton('Respuesta original',()=>exportar(texto()),'FileText'));
   },'Download');
   fila.append(copia,leer,editar,descargar);
+
+  if(!plan && opciones.formatoArchivo) {
+    const tarjeta=crearTarjetaArchivo(texto(),opciones.formatoArchivo,()=>editar.click());
+    destino.append(tarjeta);
+  }
   destino.after(fila);
+  if(!plan && typeof opciones.onSeguir==='function') {
+    const sugerencias=el('div','','followups');
+    const acciones=[
+      ['Más corto','Resume tu respuesta anterior en puntos más cortos y directos.','Zap'],
+      ['Dame un ejemplo','Dame un ejemplo práctico y real de lo que acabas de explicar.','Sparkles'],
+      ...(!opciones.formatoArchivo?[['Pasar a PDF','Organiza la respuesta anterior como un documento PDF limpio con título (#) y secciones listas para descargar.','FileText']]:[])
+    ];
+    for(const [etiqueta,pedido,ic] of acciones) {
+      sugerencias.append(boton(etiqueta,()=>opciones.onSeguir(pedido),ic,'followup-chip'));
+    }
+    fila.after(sugerencias);
+  }
 }
 
 function editarCopia(original,borrador,guardar){

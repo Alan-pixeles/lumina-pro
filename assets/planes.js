@@ -12,9 +12,9 @@ export function modeloActual(id) {
 }
 
 export const planes = {
-  gratis:  { nombre: 'Gratis',      diarias: null, imagenes: 1,  salida: 800,  archivo: 500000,  entrada: 6000,  contexto: 5000 },
-  semanal: { precio: 1, nombre: 'Semanal',     diarias: 30,   imagenes: 5,  salida: 2000, archivo: 3000000, entrada: 18000, contexto: 12000 },
-  mensual: { precio: 2.5, nombre: 'Mensual VIP', diarias: 60,   imagenes: 10, salida: 4000, archivo: 3000000, entrada: 36000, contexto: 22000 }
+  gratis:  { nombre: 'Gratis',      diarias: null, imagenes: 1,  salida: 2400, archivo: 500000,  entrada: 6000,  contexto: 5000 },
+  semanal: { precio: 1, nombre: 'Semanal',     diarias: 30,   imagenes: 5,  salida: 4096, archivo: 3000000, entrada: 18000, contexto: 12000 },
+  mensual: { precio: 2.5, nombre: 'Mensual VIP', diarias: 60,   imagenes: 10, salida: 8192, archivo: 3000000, entrada: 36000, contexto: 22000 }
 };
 
 export const fechaLocal = ms => new Intl.DateTimeFormat('en-CA', {

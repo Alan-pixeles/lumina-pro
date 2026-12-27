@@ -2,18 +2,19 @@ import {ejemploRespuesta,separarRespuestas,reducirCaptura} from './respuestas.js
 import {guardarAvance,limpiarAvance,planLocal,conAvance,notaEjemplo,planEjemplo,separarPlan,ultimoPendiente} from './tareas.js';
 import {vozValida,tonos} from './voz.js';
 import { detenerLectura } from "./lectura.js";
-import { plantillas, componer } from './plantillas.js';
+import { plantillas, plantillasExtra, atajosDiarios, componer } from './plantillas.js';
 import {dictar} from './dictado.js';
 import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta, mostrarPlan, mostrarRespuestas } from './ui.js';
 import { preferencias, elegirVoz } from './recuerdos.js';
 import { opcionesValidas, recordar, sugerir, largoRecuerdo, maxRecuerdos } from './memoria.js';
 import { entrar, miCuenta, instalarApp, contacto } from './cuenta.js';
-import { modelos, roles, contexto, recibir } from './conversacion.js';
+import { modelos, proximosModelos, roles, contexto, recibir } from './conversacion.js';
 
 import {vencePronto,plazo} from './negocio.js';
 import { LITE, modeloActual, planes as niveles, fechaLocal } from './planes.js';
 import { siguienteSaludo } from './bienvenida.js';
-import { abrirEstudioImagen, mostrarEjemplosEstilos, mostrarTarjetaImagen, pintarCargandoImagen, registrarImagenEnSesion } from './imagen.js';
+import { abrirEstudioImagen, describirCuotaImagen, mostrarEjemplosEstilos, mostrarTarjetaImagen, pintarCargandoImagen, registrarImagenEnSesion } from './imagen.js';
+import { abrirEstudioArchivos, detectarFormatoArchivo } from './archivos.js';
 
 const finPiloto=Number(document.querySelector('meta[name="lumina-piloto"]')?.content);
 if(finPiloto){
@@ -251,13 +252,15 @@ $('demoPlan').onclick=()=>{
   panel.append(muestra,boton('Crear mi plan',iniciarPlan,'ListChecks','primary'));
 };
 
-let usarGuias=true;
-function elegirInicio(guias){
-  usarGuias=guias;
+let modoInicio='guias';
+const botonesInicio={guias:'guias',estudio:'catEstudio',trabajo:'catTrabajo',negocio:'catNegocio',rapidas:'rapidas'};
+function elegirInicio(modo){
+  modoInicio=modo;
   pintarInicio();
 }
-$('guias').onclick=()=>elegirInicio(true);
-$('rapidas').onclick=()=>elegirInicio(false);
+for(const [clave,id] of Object.entries(botonesInicio)) {
+  $(id).onclick=()=>elegirInicio(clave);
+}
 
 function prepararMensaje(texto,revisar=false){
   if(texto.length>prompt.maxLength)return toast('El mensaje es demasiado largo. Acorta el texto antes de continuar.');
@@ -299,24 +302,25 @@ function abrirGuia(guia){
   panel.append(campo(guia.campo,tema),pie,campo(guia.opcion,opcion),campo('Detalles opcionales',detalle),revisar);
 }
 
-let saludoActual={inicio:'¿Qué tienes ',enfasis:'en mente?',subtitulo:'Pregunta, genera imágenes con IA FLUX, organiza tus notas o responde mensajes.'};
+let saludoActual={inicio:'¿Qué tienes ',enfasis:'en mente?',subtitulo:'Pregunta, crea archivos PDF/Word/Excel o genera imágenes con IA.'};
 function rotarSaludo(){
   saludoActual=siguienteSaludo({recurrente:lista().length>0||!!pago()});
   pintarInicio();
 }
 function pintarInicio(){
   const [,,,inicio,fin,ideas]=roles[rol];
-  const guiado=rol==='general' && usarGuias;
-  $('welcome').classList.toggle('general',rol==='general');
-  $('toolsHome').hidden=rol!=='general';
-  $('planHome').hidden=rol!=='general';
-  if(rol!=='general' && organizando)organizar(false);
-  $('atajos').hidden=rol!=='general';
+  const esGeneral=rol==='general';
+  $('welcome').classList.toggle('general',esGeneral);
+  $('toolsHome').hidden=!esGeneral;
+  $('planHome').hidden=!esGeneral;
+  if(!esGeneral && organizando)organizar(false);
+  $('atajos').hidden=!esGeneral;
   $('subtitle').hidden=false;
   $('subtitle').textContent=saludoActual.subtitulo;
-  $('guias').setAttribute('aria-pressed',String(usarGuias));
-  $('rapidas').setAttribute('aria-pressed',String(!usarGuias));
-  if(rol==='general'){
+  for(const [clave,id] of Object.entries(botonesInicio)) {
+    $(id).setAttribute('aria-pressed',String(modoInicio===clave));
+  }
+  if(esGeneral){
     $('title').replaceChildren(saludoActual.inicio,el('em',saludoActual.enfasis));
   }else{
     $('title').replaceChildren(inicio+' ',el('em',fin));
@@ -330,8 +334,17 @@ function pintarInicio(){
     iq.append(icono(icon));arrow.classList.add('arrow');
     b.append(iq,arrow,el('strong',titulo),el('span',desc));destino.append(b);
   }
-  if(guiado) {
-    for(const guia of plantillas)tarjeta(guia.icono,guia.titulo,guia.descripcion,()=>abrirGuia(guia));
+  if(esGeneral && modoInicio==='guias') {
+    for(const guia of [...plantillas,...plantillasExtra])tarjeta(guia.icono,guia.titulo,guia.descripcion,()=>abrirGuia(guia));
+  }else if(esGeneral && atajosDiarios[modoInicio]) {
+    for(const [icon,titulo,desc,texto,rolSugerido] of atajosDiarios[modoInicio]){
+      tarjeta(icon,titulo,desc,()=>{
+        if(rolSugerido && Object.hasOwn(roles,rolSugerido) && rol!==rolSugerido){
+          rol=rolSugerido;guardar('lumina_selected_role',rol);selectores();
+        }
+        prepararMensaje(texto);
+      });
+    }
   }else{
     for(const [icon,titulo,desc,texto] of ideas){
       tarjeta(icon,titulo,desc,()=>{
@@ -373,7 +386,20 @@ function opciones(esModelo) {
     } else if(activo)b.append(icono('Check'));
     panel.append(b);
   }
-  if(esModelo)panel.append(el('small','Si un modelo llega al límite interno o no está disponible, Lumina puede responder con Lite y te lo indicará.'));
+  if(esModelo) {
+    for(const [nombre,icon,desc] of proximosModelos) {
+      const b=boton('',()=>{
+        toast(nombre+' llegará pronto para llevar tus proyectos al siguiente nivel.');
+      },null,'pick upcoming');
+      b.setAttribute('aria-disabled','true');
+      const art=el('i','','art');art.append(icono(icon));
+      const label=el('span');label.append(el('b',nombre),el('small',desc));
+      const marca=el('span','Próximamente','soon-pill');marca.prepend(icono('Clock3'));
+      b.append(art,label,marca);
+      panel.append(b);
+    }
+    panel.append(el('small','Si un modelo llega al límite interno o no está disponible, Lumina puede responder con Lite y te lo indicará.'));
+  }
 }
 $('model').onclick=()=>opciones(true);
 $('role').onclick=()=>opciones(false);
@@ -561,6 +587,7 @@ function sincronizar() {
       actualizar();$('notice').hidden=!pausa;
       if(pausa)$('noticeText').textContent=datos.pausado?'Consultas en pausa. Contacta con soporte.':'Pase en pausa. Contacta con soporte.';
       if(!visita){visita=true;post('visitas',{}).catch(()=>{});}
+      refrescarCuotaImagen();
       return true;
     }catch(err){
       if(err.codigo==='cuenta_sesion') {
@@ -580,20 +607,70 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('online',sincronizar);
 
+let cuotaImagen=null;
+function actualizarCuotaImagenUI() {
+  const vip=pago();
+  const res=describirCuotaImagen(cuotaImagen,vip);
+  const pill=$('imageQuotaHome');
+  if(pill){
+    pill.textContent=res.restantes===null?res.corto:res.restantes+'/'+res.limite+(cuotaImagen?.periodo==='hoy'?' hoy':' prueba');
+    pill.classList.toggle('agotado',res.restantes!==null&&res.restantes<=0);
+    pill.hidden=false;
+  }
+  $('genImage').title='Crear imagen IA (FLUX) · '+(res.restantes===null?res.corto:res.restantes+' de '+res.limite+(cuotaImagen?.periodo==='hoy'?' hoy':' disponibles'));
+}
+async function refrescarCuotaImagen() {
+  if(!enlace||pausa)return null;
+  try {
+    const info=await post('imagen',{accion:'estado',deviceId,clave:pago()?.clave,conPase:!!pago()});
+    if(info?.ok){cuotaImagen=info;actualizarCuotaImagenUI();}
+    return info;
+  } catch {
+    actualizarCuotaImagenUI();
+    return null;
+  }
+}
+
 function pintarUso(tarjeta) {
   const vip=pago(), hoy=restantes(vip);
+  const imgInfo=describirCuotaImagen(cuotaImagen,vip);
   tarjeta.replaceChildren();
   const cabecera=el('div','','usage-top');
-  const nombre=vip?vip.nombre:'Lumina Lite';
-  const leyenda=pausa?'En pausa':vip?(hoy===null?'Pase activo':'Quedan '+hoy+' de '+niveles[vip.tipo].diarias):
-    saldo===null?'Actualizando…':saldo+(saldo===1?' crédito':' créditos');
-  cabecera.append(el('b',nombre),el('strong',leyenda));
+  const nombre=vip?vip.nombre:'Lumina Lite · Gratis';
+  const dias=vip?Math.max(1,Math.ceil((plan.expiraEn-Date.now())/86400000)):0;
+  const estadoPlan=pausa?'En pausa':vip?'Activo · '+dias+(dias===1?' día restante':' días restantes'):'Cuenta gratuita';
+  cabecera.append(el('b',nombre),el('strong',estadoPlan));
   tarjeta.append(cabecera);
-  if(!pausa && vip && hoy!==null) {
-    const barra=el('progress');barra.max=niveles[vip.tipo].diarias;barra.value=hoy;
-    barra.setAttribute('aria-label','Consultas disponibles hoy');tarjeta.append(barra);
+
+  if(!pausa) {
+    const medidores=el('div','','usage-meters');
+    // Medidor 1: Consultas IA
+    const mChat=el('div','','meter-box');
+    const hChat=el('div','','meter-head');
+    const lChat=el('span');lChat.append(icono('Zap'),'Consultas IA');
+    const maxChat=vip?niveles[vip.tipo].diarias:5;
+    const valChat=vip?(hoy===null?maxChat:hoy):(saldo===null?0:Math.min(maxChat,saldo));
+    const txtChat=vip?(hoy===null?maxChat+' / día':hoy+' / '+maxChat+' hoy'):(saldo===null?'…':saldo+(saldo===1?' crédito':' créditos'));
+    hChat.append(lChat,el('strong',txtChat));
+    const bChat=el('progress');bChat.max=maxChat;bChat.value=valChat;
+    bChat.setAttribute('aria-label','Consultas IA disponibles');
+    mChat.append(hChat,bChat);
+
+    // Medidor 2: Imágenes FLUX
+    const mImg=el('div','','meter-box img-meter');
+    const hImg=el('div','','meter-head');
+    const lImg=el('span');lImg.append(icono('WandSparkles'),'Imágenes FLUX');
+    const txtImg=imgInfo.restantes===null?imgInfo.corto:imgInfo.restantes+' / '+imgInfo.limite+(cuotaImagen?.periodo==='hoy'?' hoy':' prueba');
+    hImg.append(lImg,el('strong',txtImg));
+    const bImg=el('progress');bImg.max=imgInfo.limite;bImg.value=imgInfo.restantes===null?imgInfo.limite:imgInfo.restantes;
+    bImg.setAttribute('aria-label','Imágenes IA disponibles');
+    mImg.append(hImg,bImg);
+
+    medidores.append(mChat,mImg);
+    tarjeta.append(medidores);
   }
-  tarjeta.append(el('small',pausa?'Contacta con soporte y comparte tu referencia para revisar la pausa.':vip?'Consultas e imágenes IA disponibles hasta medianoche en El Salvador. Tu pase vence el '+new Date(plan.expiraEn).toLocaleString('es-SV',{timeZone:'America/El_Salvador',dateStyle:'medium',timeStyle:'short'})+' (El Salvador).':
+
+  tarjeta.append(el('small',pausa?'Contacta con soporte y comparte tu referencia para revisar la pausa.':vip?'Tu cupo diario de consultas e imágenes se renueva a medianoche en El Salvador. Vence el '+new Date(plan.expiraEn).toLocaleString('es-SV',{timeZone:'America/El_Salvador',dateStyle:'medium',timeStyle:'short'})+'.':
     '5 créditos iniciales · 1 imagen IA de prueba · 7 especialidades · Archivos de hasta 500 KB'));
   const id=el('div','','device');
   id.append(el('span','ID de dispositivo'),el('b',deviceId));
@@ -606,26 +683,82 @@ function pintarUso(tarjeta) {
 }
 
 function planes() {
-  menu(false);abrir('Pases de Lumina Pro');
+  menu(false);abrir('Pases de Lumina Pro',true);
   const tarjeta=el('div','','usage');
   pintarUso(tarjeta);
   panel.append(tarjeta);
-  if (sesion) sesion.then(() => { if(tarjeta.isConnected) pintarUso(tarjeta); });
+  const actualizarTarjeta=async()=>{
+    if(sesion) await sesion;
+    await refrescarCuotaImagen();
+    if(tarjeta.isConnected) pintarUso(tarjeta);
+  };
+  actualizarTarjeta();
 
-  panel.append(el('p','Ambos pases incluyen los tres modelos, generación de imágenes FLUX, prioridad y archivos de hasta 3 MB. Pídelos por WhatsApp.'));
-  for(const [tipo,dias,monto] of [['semanal',7,'1.00'],['mensual',30,'2.50']]) {
-    const {nombre,diarias,imagenes}=niveles[tipo];
-    const compra=boton('',()=>{
-      const msg='Hola Lumina Pro, quiero el pase '+nombre+' de '+dias+' días ($'+monto+' USD) para el dispositivo '+deviceId+'.';
+  const catalogo=[
+    {
+      tipo:'semanal',dias:7,monto:'1.00',vip:false,
+      badge:'Flexible',iconoBadge:'Zap',
+      subtitulo:'Ideal para tareas, proyectos cortos y pruebas intensivas.',
+      ahorro:'',
+      beneficios:[
+        '30 consultas IA al día (Lite, Flash y Pro)',
+        '5 imágenes IA FLUX al día (hasta 35 en 7 días)',
+        'Archivos PDF, Word y Excel hasta 3 MB',
+        'Prioridad de respuesta y búsqueda web'
+      ],
+      cta:'Pedir Pase Semanal'
+    },
+    {
+      tipo:'mensual',dias:30,monto:'2.50',vip:true,
+      badge:'Más popular',iconoBadge:'Crown',
+      subtitulo:'Máxima capacidad diaria para estudio, trabajo y diseño.',
+      ahorro:'Ahorra 38%',
+      beneficios:[
+        '60 consultas IA al día (doble capacidad)',
+        '10 imágenes IA FLUX al día (hasta 300 al mes)',
+        'Respuestas más largas y mayor contexto',
+        'Archivos hasta 3 MB + prioridad máxima'
+      ],
+      cta:'Pedir Pase Mensual VIP'
+    }
+  ];
+
+  const grid=el('div','','plan-grid');
+  for(const item of catalogo) {
+    const {nombre}=niveles[item.tipo];
+    const card=el('section','',item.vip?'plan-card vip':'plan-card');
+    const head=el('div','','plan-card-head');
+    const titleBox=el('div','','plan-card-title');
+    titleBox.append(el('h3',nombre),el('span',item.subtitulo));
+    const badge=el('span',item.badge,'plan-badge');
+    badge.prepend(icono(item.iconoBadge));
+    head.append(titleBox,badge);
+
+    const precio=el('div','','plan-price-row');
+    precio.append(el('strong','$'+item.monto),el('small','USD / '+item.dias+' días'));
+    if(item.ahorro) precio.append(el('span',item.ahorro,'plan-save'));
+
+    const listaBenef=el('ul','','plan-features');
+    for(const texto of item.beneficios) {
+      const li=el('li');
+      li.append(icono('Check'),el('span',texto));
+      listaBenef.append(li);
+    }
+
+    const cta=boton(item.cta,()=>{
+      const msg='Hola Lumina Pro, quiero el pase '+nombre+' de '+item.dias+' días ($'+item.monto+' USD) para el dispositivo '+deviceId+'.';
       window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
-    },null,'price');
-    const etiqueta=el('span',nombre+' · '+dias+' días');
-    etiqueta.append(el('small',diarias+' consultas y '+imagenes+' imágenes IA al día'));
-    compra.append(etiqueta,el('strong','$'+monto),icono('ArrowUpRight'));panel.append(compra);
+    },'ArrowUpRight',item.vip?'plan-cta primary':'plan-cta');
+
+    card.append(head,precio,listaBenef,cta);
+    grid.append(card);
   }
+  panel.append(grid);
+
+  const cajaActivar=el('div','','activate-box');
   const campo=el('input');
   campo.type='password';campo.autocomplete='off';campo.maxLength=90;campo.spellcheck=false;
-  campo.autocapitalize='off';campo.placeholder='Escribe o pega tu clave';
+  campo.autocapitalize='off';campo.placeholder='Escribe o pega tu clave (ej. LP7-… o LP30-…)';
   const ver=boton('Mostrar',()=>{
     const visible=campo.type==='text';
     campo.type=visible?'password':'text';
@@ -635,7 +768,7 @@ function planes() {
   ver.setAttribute('aria-pressed','false');
   const entrada=el('div','','clave');entrada.append(campo,ver);
   const msg=el('p','','error');msg.setAttribute('role','alert');
-  const label=el('label','¿Ya tienes una clave?');campo.id='clave-pase';label.htmlFor=campo.id;
+  const label=el('label','¿Ya tienes una clave de acceso?');campo.id='clave-pase';label.htmlFor=campo.id;
   const btn=boton('Activar pase',async()=>{
     if(!campo.value.trim()) {campo.focus();return;}
     btn.disabled=true;campo.readOnly=true;msg.textContent='';btn.textContent='Verificando…';
@@ -646,7 +779,7 @@ function planes() {
       if(!data.ok||(!cuenta&&!data.clave)) throw new Error('No se pudo activar el pase.');
       vencido=false;ocultado='';plan={...data,activadoEn:Date.now()};
       const ok=!!cuenta||guardar(PLAN,JSON.stringify(plan));
-      uso=null;actualizar();campo.value='';if (campo.isConnected) modal.close();
+      uso=null;cuotaImagen=null;actualizar();actualizarCuotaImagenUI();campo.value='';if (campo.isConnected) modal.close();
       sincronizar();
       toast(ok?'Pase activo hasta el '+new Date(plan.expiraEn).toLocaleDateString('es-SV'):'Pase activo. Conserva tu clave para volver a ingresar.');
     }catch(err){
@@ -656,7 +789,10 @@ function planes() {
     }
   },'Check','primary');
   campo.onkeydown=e=>{if(e.key==='Enter')btn.click();};
-  panel.append(el('hr'),label,entrada,btn,msg);
+  const filaActivar=el('div','','activate-row');
+  filaActivar.append(entrada,btn);
+  cajaActivar.append(label,filaActivar,msg);
+  panel.append(cajaActivar);
 }
 $('balance').onclick=$('plans').onclick=planes;
 $('invite').onclick=async()=>{
@@ -754,7 +890,18 @@ function mostrarRespuesta(content,chat,indice){
   const opciones=m.respuestas && separarRespuestas(m.texto);
   if(opciones)return mostrarRespuestas(content,opciones);
   const plan=m.plan && planLocal(m.texto,chat.id,indice);
-  respuesta(content,m.texto||'',plan,p=>guardarAvance(chat.id,indice,p));
+  const previa=chat.mensajes[indice-1]?.role==='user'?chat.mensajes[indice-1].texto:'';
+  const formatoArchivo=!plan?detectarFormatoArchivo(previa,m.texto||''):null;
+  const esUltima=indice===chat.mensajes.length-1;
+  respuesta(content,m.texto||'',plan,p=>guardarAvance(chat.id,indice,p),{
+    formatoArchivo,
+    onSeguir:esUltima?(textoSeguir=>{
+      if(peticion||leyendo)return;
+      prompt.value=textoSeguir;
+      ajustar();
+      enviar();
+    }):null
+  });
 }
 function mostrarChat(chat) {
   if (peticion) return toast('Espera a que termine la respuesta.');
@@ -864,7 +1011,7 @@ function ocupado(v) {
   $('send').setAttribute('aria-label',v?'Detener respuesta':'Enviar mensaje');
   prompt.readOnly=v && respondiendo;
   for(const b of $('intentions').children)b.disabled=v;
-  for(const id of ['startReply','closeReply','received','demoReply','attach','removeFile','startPlan','removePlan','resumePlan','startImage','demoImage','genImage','role','model','new','newMobile','dictate','web','editTopic','clearTopic'])$(id).disabled=v;
+  for(const id of ['startReply','closeReply','received','demoReply','attach','removeFile','startPlan','removePlan','resumePlan','startImage','demoImage','genImage','startDoc','quickExcel','role','model','new','newMobile','dictate','web','editTopic','clearTopic'])$(id).disabled=v;
   messages.setAttribute('aria-busy',String(v));
   ajustar();
 }
@@ -874,12 +1021,17 @@ function reposo() {
 
 async function consultarEstadoImagen() {
   if ((sesion || !enlace) && !(await sincronizar())) return null;
-  return post('imagen', {
+  const info = await post('imagen', {
     accion: 'estado',
     deviceId,
     clave: pago()?.clave,
     conPase: !!pago(),
   });
+  if (info?.ok) {
+    cuotaImagen = info;
+    actualizarCuotaImagenUI();
+  }
+  return info;
 }
 
 function abrirGeneradorImagen(textoInicial = '') {
@@ -887,6 +1039,8 @@ function abrirGeneradorImagen(textoInicial = '') {
   if (pausa) return toast('Revisa la pausa de tu perfil o pase.');
   abrirEstudioImagen({
     estadoInicial: textoInicial || prompt.value.trim(),
+    cuotaInicial: cuotaImagen,
+    planActivo: pago(),
     consultarEstado: consultarEstadoImagen,
     alGenerar: (texto, estilo) => generarImagenIA(texto, estilo),
     abrirPlanes: planes,
@@ -943,6 +1097,16 @@ async function generarImagenIA(promptTexto, estilo = 'libre') {
     });
     const data = await r.json().catch(() => null);
     if (!r.ok || !data?.ok || !data.imageUrl) {
+      if (Number.isFinite(Number(data?.imagenesRestantes)) && Number.isFinite(Number(data?.limite))) {
+        cuotaImagen = {
+          ok: true,
+          imagenesRestantes: Number(data.imagenesRestantes),
+          limite: Number(data.limite),
+          periodo: data.periodo || (pago() ? 'hoy' : 'prueba'),
+          plan: pago()?.tipo || 'gratis',
+        };
+        actualizarCuotaImagenUI();
+      }
       throw Object.assign(
         new Error(data?.error || 'No se pudo generar la imagen. Intenta de nuevo.'),
         { codigo: data?.codigo || 'imagen_error' }
@@ -974,6 +1138,14 @@ async function generarImagenIA(promptTexto, estilo = 'libre') {
     mostrarTarjetaImagen(content, { ...metaImagen, imageUrl: data.imageUrl }, (p, e) => generarImagenIA(p, e));
     const restantesImg = Number(data.imagenesRestantes);
     if (Number.isFinite(restantesImg)) {
+      cuotaImagen = {
+        ok: true,
+        imagenesRestantes: restantesImg,
+        limite: Number(data.limite) || (pago()?.tipo === 'mensual' ? 10 : pago()?.tipo === 'semanal' ? 5 : 1),
+        periodo: data.periodo || (pago() ? 'hoy' : 'prueba'),
+        plan: pago()?.tipo || 'gratis',
+      };
+      actualizarCuotaImagenUI();
       toast(
         data.periodo === 'hoy'
           ? 'Imagen creada · Quedan ' + restantesImg + ' de ' + data.limite + ' hoy'
@@ -1015,6 +1187,23 @@ $('demoImage').onclick = () => {
   if (peticion || leyendo) return;
   mostrarEjemplosEstilos((ej) => abrirGeneradorImagen(ej));
 };
+function abrirCreadorDocumento(formatoInicial = 'pdf') {
+  if (peticion || leyendo) return toast('Espera a que termine la consulta actual.');
+  if (pausa) return toast('Revisa la pausa de tu perfil o pase.');
+  abrirEstudioArchivos({
+    valorInicial: prompt.value.trim(),
+    formatoInicial,
+    alCrear: (instruccion) => {
+      organizar(false);
+      modoWeb(false);
+      prompt.value = instruccion;
+      ajustar();
+      enviar();
+    },
+  });
+}
+$('startDoc').onclick = () => abrirCreadorDocumento('pdf');
+$('quickExcel').onclick = () => abrirCreadorDocumento('xlsx');
 
 async function enviar() {
   const texto=prompt.value.trim();
@@ -1081,7 +1270,7 @@ async function enviar() {
     if(sugerencia) {
       item.append(boton('Revisar y guardar en memoria',()=>personalizar(sugerencia),'Brain','save-note'));
     }
-    if(data.truncada)item.append(boton('Continuar',()=>{prompt.value='Continúa desde donde terminaste.';ajustar();prompt.focus();},'ArrowUpRight'));
+    if(data.truncada)item.append(boton('Continuar desde aquí',()=>{if(peticion||leyendo)return;prompt.value='Continúa exactamente desde donde te quedaste sin repetir lo anterior.';ajustar();enviar();},'ArrowUpRight','primary'));
     if(seguir)scroll.scrollTop=scroll.scrollHeight;
   } catch (err) {
     content.className='answer';
