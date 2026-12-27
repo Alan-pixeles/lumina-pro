@@ -385,7 +385,8 @@ function selectores() {
   $('modelName').textContent=modelos[model][0];
   $('roleName').textContent=roles[rol][0];
   $('role').setAttribute('aria-label','Especialidad · '+roles[rol][0]);
-  $('roleShort').textContent=({general:'General',profesor:'Tutor',software:'Software',negocios:'Negocios',traductor:'Traducir',redactor:'Redactar',seguridad:'Seguridad'})[rol];
+  $('roleShort').textContent=({general:'General',profesor:'Tutor',software:'Software',negocios:'Negocios',traductor:'Traducir',redactor:'Redactar',seguridad:'Seguridad',salud:'Salud'})[rol];
+  $('footnote').textContent=rol==='salud'?'Orientación informativa: no reemplaza a un médico. En una emergencia llama al 911. No compartas datos personales sensibles.':'Verifica las respuestas. Evita compartir datos personales o confidenciales.';
   $('roleIcon').replaceChildren(icono(roles[rol][1]));
   pintarInicio();
 }

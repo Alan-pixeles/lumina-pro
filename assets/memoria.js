@@ -1,6 +1,6 @@
 import {vozValida} from './voz.js';
 // Solo se agregan a la consulta las preferencias aprobadas y la especialidad activa.
-export const especialidades=['general','profesor','software','negocios','traductor','redactor','seguridad'];
+export const especialidades=['general','profesor','software','negocios','traductor','redactor','seguridad','salud'];
 export const estilos={breve:'Responde de forma breve.',pasos:'Organiza la respuesta en pasos.',ejemplos:'Incluye ejemplos prácticos.',simple:'Usa lenguaje sencillo.'};
 export const maxRecuerdos=5, largoRecuerdo=120;
 const normalizar=texto=>texto.trim().replace(/\s+/g,' ').toLocaleLowerCase('es');

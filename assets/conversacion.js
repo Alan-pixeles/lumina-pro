@@ -45,6 +45,11 @@ export const roles = {
     ['LockKeyhole','Protege tus cuentas','Revisa los ajustes esenciales','Dame una lista de medidas para proteger mis cuentas de '],
     ['Mail','Reconoce un fraude','Identifica señales de alerta','Ayúdame a detectar señales de fraude en este mensaje sin datos personales: '],
     ['Smartphone','Cuida tu celular','Mejora la privacidad','Guíame para revisar la privacidad de mi teléfono ']
+  ]],
+  salud: ['Asistente de salud','Leaf','Orientación informativa, no reemplaza al médico','¿Qué quieres','consultar?',[
+    ['Info','Entiende un síntoma','Qué puede significar y cuándo consultar','Explícame de forma general qué puede significar este síntoma y cuándo conviene ir al médico: '],
+    ['ClipboardList','Conoce un medicamento','Para qué sirve y qué precauciones tiene','Dame información general sobre este medicamento: para qué se usa, precauciones y cuándo consultar a un profesional: '],
+    ['Leaf','Hábitos saludables','Alimentación, sueño y descanso','Dame consejos prácticos y realistas de bienestar sobre ']
   ]]
 };
 
