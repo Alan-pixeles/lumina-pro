@@ -151,4 +151,29 @@ export const tarjetasEspecialidad = {
       },
     ],
   },
+  salud: {
+    subtitulo: 'Orientación informativa en salud y bienestar. No reemplaza a un médico: en una emergencia llama al 911.',
+    tarjetas: [
+      {
+        tema: 'role-teal',
+        titulo: 'Entiende tus síntomas',
+        etiqueta: 'Orientación',
+        descripcion: 'Información general y señales de cuándo conviene consultar a un profesional.',
+        icono: 'Leaf',
+        imagen: '/assets/roles/salud-orienta.svg',
+        principal: { texto: 'Consultar síntoma', prompt: 'Explícame de forma general qué puede significar este síntoma y cuándo conviene ir al médico: ' },
+        secundario: { texto: 'Cuándo ir al médico', prompt: 'Dime qué señales de alerta indican que debo consultar a un médico si tengo: ' },
+      },
+      {
+        tema: 'role-magenta',
+        titulo: 'Guía de medicamentos',
+        etiqueta: 'Información general',
+        descripcion: 'Para qué sirve, precauciones comunes y qué preguntarle a tu farmacéutico.',
+        icono: 'ClipboardList',
+        imagen: '/assets/roles/salud-medicinas.svg',
+        principal: { texto: 'Consultar medicina', prompt: 'Dame información general sobre este medicamento: para qué se usa, precauciones y cuándo consultar a un profesional: ' },
+        secundario: { texto: 'Hábitos saludables', prompt: 'Dame consejos prácticos y realistas de bienestar sobre ' },
+      },
+    ],
+  },
 };
