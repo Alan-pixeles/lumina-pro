@@ -76,3 +76,14 @@ test('Eliminar una clave desde el panel admin revoca pases sin activar y pases y
   assert.equal(lista2.ventas.length, 0);
   await assert.rejects(verificar(db, '7788', activa.clave), { codigo: 'pase_invalido' });
 });
+
+test('administrador tolera espacios accidentales en Vercel y respalda con ADMIN_TOKEN si falta LUMINA_ADMIN_TOKEN', async () => {
+  const { administrador, coincide } = await import('../lib/gestion.js');
+  const clave = 'ClaveSuperSegura_LuminaAdmin_2026_OK';
+  assert.equal(coincide(clave, `  ${clave}\n`), true);
+  assert.equal(administrador(clave, { LUMINA_ADMIN_TOKEN: ` ${clave} ` }), true);
+  assert.equal(administrador(clave, { ADMIN_TOKEN: clave }), true);
+  assert.equal(administrador(clave, { LUMINA_ADMIN_TOKEN: clave, LUMINA_STATS_TOKEN: clave }), false);
+  assert.equal(administrador('corta', { LUMINA_ADMIN_TOKEN: 'corta' }), false);
+});
+

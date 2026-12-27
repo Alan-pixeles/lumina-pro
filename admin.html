@@ -45,7 +45,10 @@
       <p>Control total de usuarios en tiempo real, países del mundo, generación y eliminación de claves, ventas y consumo de IA.</p>
       <form id="login">
         <label for="token">Clave de acceso</label>
-        <input id="token" type="password" required autocomplete="off" placeholder="Pega tu clave de administración">
+        <div class="clave-login">
+          <input id="token" type="password" required autocomplete="off" spellcheck="false" placeholder="Pega tu clave de administración">
+          <button type="button" id="toggleToken" class="subtle-btn" aria-pressed="false">Mostrar</button>
+        </div>
         <button class="primary">Entrar al centro de control</button>
       </form>
       <small>La clave de estadísticas abre el modo solo lectura. La clave de administración activa ventas, claves, usuarios y control total.</small>

@@ -280,4 +280,8 @@ main {max-width:1120px}
   .kpi-grid .capacity {grid-column:1/-1}
   #sections {overflow-x:auto}
 }
+.clave-login {display:flex;gap:8px;align-items:stretch}
+.clave-login input {flex:1;min-width:0}
+.clave-login button {min-height:46px;flex:none}
+
 
