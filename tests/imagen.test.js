@@ -112,7 +112,9 @@ test('POST /api/imagen controla cuota gratis (1 prueba, 2/red), reembolso ante f
   };
 
   let fallarCF = false;
-  const mockFetch = async () => {
+  let ultimoPayloadCF = null;
+  const mockFetch = async (_url, opts) => {
+    ultimoPayloadCF = JSON.parse(opts.body);
     if (fallarCF) return new Response(JSON.stringify({ success: false }), { status: 500 });
     return new Response(JSON.stringify({ success: true, result: { image: 'ZmFrZV9qcGc=' } }), {
       status: 200,
@@ -167,6 +169,7 @@ test('POST /api/imagen controla cuota gratis (1 prueba, 2/red), reembolso ante f
   }, ok1);
   assert.equal(ok1.statusCode, 200);
   assert.equal(ok1.body.ok, true);
+  assert.deepEqual(Object.keys(ultimoPayloadCF).sort(), ['prompt', 'steps']);
   assert.equal(ok1.body.imageUrl, 'data:image/jpeg;base64,ZmFrZV9qcGc=');
   assert.equal(ok1.body.imagenesRestantes, 0);
 
