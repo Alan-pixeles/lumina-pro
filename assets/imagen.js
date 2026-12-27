@@ -1,29 +1,80 @@
 // Generador de imágenes con IA (Cloudflare Workers AI · FLUX.1 schnell)
 // Integrado con el sistema de diálogos, temas claro/oscuro, cuotas y chat de Lumina Pro 4.8.
 
-import { $, abrir, boton, el, icono, modal, panel, toast } from './ui.js';
+import { abrir, boton, el, icono, modal } from './ui.js';
 
 export const ESTILOS_IMAGEN = [
-  ['libre', 'Libre', 'Sin filtro fijo'],
-  ['realista', 'Realista', 'Fotografía nítida'],
-  ['cine', 'Cine', 'Iluminación dramática'],
-  ['anime', 'Anime', 'Ilustración vibrante'],
-  ['3d', '3D', 'Render suave'],
-  ['logo', 'Logo', 'Vector minimalista'],
+  {
+    id: 'libre',
+    nombre: 'Libre',
+    desc: 'Sin filtro fijo',
+    icono: 'Sparkles',
+    ejemploTitulo: 'Bosque mágico',
+    ejemplo: 'Un bosque bioluminiscente con luciérnagas azules bajo un cielo estrellado',
+  },
+  {
+    id: 'realista',
+    nombre: 'Realista',
+    desc: 'Fotografía 8K nítida',
+    icono: 'Camera',
+    ejemploTitulo: 'Volcán al atardecer',
+    ejemplo: 'Paisaje realista de un volcán en El Salvador al atardecer con nubes doradas y lago cristalino',
+  },
+  {
+    id: 'cine',
+    nombre: 'Cine',
+    desc: 'Escena de película',
+    icono: 'Clapperboard',
+    ejemploTitulo: 'Gato astronauta',
+    ejemplo: 'Un gato astronauta flotando en el espacio con reflejos neón en su casco',
+  },
+  {
+    id: 'anime',
+    nombre: 'Anime',
+    desc: 'Ilustración vibrante',
+    icono: 'Palette',
+    ejemploTitulo: 'Ciudad anime',
+    ejemplo: 'Atardecer estilo anime sobre una ciudad luminosa con cielo rosado y nubes dramáticas',
+  },
+  {
+    id: '3d',
+    nombre: '3D',
+    desc: 'Render estilo Pixar',
+    icono: 'Box',
+    ejemploTitulo: 'Robot barista',
+    ejemplo: 'Un pequeño robot amigable preparando café en una cafetería acogedora en miniatura',
+  },
+  {
+    id: 'logo',
+    nombre: 'Logo',
+    desc: 'Vector minimalista',
+    icono: 'PenTool',
+    ejemploTitulo: 'Logo cafetería',
+    ejemplo: 'Logo minimalista moderno de una cafetería salvadoreña con un grano de café y montañas',
+  },
 ];
 
-const EJEMPLOS_IMAGEN = [
-  ['Gato astronauta', 'Un gato astronauta flotando en el espacio con reflejos neón en su casco', 'cine'],
-  ['Logo de cafetería', 'Logo minimalista moderno de una cafetería salvadoreña con un grano de café y montañas', 'logo'],
-  ['Volcán futurista', 'Paisaje futurista al atardecer con un volcán iluminado y arquitectura limpia frente al mar', 'realista'],
-];
+const ESTILO_POR_ID = Object.fromEntries(ESTILOS_IMAGEN.map((s) => [s.id, s]));
+const EJEMPLOS_RAPIDOS = ['cine', 'logo', 'realista'].map((id) => ESTILO_POR_ID[id]);
 
-const NOMBRES_ESTILO = Object.fromEntries(ESTILOS_IMAGEN.map(([id, nombre]) => [id, nombre]));
 const imagenesEnSesion = new Map();
 let estiloActual = 'libre';
 
 export function obtenerImagenSesion(id) {
   return imagenesEnSesion.get(id) || null;
+}
+
+function crearMiniaturaEstilo(estilo, conCheck = false) {
+  const thumb = el('div', '', `img-style-art style-${estilo.id}`);
+  const badge = el('span', '', 'img-style-badge');
+  badge.append(icono(estilo.icono));
+  thumb.append(badge);
+  if (conCheck) {
+    const check = el('span', '', 'img-style-check');
+    check.append(icono('Check'));
+    thumb.append(check);
+  }
+  return thumb;
 }
 
 export function descargarImagen(dataUrl, nombre = 'lumina-imagen') {
@@ -60,11 +111,12 @@ export function mostrarTarjetaImagen(destino, { id, imageUrl, prompt, estilo }, 
   destino.replaceChildren();
   destino.className = 'answer img-answer';
   const src = imageUrl || (id ? obtenerImagenSesion(id) : null);
+  const infoEstilo = ESTILO_POR_ID[estilo] || ESTILO_POR_ID.libre;
 
   if (!src) {
     const aviso = el('div', '', 'img-expired');
     aviso.append(
-      icono('Image'),
+      icono(infoEstilo.icono),
       el('p', 'Esta imagen se creó en otra sesión. Puedes generar una nueva versión con la misma idea.')
     );
     destino.append(aviso);
@@ -85,10 +137,9 @@ export function mostrarTarjetaImagen(destino, { id, imageUrl, prompt, estilo }, 
   img.loading = 'lazy';
   botonZoom.append(img);
   const cap = el('figcaption');
-  cap.append(
-    el('span', NOMBRES_ESTILO[estilo] || 'Libre', 'img-style-tag'),
-    el('span', prompt || 'Imagen generada con FLUX')
-  );
+  const tag = el('span', infoEstilo.nombre, `img-style-tag style-${infoEstilo.id}`);
+  tag.prepend(icono(infoEstilo.icono));
+  cap.append(tag, el('span', prompt || 'Imagen generada con FLUX'));
   tarjeta.append(botonZoom, cap);
   destino.append(tarjeta);
 
@@ -123,35 +174,37 @@ export function abrirEstudioImagen({
   label.append(entrada);
 
   const ejemplosWrap = el('div', '', 'img-examples');
-  for (const [titulo, textoEjemplo, estiloEj] of EJEMPLOS_IMAGEN) {
+  for (const st of EJEMPLOS_RAPIDOS) {
     ejemplosWrap.append(
-      boton(titulo, () => {
-        entrada.value = textoEjemplo;
-        seleccionarEstilo(estiloEj);
+      boton(st.ejemploTitulo, () => {
+        entrada.value = st.ejemplo;
+        seleccionarEstilo(st.id);
         actualizarEstadoBoton();
         entrada.focus();
-      }, 'Sparkles', 'img-chip')
+      }, st.icono, 'img-chip')
     );
   }
 
-  const labelEstilo = el('div', 'Estilo visual', 'img-section-label');
+  const labelEstilo = el('div', 'Elige un estilo visual', 'img-section-label');
   const estilosGrid = el('div', '', 'img-styles');
   estilosGrid.setAttribute('role', 'group');
   estilosGrid.setAttribute('aria-label', 'Estilo de la imagen');
 
   const botonesEstilo = [];
   function seleccionarEstilo(id) {
-    estiloActual = id;
+    estiloActual = ESTILO_POR_ID[id] ? id : 'libre';
     for (const [clave, btn] of botonesEstilo) {
-      btn.setAttribute('aria-pressed', String(clave === id));
+      btn.setAttribute('aria-pressed', String(clave === estiloActual));
     }
   }
 
-  for (const [id, nombre, desc] of ESTILOS_IMAGEN) {
-    const b = boton('', () => seleccionarEstilo(id), null, 'img-style-btn');
-    b.append(el('b', nombre), el('small', desc));
-    b.setAttribute('aria-pressed', String(id === estiloActual));
-    botonesEstilo.push([id, b]);
+  for (const st of ESTILOS_IMAGEN) {
+    const b = boton('', () => seleccionarEstilo(st.id), null, `img-style-btn style-${st.id}`);
+    const body = el('div', '', 'img-style-meta');
+    body.append(el('b', st.nombre), el('small', st.desc));
+    b.append(crearMiniaturaEstilo(st, true), body);
+    b.setAttribute('aria-pressed', String(st.id === estiloActual));
+    botonesEstilo.push([st.id, b]);
     estilosGrid.append(b);
   }
 
@@ -243,7 +296,6 @@ export function abrirEstudioImagen({
 export function registrarImagenEnSesion(id, imageUrl) {
   if (!id || !imageUrl) return;
   imagenesEnSesion.set(id, imageUrl);
-  // Mantener un límite razonable en RAM de la pestaña
   if (imagenesEnSesion.size > 20) {
     const primera = imagenesEnSesion.keys().next().value;
     if (primera) imagenesEnSesion.delete(primera);
@@ -262,21 +314,27 @@ export function pintarCargandoImagen(content, descripcion) {
 
 export function mostrarEjemplosEstilos(alProbar) {
   const destino = abrir('Estilos de Lumina Imagen · FLUX');
-  destino.append(el('p', 'Escribe en español lo que imaginas y elige un estilo. Lumina optimiza tu idea para obtener resultados nítidos en segundos.'));
-  for (const [titulo, textoEjemplo, estiloEj] of EJEMPLOS_IMAGEN) {
+  destino.append(el('p', 'Toca cualquier tarjeta para abrir el estudio con ese estilo visual listo y un ejemplo editable.'));
+
+  const galeria = el('div', '', 'img-showcase');
+  for (const st of ESTILOS_IMAGEN) {
     const card = boton('', () => {
       modal.close();
-      estiloActual = estiloEj;
-      alProbar(textoEjemplo);
-    }, null, 'pick');
-    const art = el('i', '', 'art');
-    art.append(icono('WandSparkles'));
-    const info = el('span');
-    info.append(el('b', `${titulo} · ${NOMBRES_ESTILO[estiloEj]}`), el('small', textoEjemplo));
-    card.append(art, info, icono('ArrowUpRight'));
-    destino.append(card);
+      estiloActual = st.id;
+      alProbar(st.ejemplo);
+    }, null, `img-showcase-card style-${st.id}`);
+
+    const info = el('div', '', 'img-showcase-body');
+    const head = el('div', '', 'img-showcase-head');
+    head.append(el('b', st.nombre), el('span', st.desc, 'img-showcase-pill'));
+    info.append(head, el('small', st.ejemplo));
+
+    card.append(crearMiniaturaEstilo(st, false), info, icono('ArrowUpRight'));
+    galeria.append(card);
   }
+
   destino.append(
+    galeria,
     el('small', 'Gratis: 1 imagen de prueba · Pase Semanal: 5/día · Pase Mensual VIP: 10/día.'),
     boton('Abrir estudio de imágenes', () => {
       modal.close();
