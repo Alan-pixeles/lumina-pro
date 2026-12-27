@@ -310,7 +310,7 @@
                         <button onclick="document.getElementById('file-input').click()" title="Adjuntar documento o imagen" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center shrink-0 transition-all">
                             <i class="fa-solid fa-paperclip text-sm sm:text-base"></i>
                         </button>
-                        <input type="file" id="file-input" onchange="manejarSeleccionArchivo(event)" class="hidden" accept="image/*,.txt,.js,.py,.html,.css,.json,.pdf,.csv">
+                        <input type="file" id="file-input" onchange="manejarSeleccionArchivo(event)" class="hidden" accept="image/*,.txt,.md,.js,.ts,.jsx,.tsx,.py,.html,.css,.json,.pdf,.csv,.sql,.xml,.docx,.xlsx,.xls">
                         <!-- Textarea sin scrollbar -->
                         <textarea 
                             id="prompt-input" 
@@ -467,7 +467,7 @@
                         <span class="text-[11px] font-mono text-slate-400">ID: <strong id="modal-device-id" class="text-blue-400">----</strong></span>
                     </div>
                     <div class="flex gap-1.5">
-                        <input id="input-licencia" type="text" placeholder="LP7-XXXX o LP30-XXXX" class="flex-1 min-w-0 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-mono uppercase text-white outline-none focus:border-blue-500">
+                        <input id="input-licencia" type="text" placeholder="LP7-XXXX-XXXX-XXXX" class="flex-1 min-w-0 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-mono uppercase text-white outline-none focus:border-blue-500">
                         <button onclick="canjearLicencia()" class="rounded-lg bg-slate-700 hover:bg-slate-600 px-3 py-1.5 text-xs font-bold text-white transition-colors">
                             Activar
                         </button>
@@ -552,11 +552,14 @@
         // Referidos: el conteo y la validación viven en el servidor (api/referidos.js)
         const MAX_REFERIDOS = 3;
         const CLAVE_DEVICE_ID = 'lumina_device_id_v1';
+        const CLAVE_CLIENT_ID = 'lumina_client_id_v1';
+        const CLAVE_VISITA_SESION = 'lumina_visita_registrada_v1';
         const CLAVE_REF_PENDIENTE = 'lumina_ref_pendiente_v2';
         const CLAVE_REF_REGISTRADO = 'lumina_ref_registrado_v2';
         const CLAVE_REF_TOTAL = 'lumina_ref_total_v2';
         // Códigos que devuelve el servidor cuando el pase ya no sirve: se retira del dispositivo
         const PASE_RECHAZADO = ['pase_vencido', 'pase_invalido'];
+        const bloquesCodigoMemoria = new Map();
         const MODELOS = {
             'gemini-2.5-flash': { 
                 nombre: 'Lumina Flash 2.5', 
@@ -656,6 +659,7 @@
             iniciarSinChatAbierto();
             rotarBienvenida();
             sincronizarReferidos();
+            registrarVisita();
         });
         function rotarBienvenida() {
             const titulo = document.querySelector('#chat-welcome h2');
@@ -687,6 +691,7 @@
         function reiniciarChatActual() {
             conversacionActual = null;
             chatMemory = [];
+            bloquesCodigoMemoria.clear();
         }
         function limpiarVistaChat(mostrarBienvenida) {
             const contenedor = document.getElementById('chat-messages');
@@ -766,6 +771,7 @@
                 return false;
             }
             conversacionActual = JSON.parse(JSON.stringify(conv));
+            bloquesCodigoMemoria.clear();
             chatMemory = conv.mensajes.map(m => ({
                 role: m.role,
                 parts: [{
@@ -794,6 +800,7 @@
             localStorage.removeItem(CLAVE_CHAT_ACTIVO);
             conversacionActual = null;
             chatMemory = [];
+            bloquesCodigoMemoria.clear();
             limpiarVistaChat(true);
         }
         function eliminarConversacion(convId) {
@@ -835,13 +842,14 @@
                 });
                 const abierto = conversacionActual && conversacionActual.id === c.id;
                 const numMensajes = Array.isArray(c.mensajes) ? c.mensajes.length : 0;
+                const idSeguro = String(c.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
                 return `
                     <div class="flex items-center gap-2 p-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors">
-                        <button onclick="seleccionarConversacion('${c.id}')" class="flex-1 min-w-0 text-left">
+                        <button onclick="seleccionarConversacion('${idSeguro}')" class="flex-1 min-w-0 text-left">
                             <div class="text-xs font-semibold text-white truncate">${escaparHTML(c.titulo)}${abierto ? ' · <span class="text-cyan-300">Abierto</span>' : ''}</div>
                             <div class="text-[10px] text-slate-400 mt-0.5">${escaparHTML(fecha)} · ${numMensajes} mensajes</div>
                         </button>
-                        <button onclick="eliminarConversacion('${c.id}')" title="Eliminar" class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center transition-colors">
+                        <button onclick="eliminarConversacion('${idSeguro}')" title="Eliminar" class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center transition-colors">
                             <i class="fa-regular fa-trash-can text-xs"></i>
                         </button>
                     </div>
@@ -872,11 +880,24 @@
                 return null;
             }
         }
+        function generarClientId() {
+            if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+                const bytes = new Uint8Array(16);
+                window.crypto.getRandomValues(bytes);
+                return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+            }
+            return `${Date.now().toString(16)}${Math.random().toString(16).slice(2)}`.padEnd(32, '0').slice(0, 32);
+        }
         function inicializarIdentidadYCreditos() {
             let deviceId = localStorage.getItem(CLAVE_DEVICE_ID);
-            if (!deviceId || !/^\d{4}$/.test(deviceId)) {
+            if (!deviceId || !/^\d{4,8}$/.test(deviceId)) {
                 deviceId = String(Math.floor(1000 + Math.random() * 9000));
                 localStorage.setItem(CLAVE_DEVICE_ID, deviceId);
+            }
+            let clientId = localStorage.getItem(CLAVE_CLIENT_ID);
+            if (!clientId || !/^[a-f0-9]{16,64}$/i.test(clientId)) {
+                clientId = generarClientId();
+                localStorage.setItem(CLAVE_CLIENT_ID, clientId);
             }
             const modalDevBadge = document.getElementById('modal-device-id');
             if (modalDevBadge) modalDevBadge.textContent = deviceId;
@@ -884,6 +905,23 @@
             if (miIdRefTxt) miIdRefTxt.textContent = deviceId;
             if (localStorage.getItem('lumina_trial_credits_v5') === null) {
                 localStorage.setItem('lumina_trial_credits_v5', '5');
+            }
+        }
+        function registrarVisita() {
+            try {
+                if (sessionStorage.getItem(CLAVE_VISITA_SESION)) return;
+                sessionStorage.setItem(CLAVE_VISITA_SESION, '1');
+                fetch('/api/visitas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    keepalive: true,
+                    body: JSON.stringify({
+                        deviceId: localStorage.getItem(CLAVE_DEVICE_ID),
+                        clientId: localStorage.getItem(CLAVE_CLIENT_ID)
+                    })
+                }).catch(() => {});
+            } catch (e) {
+                // Ignorar si sessionStorage no está disponible
             }
         }
         // ==========================================
@@ -968,7 +1006,7 @@
                 localStorage.setItem('lumina_plan_activo_v1', JSON.stringify({
                     tipo: data.tipo,
                     nombre: data.nombre,
-                    clave,
+                    clave: data.clave || clave,
                     activadoEn: Date.now(),
                     expiraEn: data.expiraEn
                 }));
@@ -1012,7 +1050,7 @@
             if (!ref) return;
             history.replaceState(null, '', window.location.pathname);
             const miId = localStorage.getItem(CLAVE_DEVICE_ID);
-            if (!/^\d{4}$/.test(ref) || ref === miId) return;
+            if (!/^\d{4,8}$/.test(ref) || ref === miId) return;
             if (localStorage.getItem(CLAVE_REF_REGISTRADO)) return;
             localStorage.setItem(CLAVE_REF_PENDIENTE, ref);
         }
@@ -1021,8 +1059,9 @@
             const refId = localStorage.getItem(CLAVE_REF_PENDIENTE);
             if (!refId || localStorage.getItem(CLAVE_REF_REGISTRADO)) return;
             const miId = localStorage.getItem(CLAVE_DEVICE_ID);
+            const clientId = localStorage.getItem(CLAVE_CLIENT_ID);
             try {
-                const resultado = await llamarReferidos({ action: 'registrar', miId, refId });
+                const resultado = await llamarReferidos({ action: 'registrar', miId, clientId, refId });
                 // Si el invitador aún no existe en el servidor, se reintenta en la siguiente consulta
                 if (resultado && resultado.motivo === 'referidor_desconocido') return;
                 localStorage.setItem(CLAVE_REF_REGISTRADO, '1');
@@ -1031,18 +1070,24 @@
                 // Sin respuesta del servidor: queda pendiente para reintentar
             }
         }
-        // Pide al servidor cuántos amigos usaron el link y aplica +2 créditos por cada uno nuevo.
+        // Pide al servidor cuántos amigos usaron el link y sincroniza los créditos autoritativos.
         // Solo aplica créditos a usuarios sin plan; con plan no se consume nada.
         async function sincronizarReferidos() {
             if (obtenerPlanActivo()) return;
             const miId = localStorage.getItem(CLAVE_DEVICE_ID);
+            const clientId = localStorage.getItem(CLAVE_CLIENT_ID);
             try {
-                const resultado = await llamarReferidos({ action: 'sincronizar', miId });
+                const resultado = await llamarReferidos({ action: 'sincronizar', miId, clientId });
                 localStorage.setItem(CLAVE_REF_TOTAL, String(resultado.total || 0));
-                if (resultado.nuevos > 0) {
+                if (typeof resultado.creditosRestantes === 'number') {
+                    localStorage.setItem('lumina_trial_credits_v5', String(resultado.creditosRestantes));
+                } else if (resultado.nuevos > 0) {
                     const bonus = resultado.nuevos * 2;
                     const creditos = Number(localStorage.getItem('lumina_trial_credits_v5') || 0) + bonus;
                     localStorage.setItem('lumina_trial_credits_v5', String(creditos));
+                }
+                if (resultado.nuevos > 0) {
+                    const bonus = resultado.nuevos * 2;
                     mostrarToast(`¡Un amigo usó tu link! +${bonus} créditos.`, 'success');
                 }
             } catch (e) {
@@ -1190,7 +1235,7 @@
             if (welcome) welcome.style.display = 'none';
             const userParts = [];
             if (adjuntoTemporal) {
-                if (adjuntoTemporal.tipo === 'imagen') {
+                if (adjuntoTemporal.tipo === 'imagen' || adjuntoTemporal.tipo === 'pdf') {
                     userParts.push({ inlineData: { mimeType: adjuntoTemporal.mimeType, data: adjuntoTemporal.base64 } });
                 } else {
                     userParts.push({ text: `[ARCHIVO: ${adjuntoTemporal.nombre}]\n${adjuntoTemporal.texto}\n[FIN ARCHIVO]\n\n` });
@@ -1203,12 +1248,14 @@
             renderizarBurbujaEspera(idRespuesta);
             scrollChatAlFondo();
             enviando = true;
+            let servidorConfirmadoSinCreditos = false;
             try {
                 const response = await fetch('/api/gemini', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         deviceId: localStorage.getItem(CLAVE_DEVICE_ID),
+                        clientId: localStorage.getItem(CLAVE_CLIENT_ID),
                         clave: plan ? plan.clave : null,
                         model: modeloActual,
                         systemInstruction: ROLES[rolActual].sistema,
@@ -1218,10 +1265,17 @@
                 const data = await response.json().catch(() => ({}));
                 if (!response.ok || data.error) {
                     // El servidor rechazó el pase (vencido o inválido): se retira del dispositivo y se abren los planes.
-                    // Se acepta el código del servidor o el estado 403, que solo usa la verificación de pases.
                     const pasePerdido = PASE_RECHAZADO.includes(data.codigo) || response.status === 403;
                     if (pasePerdido) {
                         localStorage.removeItem('lumina_plan_activo_v1');
+                        verificarEstadoSuscripcion();
+                        abrirModalPlanes();
+                    }
+                    // El servidor confirmó que no quedan créditos gratuitos en esta cuenta o red
+                    if (data.codigo === 'sin_creditos' || response.status === 402) {
+                        servidorConfirmadoSinCreditos = true;
+                        const restantes = typeof data.creditosRestantes === 'number' ? data.creditosRestantes : 0;
+                        localStorage.setItem('lumina_trial_credits_v5', String(restantes));
                         verificarEstadoSuscripcion();
                         abrirModalPlanes();
                     }
@@ -1234,6 +1288,10 @@
                 if (!textoGenerado) {
                     throw new Error('El modelo no devolvió texto. Intenta de nuevo o cambia de motor.');
                 }
+                if (!plan && typeof data.creditosRestantes === 'number') {
+                    localStorage.setItem('lumina_trial_credits_v5', String(data.creditosRestantes));
+                    verificarEstadoSuscripcion();
+                }
                 chatMemory.push({ role: 'model', parts: [{ text: textoGenerado }] });
                 registrarIntercambioEnHistorial(promptTexto, adjuntoTemporal, textoGenerado);
                 detenerCronometro();
@@ -1244,8 +1302,8 @@
             } catch (err) {
                 detenerCronometro();
                 chatMemory.pop();
-                // Devolver el crédito si la respuesta falló (usuarios sin plan)
-                if (!plan) {
+                // Devolver el crédito local solo si falló la respuesta (no cuando el servidor confirmó 0 créditos)
+                if (!plan && !servidorConfirmadoSinCreditos) {
                     const creditosActuales = Number(localStorage.getItem('lumina_trial_credits_v5') || 0);
                     localStorage.setItem('lumina_trial_credits_v5', String(creditosActuales + 1));
                     verificarEstadoSuscripcion();
@@ -1290,9 +1348,17 @@
                 if (index === arr.length - 1) return turno;
                 return {
                     role: turno.role,
-                    parts: turno.parts.map(p => p.inlineData ? { text: '[Imagen previa]' } : p)
+                    parts: turno.parts.map(p => p.inlineData ? { text: '[Archivo multimedia previo]' } : p)
                 };
             });
+        }
+        function iconoParaArchivo(nombre, tipo) {
+            if (tipo === 'pdf') return 'fa-file-pdf text-rose-300';
+            const ext = String(nombre || '').split('.').pop().toLowerCase();
+            if (ext === 'pdf') return 'fa-file-pdf text-rose-300';
+            if (ext === 'docx' || ext === 'doc') return 'fa-file-word text-sky-300';
+            if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') return 'fa-file-excel text-emerald-300';
+            return 'fa-file-code';
         }
         function renderizarBurbujaUsuario(texto, adjunto) {
             const contenedor = document.getElementById('chat-messages');
@@ -1304,7 +1370,8 @@
                 if (adjunto.tipo === 'imagen') {
                     htmlAdjunto = `<div class="mb-2 max-w-xs rounded-xl overflow-hidden border border-white/10"><img src="data:${adjunto.mimeType};base64,${adjunto.base64}" class="w-full max-h-48 object-cover" alt="Adjunto"></div>`;
                 } else {
-                    htmlAdjunto = `<div class="mb-2 flex items-center gap-2 p-2 rounded-lg bg-black/20 text-xs text-blue-200"><i class="fa-solid fa-file-code"></i><span class="truncate max-w-[180px]">${escaparHTML(adjunto.nombre)}</span></div>`;
+                    const icono = adjunto.icono || iconoParaArchivo(adjunto.nombre, adjunto.tipo);
+                    htmlAdjunto = `<div class="mb-2 flex items-center gap-2 p-2 rounded-lg bg-black/20 text-xs text-blue-200"><i class="fa-solid ${icono}"></i><span class="truncate max-w-[180px]">${escaparHTML(adjunto.nombre)}</span></div>`;
                 }
             }
             div.innerHTML = `
@@ -1369,16 +1436,17 @@
             let htmlBloques = '';
             bloquesCodigo.forEach((bloque, index) => {
                 const idCodigo = `code-${id}-${index}`;
-                window[idCodigo] = bloque.codigo;
+                bloquesCodigoMemoria.set(idCodigo, bloque.codigo);
+                const langSeguro = escaparHTML(bloque.lenguaje);
                 htmlBloques += `
                     <div class="my-3 rounded-xl overflow-hidden border border-white/10 bg-[#0c101a] shadow-md">
                         <div class="flex items-center justify-between px-3 py-1.5 bg-[#12192c] border-b border-white/5 text-slate-300">
-                            <span class="font-mono text-blue-400 font-bold uppercase tracking-wider text-[10px] sm:text-xs">${escaparHTML(bloque.lenguaje)}</span>
+                            <span class="font-mono text-blue-400 font-bold uppercase tracking-wider text-[10px] sm:text-xs">${langSeguro}</span>
                             <div class="flex items-center gap-1.5">
                                 <button onclick="copiarCodigoMemoria('${idCodigo}')" class="hover:text-white px-2 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 transition-colors flex items-center gap-1 text-[11px] text-slate-300">
                                     <i class="fa-regular fa-copy text-[10px]"></i><span>Copiar</span>
                                 </button>
-                                ${bloque.esEjecutable ? `<button onclick="abrirSandboxDesdeChat('${idCodigo}', '${escaparHTML(bloque.lenguaje)}')" class="hover:text-white px-2 py-1 rounded bg-blue-600/30 text-blue-200 hover:bg-blue-600 transition-colors flex items-center gap-1 text-[11px]"><i class="fa-solid fa-play text-[9px]"></i><span>Probar App</span></button>` : ''}
+                                ${bloque.esEjecutable ? `<button onclick="abrirSandboxDesdeChat('${idCodigo}', '${langSeguro}')" class="hover:text-white px-2 py-1 rounded bg-blue-600/30 text-blue-200 hover:bg-blue-600 transition-colors flex items-center gap-1 text-[11px]"><i class="fa-solid fa-play text-[9px]"></i><span>Probar App</span></button>` : ''}
                             </div>
                         </div>
                         <pre class="p-3 overflow-x-auto text-slate-200 font-mono leading-relaxed text-xs"><code>${escaparHTML(bloque.codigo)}</code></pre>
@@ -1409,8 +1477,18 @@
         }
         function renderizarMarkdownYMatematicas(texto) {
             if (!texto) return '';
-            const bloques = [];
+            // Protege bloques LaTeX para que * o ** dentro de fórmulas no se rompan antes de KaTeX
+            const formulas = [];
+            const guardarFormula = (match) => {
+                const idx = formulas.push(match) - 1;
+                return `@@MATH_${idx}@@`;
+            };
             let salida = escaparHTML(texto);
+            salida = salida.replace(/\$\$[\s\S]+?\$\$/g, guardarFormula);
+            salida = salida.replace(/\\\[[\s\S]+?\\\]/g, guardarFormula);
+            salida = salida.replace(/\\\([\s\S]+?\\\)/g, guardarFormula);
+            salida = salida.replace(/(?<!\$)\$(?!\$)([^$\n]+?)(?<!\$)\$(?!\$)/g, guardarFormula);
+
             salida = salida.replace(/`([^`\n]+)`/g, '<code class="rounded bg-white/10 px-1 py-0.5 font-mono text-[0.9em] text-cyan-200">$1</code>');
             salida = salida.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
             salida = salida.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, '$1<em class="text-slate-200">$2</em>');
@@ -1421,6 +1499,7 @@
             salida = salida.replace(/\n{2,}/g, '</p><p class="mt-2">');
             salida = salida.replace(/\n/g, '<br>');
             salida = `<p>${salida}</p>`;
+            salida = salida.replace(/@@MATH_(\d+)@@/g, (_, idx) => formulas[Number(idx)] || '');
             return salida;
         }
         function renderizarMatematicas(contenedor) {
@@ -1452,7 +1531,7 @@
                 .replace(/'/g, '&#39;');
         }
         function copiarCodigoMemoria(idMemoria) {
-            const codigo = window[idMemoria];
+            const codigo = bloquesCodigoMemoria.get(idMemoria);
             if (!codigo) return;
             navigator.clipboard.writeText(codigo).then(() => mostrarToast('Código copiado al portapapeles', 'success'));
         }
@@ -1461,8 +1540,8 @@
             if (!editor || !editor.value) return;
             navigator.clipboard.writeText(editor.value).then(() => mostrarToast('Código copiado al portapapeles', 'success'));
         }
-        function abrirSandboxDesdeChat(idMemoria) {
-            const codigo = window[idMemoria];
+        function abrirSandboxDesdeChat(idMemoria, lenguaje = '') {
+            const codigo = bloquesCodigoMemoria.get(idMemoria);
             if (!codigo) return;
             const panel = document.getElementById('sandbox-panel');
             const iframe = document.getElementById('sandbox-iframe');
@@ -1470,9 +1549,59 @@
             if (!panel || !iframe) return;
             panel.classList.remove('hidden');
             if (editor) editor.value = codigo;
+            const lang = String(lenguaje || '').toLowerCase();
             let contenido = codigo;
             if (!/<!doctype html>|<html[\s>]/i.test(codigo)) {
-                contenido = `<!DOCTYPE html>
+                if (lang === 'js' || lang === 'javascript') {
+                    // Evita cierre prematuro de la etiqueta script dentro del código del usuario
+                    const jsSeguro = codigo.replace(/<\/script/gi, '<\\/script');
+                    contenido = `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body{background:#0b0f19;color:#e2e8f0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:1rem;margin:0;font-size:13px;line-height:1.5;}
+        .hdr{color:#60a5fa;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:.5rem;}
+        .log{padding:.25rem 0;border-bottom:1px solid rgba(255,255,255,.05);white-space:pre-wrap;word-break:break-word;}
+        .err{color:#fda4af;}
+        .warn{color:#fcd34d;}
+    </style>
+</head>
+<body>
+    <div class="hdr">Consola JavaScript · Lumina Sandbox</div>
+    <div id="out"></div>
+    <script>
+        (function(){
+            const out = document.getElementById('out');
+            const escribir = (cls, args) => {
+                const div = document.createElement('div');
+                div.className = 'log ' + cls;
+                div.textContent = args.map(a => {
+                    if (typeof a === 'object' && a !== null) {
+                        try { return JSON.stringify(a, null, 2); } catch { return String(a); }
+                    }
+                    return String(a);
+                }).join(' ');
+                out.appendChild(div);
+            };
+            const origLog = console.log, origWarn = console.warn, origErr = console.error;
+            console.log = (...a) => { escribir('', a); origLog.apply(console, a); };
+            console.warn = (...a) => { escribir('warn', a); origWarn.apply(console, a); };
+            console.error = (...a) => { escribir('err', a); origErr.apply(console, a); };
+            window.onerror = (msg) => escribir('err', ['Error:', msg]);
+            try {
+                ${jsSeguro}
+                if (!out.children.length) escribir('', ['(Ejecutado correctamente sin salida en consola)']);
+            } catch (e) {
+                escribir('err', ['Error:', e && e.message ? e.message : e]);
+            }
+        })();
+    <\/script>
+</body>
+</html>`;
+                } else {
+                    contenido = `<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -1483,6 +1612,7 @@
 </head>
 <body>${codigo}</body>
 </html>`;
+                }
             }
             iframe.srcdoc = contenido;
         }
@@ -1490,42 +1620,185 @@
             const panel = document.getElementById('sandbox-panel');
             if (panel) panel.classList.add('hidden');
         }
-        function manejarSeleccionArchivo(e) {
+        // Carga librerías pesadas (Word/Excel) bajo demanda solo cuando el usuario adjunta esos archivos
+        const scriptsCargados = {};
+        function cargarScriptExterno(url) {
+            if (scriptsCargados[url]) return scriptsCargados[url];
+            scriptsCargados[url] = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = url;
+                s.async = true;
+                s.onload = () => resolve();
+                s.onerror = () => reject(new Error('No se pudo cargar el lector del documento.'));
+                document.head.appendChild(s);
+            });
+            return scriptsCargados[url];
+        }
+        function comprimirImagenSiEsGrande(archivo, maxBytes = 1500000) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+                reader.onload = () => {
+                    const dataUrl = String(reader.result || '');
+                    if (archivo.size <= maxBytes && archivo.type !== 'image/heic') {
+                        resolve({
+                            mimeType: archivo.type || 'image/jpeg',
+                            base64: dataUrl.split(',')[1] || ''
+                        });
+                        return;
+                    }
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('No se pudo procesar la imagen.'));
+                    img.onload = () => {
+                        const maxDim = 1600;
+                        let { width, height } = img;
+                        if (width > maxDim || height > maxDim) {
+                            const escala = Math.min(maxDim / width, maxDim / height);
+                            width = Math.round(width * escala);
+                            height = Math.round(height * escala);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const comprimida = canvas.toDataURL('image/jpeg', 0.82);
+                        resolve({
+                            mimeType: 'image/jpeg',
+                            base64: comprimida.split(',')[1] || ''
+                        });
+                    };
+                    img.src = dataUrl;
+                };
+                reader.readAsDataURL(archivo);
+            });
+        }
+        async function manejarSeleccionArchivo(e) {
             const archivo = e.target.files && e.target.files[0];
+            e.target.value = '';
             if (!archivo) return;
-            if (archivo.size > 20 * 1024 * 1024) {
-                mostrarToast('El archivo supera los 20MB permitidos', 'error');
-                e.target.value = '';
-                return;
-            }
             const nombre = archivo.name;
             const extension = nombre.split('.').pop().toLowerCase();
             const esImagen = ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(extension);
-            const reader = new FileReader();
-            if (esImagen) {
-                reader.onload = () => {
-                    adjuntoActual = {
-                        tipo: 'imagen',
-                        mimeType: archivo.type || 'image/jpeg',
-                        base64: String(reader.result).split(',')[1] || '',
-                        nombre
-                    };
+            const esPdf = extension === 'pdf' || archivo.type === 'application/pdf';
+            const esDocx = extension === 'docx';
+            const esExcel = ['xlsx', 'xls'].includes(extension);
+
+            try {
+                if (esImagen) {
+                    if (archivo.size > 12 * 1024 * 1024) {
+                        mostrarToast('La imagen supera los 12 MB permitidos.', 'error');
+                        return;
+                    }
+                    const { mimeType, base64 } = await comprimirImagenSiEsGrande(archivo);
+                    if (base64.length > 4200000) {
+                        mostrarToast('La imagen sigue siendo demasiado pesada (máx. 3 MB).', 'error');
+                        return;
+                    }
+                    adjuntoActual = { tipo: 'imagen', mimeType, base64, nombre };
                     mostrarPillAdjunto(nombre, 'fa-image');
-                };
-                reader.readAsDataURL(archivo);
-            } else {
-                reader.onload = () => {
+                    return;
+                }
+
+                if (esPdf) {
+                    if (archivo.size > 3 * 1024 * 1024) {
+                        mostrarToast('El PDF supera el límite de 3 MB.', 'error');
+                        return;
+                    }
+                    const base64 = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onerror = () => reject(new Error('No se pudo leer el PDF.'));
+                        reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+                        reader.readAsDataURL(archivo);
+                    });
+                    adjuntoActual = {
+                        tipo: 'pdf',
+                        mimeType: 'application/pdf',
+                        base64,
+                        nombre,
+                        icono: 'fa-file-pdf text-rose-300'
+                    };
+                    mostrarPillAdjunto(nombre, 'fa-file-pdf');
+                    return;
+                }
+
+                if (esDocx) {
+                    if (archivo.size > 5 * 1024 * 1024) {
+                        mostrarToast('El documento Word supera los 5 MB permitidos.', 'error');
+                        return;
+                    }
+                    mostrarToast('Leyendo documento Word...', 'info');
+                    await cargarScriptExterno('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+                    const arrayBuffer = await archivo.arrayBuffer();
+                    const resWord = await window.mammoth.extractRawText({ arrayBuffer });
+                    const texto = String(resWord.value || '').trim().slice(0, 90000);
+                    if (!texto) {
+                        mostrarToast('No se pudo extraer texto del documento Word.', 'error');
+                        return;
+                    }
                     adjuntoActual = {
                         tipo: 'texto',
                         mimeType: 'text/plain',
-                        texto: String(reader.result || ''),
-                        nombre
+                        texto,
+                        nombre,
+                        icono: 'fa-file-word text-sky-300'
                     };
-                    mostrarPillAdjunto(nombre, 'fa-file-lines');
+                    mostrarPillAdjunto(nombre, 'fa-file-word');
+                    mostrarToast('Documento Word listo para analizar.', 'success');
+                    return;
+                }
+
+                if (esExcel) {
+                    if (archivo.size > 5 * 1024 * 1024) {
+                        mostrarToast('El archivo Excel supera los 5 MB permitidos.', 'error');
+                        return;
+                    }
+                    mostrarToast('Leyendo hojas de cálculo...', 'info');
+                    await cargarScriptExterno('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+                    const arrayBuffer = await archivo.arrayBuffer();
+                    const wb = window.XLSX.read(arrayBuffer, { type: 'array' });
+                    const partesHojas = wb.SheetNames.map((hoja) => {
+                        const csv = window.XLSX.utils.sheet_to_csv(wb.Sheets[hoja]);
+                        return `--- HOJA: ${hoja} ---\n${csv}`;
+                    });
+                    const texto = partesHojas.join('\n\n').trim().slice(0, 90000);
+                    if (!texto) {
+                        mostrarToast('El archivo Excel está vacío.', 'error');
+                        return;
+                    }
+                    adjuntoActual = {
+                        tipo: 'texto',
+                        mimeType: 'text/plain',
+                        texto,
+                        nombre,
+                        icono: 'fa-file-excel text-emerald-300'
+                    };
+                    mostrarPillAdjunto(nombre, 'fa-file-excel');
+                    mostrarToast('Archivo Excel listo para analizar.', 'success');
+                    return;
+                }
+
+                if (archivo.size > 2 * 1024 * 1024) {
+                    mostrarToast('El archivo de texto supera los 2 MB permitidos.', 'error');
+                    return;
+                }
+                const texto = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
+                    reader.onload = () => resolve(String(reader.result || '').slice(0, 90000));
+                    reader.readAsText(archivo);
+                });
+                adjuntoActual = {
+                    tipo: 'texto',
+                    mimeType: 'text/plain',
+                    texto,
+                    nombre,
+                    icono: iconoParaArchivo(nombre, 'texto')
                 };
-                reader.readAsText(archivo);
+                mostrarPillAdjunto(nombre, 'fa-file-lines');
+            } catch (err) {
+                mostrarToast(err && err.message ? err.message : 'No se pudo adjuntar el archivo.', 'error');
             }
-            e.target.value = '';
         }
         function mostrarPillAdjunto(nombre, icono) {
             const pill = document.getElementById('attachment-preview-pill');
