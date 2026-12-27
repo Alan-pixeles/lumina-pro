@@ -494,7 +494,7 @@
                         <h1 id="welcome-title" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug">
                             ¿Qué quieres crear hoy con Lumina Pro?
                         </h1>
-                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        <p id="welcome-subtitle" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
                             Asistente conversacional, generación de imágenes FLUX, lectura de PDF/Word/Excel, matemáticas KaTeX y Sandbox en vivo.
                         </p>
                     </div>
@@ -992,13 +992,57 @@
                 sistema: 'Eres un Auditor de Ciberseguridad de Lumina Pro. Identifica vulnerabilidades, riesgos y mitigaciones precisas.'
             }
         };
-        const FRASES_BIENVENIDA = [
-            '¿Qué quieres crear hoy con Lumina Pro?',
-            'Crea imágenes profesionales con IA (FLUX)',
-            'Analiza PDFs, Word, Excel e imágenes en segundos',
-            'Genera una app web y pruébala en el Sandbox',
-            'Resuelve fórmulas con renderizado matemático KaTeX',
-            'Tu estudio de IA rápido, privado y multi-turno'
+        const CLAVE_ULTIMA_BIENVENIDA = 'lumina_ultima_bienvenida_v1';
+        const CLAVE_VISITAS_LOCALES = 'lumina_visitas_locales_v1';
+        const BIENVENIDA_POR_HORARIO = {
+            madrugada: [
+                '¿Despierto todavía? ¿En qué te ayudo esta madrugada?',
+                'Hola, noctámbulo. ¿Qué proyecto sacamos adelante hoy?',
+                'A esta hora nacen las mejores ideas. ¿Por dónde empezamos?',
+                '¿Estudiando o creando de madrugada? Cuenta conmigo.',
+                'Buenas madrugadas. ¿Qué prefieres hacer en este momento?'
+            ],
+            manana: [
+                '¡Buenos días! ¿Qué quieres hacer hoy?',
+                'Buen día. ¿Empezamos con una idea, un documento o una imagen?',
+                '¡Hola, buenos días! ¿En qué te ayudo esta mañana?',
+                'Arranquemos bien el día. ¿Qué vamos a crear hoy?',
+                '¡Buenos días! ¿Tienes alguna tarea, código o diseño en mente?',
+                'Hola, qué gusto verte esta mañana. ¿Por dónde empezamos?',
+                '¡Buen día! Pregunta lo que necesites o crea una imagen con IA.'
+            ],
+            tarde: [
+                '¡Buenas tardes! ¿Qué te gustaría hacer hoy?',
+                'Hola, buenas tardes. ¿Resolvemos algo rápido o creamos algo nuevo?',
+                '¡Qué tal tu tarde! ¿En qué te puede ayudar Lumina Pro?',
+                'Buenas tardes. ¿Qué prefieres hacer ahora: chat, código o imágenes?',
+                '¡Hola! ¿Avanzamos con tu proyecto esta tarde?',
+                'Buenas tardes. Cuéntame qué necesitas y lo resolvemos juntos.',
+                '¿Listo para sacar adelante tus pendientes esta tarde?'
+            ],
+            noche: [
+                '¡Buenas noches! ¿Qué prefieres hacer hoy?',
+                'Buenas noches. ¿Cerramos el día resolviendo una duda o creando algo?',
+                '¡Hola! ¿En qué te acompaño esta noche?',
+                'Buenas noches. ¿Trabajamos en una tarea, una app o una imagen?',
+                '¿Qué tienes en mente esta noche? Lumina Pro está listo.',
+                'Buenas noches. Aprovechemos este rato para crear algo genial.',
+                '¡Hola, buenas noches! Dime qué necesitas y empezamos al instante.'
+            ]
+        };
+        const BIENVENIDA_REGRESO = [
+            '¡Qué bueno verte de nuevo! ¿Qué quieres hacer hoy?',
+            '¡Bienvenido de vuelta! ¿En qué trabajamos ahora?',
+            'Hola de nuevo. ¿Seguimos creando con Lumina Pro?',
+            '¡De regreso por aquí! ¿Qué prefieres hacer en este nuevo chat?'
+        ];
+        const SUBTITULOS_BIENVENIDA = [
+            'Asistente conversacional, imágenes FLUX, lectura de PDF/Word/Excel, matemáticas KaTeX y Sandbox en vivo.',
+            'Sube tus documentos, genera imágenes con IA o crea aplicaciones interactivas en segundos.',
+            'Elige una especialidad arriba o empieza directamente con una de las acciones rápidas.',
+            'Tu espacio de IA listo para estudiar, programar, redactar y diseñar sin complicaciones.',
+            'Escribe tu idea en español: puedes chatear, resolver fórmulas paso a paso o crear imágenes.',
+            'Memoria multi-turno activa para mantener el hilo de tus proyectos de principio a fin.'
         ];
         const NOMBRES_ESTILOS_IMAGEN = {
             libre: 'Libre',
@@ -1034,11 +1078,44 @@
             const claseOrbita = rapido ? 'lumina-orbit-fast' : 'lumina-orbit-slow';
             return `<svg viewBox="0 0 64 64" class="w-5 h-5 shrink-0" aria-hidden="true"><g class="${claseOrbita}"><circle cx="32" cy="32" r="22" fill="none" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="84 54"/><circle cx="54" cy="32" r="2.8" fill="#bae6fd"/></g><g class="lumina-star-core"><path d="M32 14 L36.5 27.5 L50 32 L36.5 36.5 L32 50 L27.5 36.5 L14 32 L27.5 27.5 Z" fill="#38bdf8"/><circle cx="32" cy="32" r="3.5" fill="#f8fafc"/></g></svg>`;
         }
+        function obtenerFranjaHoraria(hora = new Date().getHours()) {
+            if (hora < 5) return 'madrugada';
+            if (hora < 12) return 'manana';
+            if (hora < 19) return 'tarde';
+            return 'noche';
+        }
+        function elegirSinRepetir(lista, ultima) {
+            if (!Array.isArray(lista) || !lista.length) return '';
+            const opciones = lista.length > 1 ? lista.filter(f => f !== ultima) : lista;
+            return opciones[Math.floor(Math.random() * opciones.length)];
+        }
         function rotarBienvenida() {
             const titulo = document.getElementById('welcome-title') || document.querySelector('#chat-welcome h1, #chat-welcome h2');
+            const subtitulo = document.getElementById('welcome-subtitle');
             if (!titulo) return;
-            const indice = Math.floor(Math.random() * FRASES_BIENVENIDA.length);
-            titulo.textContent = FRASES_BIENVENIDA[indice];
+
+            const franja = obtenerFranjaHoraria();
+            const visitasPrevias = Number(localStorage.getItem(CLAVE_VISITAS_LOCALES) || 0);
+            localStorage.setItem(CLAVE_VISITAS_LOCALES, String(visitasPrevias + 1));
+
+            const esRecurrente = visitasPrevias > 0 || leerHistorial().length > 0 || !!obtenerPlanActivo();
+            const poolTitulos = esRecurrente
+                ? [...BIENVENIDA_POR_HORARIO[franja], ...BIENVENIDA_REGRESO]
+                : [...BIENVENIDA_POR_HORARIO[franja]];
+
+            const ultimaFrase = localStorage.getItem(CLAVE_ULTIMA_BIENVENIDA) || '';
+            const elegida = elegirSinRepetir(poolTitulos, ultimaFrase);
+            localStorage.setItem(CLAVE_ULTIMA_BIENVENIDA, elegida);
+
+            titulo.textContent = elegida;
+            titulo.classList.remove('animate-fade-in');
+            void titulo.offsetWidth;
+            titulo.classList.add('animate-fade-in');
+
+            if (subtitulo) {
+                const ultimoSub = subtitulo.textContent.trim();
+                subtitulo.textContent = elegirSinRepetir(SUBTITULOS_BIENVENIDA, ultimoSub);
+            }
         }
         function accionRapidaSandbox() {
             cambiarRol('software');
