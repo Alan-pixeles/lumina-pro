@@ -248,8 +248,8 @@
   opacity:.52;filter:hue-rotate(-88deg);pointer-events:none;
 }
 #imageHome .plan-copy,#docHome .plan-copy {padding:18px 17px 15px;flex:1;min-width:0}
-#imageHome h2,#docHome h2 {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:21px}
-#imageHome p,#docHome p {width:auto;max-width:none;margin:5px 0 14px;color:#e3dcff;font-size:13.5px}
+#imageHome h2,#docHome h2 {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:21px;max-width:72%}
+#imageHome p,#docHome p {width:65%;margin:6px 0 14px;color:#e3dcff;font-size:13.5px}
 #docHome p {color:#d8fff2}
 .flux-pill,.doc-pill {
   font-size:10px;font-weight:720;letter-spacing:.55px;

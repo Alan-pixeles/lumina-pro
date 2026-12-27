@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 190" fill="none">
+ <defs>
+  <radialGradient id="iglow" cx=".55" cy=".52" r=".55"><stop stop-color="#c084fc" stop-opacity=".75"/><stop offset="1" stop-color="#6d28d9" stop-opacity="0"/></radialGradient>
+  <linearGradient id="iback" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f472b6"/><stop offset=".55" stop-color="#a855f7"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
+  <linearGradient id="iframe" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#f2e8ff"/><stop offset="1" stop-color="#cbb6ff"/></linearGradient>
+  <linearGradient id="isky" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#38bdf8"/><stop offset=".45" stop-color="#7c5cff"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+  <linearGradient id="imnt1" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#4c1d95"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
+  <linearGradient id="imnt2" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#312e81"/></linearGradient>
+  <linearGradient id="ibadge" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#fde68a"/><stop offset=".55" stop-color="#f472b6"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+  <path id="iglint" d="M0-16Q1-2 12 0Q1 2 0 16Q-1 2-12 0Q-1-2 0-16Z"/>
+ </defs>
+ <ellipse cx="134" cy="100" rx="112" ry="86" fill="url(#iglow)"/>
+ <circle cx="128" cy="96" r="82" stroke="#e9d5ff" stroke-opacity=".26" stroke-dasharray="2 7"/>
+ <g transform="translate(54 34) rotate(-12)">
+  <rect y="5" width="112" height="118" rx="20" fill="#4c1d95" opacity=".7"/>
+  <rect width="112" height="118" rx="20" fill="url(#iback)" stroke="#f5d0fe" stroke-width="1.8"/>
+ </g>
+ <g transform="translate(82 22) rotate(8)">
+  <rect y="6" width="122" height="128" rx="22" fill="#6b52c9" opacity=".68"/>
+  <rect width="122" height="128" rx="22" fill="url(#iframe)" stroke="#ffffff" stroke-width="2"/>
+  <rect x="11" y="11" width="100" height="84" rx="14" fill="url(#isky)"/>
+  <circle cx="84" cy="34" r="13" fill="#fef08a" opacity=".95"/>
+  <path d="M11 81L42 47Q47 42 52 47L76 72L90 59Q94 55 98 59L111 72V81Q111 95 97 95H25Q11 95 11 81Z" fill="url(#imnt2)"/>
+  <path d="M11 84L37 60Q42 56 47 60L79 95H25Q11 95 11 84Z" fill="url(#imnt1)"/>
+  <rect x="22" y="106" width="52" height="7" rx="3.5" fill="#9f8be6"/>
+  <rect x="82" y="106" width="20" height="7" rx="3.5" fill="#d8b4fe"/>
+ </g>
+ <circle cx="188" cy="144" r="30" fill="#2e1065" opacity=".45"/>
+ <circle cx="188" cy="140" r="28" fill="url(#ibadge)" stroke="#fff7ed" stroke-width="2"/>
+ <path d="M188 124Q190 137 203 140Q190 143 188 156Q186 143 173 140Q186 137 188 124Z" fill="#ffffff"/>
+ <use href="#iglint" x="46" y="42" fill="#f5e9ff"/>
+ <use href="#iglint" transform="translate(218 64) scale(.85)" fill="#fbcfe8"/>
+ <use href="#iglint" transform="translate(52 148) scale(.5)" fill="#93c5fd"/>
+ <circle cx="210" cy="28" r="3" fill="#ffffff"/>
+ <circle cx="34" cy="108" r="2.6" fill="#e9d5ff"/>
+</svg>
