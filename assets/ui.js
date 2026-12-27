@@ -1,6 +1,7 @@
 import {tonosRespuesta} from './respuestas.js';
 import {textoPlan} from './tareas.js';
 import { escuchar, detenerLectura } from "./lectura.js";
+import { crearTarjetaArchivo } from './archivos.js';
 window.addEventListener("pagehide",detenerLectura);
 export const $ = id => document.getElementById(id);
 export function el(tag,text,clase) {
@@ -247,7 +248,7 @@ export function mostrarRespuestas(destino,opciones){
   seleccionar(0);
 }
 
-export function respuesta(destino,original,plan,guardar) {
+export function respuesta(destino,original,plan,guardar,opciones={}) {
   const texto=()=>plan?textoPlan(plan):original;
   if(plan){
     destino.replaceChildren();destino.className='answer';
@@ -275,7 +276,24 @@ export function respuesta(destino,original,plan,guardar) {
       boton('Respuesta original',()=>exportar(texto()),'FileText'));
   },'Download');
   fila.append(copia,leer,editar,descargar);
+
+  if(!plan && opciones.formatoArchivo) {
+    const tarjeta=crearTarjetaArchivo(texto(),opciones.formatoArchivo,()=>editar.click());
+    destino.append(tarjeta);
+  }
   destino.after(fila);
+  if(!plan && typeof opciones.onSeguir==='function') {
+    const sugerencias=el('div','','followups');
+    const acciones=[
+      ['Más corto','Resume tu respuesta anterior en puntos más cortos y directos.','Zap'],
+      ['Dame un ejemplo','Dame un ejemplo práctico y real de lo que acabas de explicar.','Sparkles'],
+      ...(!opciones.formatoArchivo?[['Pasar a PDF','Organiza la respuesta anterior como un documento PDF limpio con título (#) y secciones listas para descargar.','FileText']]:[])
+    ];
+    for(const [etiqueta,pedido,ic] of acciones) {
+      sugerencias.append(boton(etiqueta,()=>opciones.onSeguir(pedido),ic,'followup-chip'));
+    }
+    fila.after(sugerencias);
+  }
 }
 
 function editarCopia(original,borrador,guardar){

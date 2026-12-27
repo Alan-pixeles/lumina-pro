@@ -222,53 +222,66 @@
 }
 #viewScreen {padding-inline:9px;color:var(--accent);font-size:13px}
 
-/* Bienvenida dinámica y tarjeta FLUX.1 en inicio */
+/* Bienvenida dinámica y tarjetas FLUX.1 + Crear archivos en cuadrícula 2x2 */
 .general h1 {margin:8px auto 8px}
 .general #subtitle {margin:0 auto 18px;font-size:14px;max-width:580px}
 #imageHome {
-  grid-column:1 / -1;
-  justify-content:space-between;
-  gap:14px;
-  padding:15px 20px;
-  background:radial-gradient(ellipse at 85% 20%,#a044ff78,transparent 56%),
-    linear-gradient(112deg,#1c1640,#281952 52%,#192a54);
-  border:1px solid #9e7bff78;
-  box-shadow:inset 0 1px 0 #ffffff1a,0 14px 40px #0b062926;
+  background:radial-gradient(ellipse at 88% 18%,#a044ff85,transparent 56%),
+    linear-gradient(116deg,#1d1642,#2b1a59 52%,#1c2754);
+  border:1px solid #a07dff82;
+  box-shadow:inset 0 1px 0 #ffffff1c,0 16px 42px #0b062926;
 }
 #imageHome::after {
   content:"";position:absolute;inset:0;z-index:-1;
   background:url(aurora.svg) 76% 50%/112% 140% no-repeat;
-  opacity:.55;filter:hue-rotate(38deg);pointer-events:none;
+  opacity:.52;filter:hue-rotate(38deg);pointer-events:none;
 }
-#imageHome .plan-copy {padding:0;flex:1;min-width:0}
-#imageHome h2 {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:20px}
-#imageHome p {width:auto;max-width:430px;margin:4px 0 0;color:#e3dcff;font-size:13.5px}
-.flux-pill {
-  font-size:10.5px;font-weight:700;letter-spacing:.6px;
+#docHome {
+  background:radial-gradient(ellipse at 88% 18%,#16a3748a,transparent 58%),
+    linear-gradient(116deg,#0d2a2f,#103b43 52%,#173257);
+  border:1px solid #35d2a778;
+  box-shadow:inset 0 1px 0 #ffffff1c,0 16px 42px #051e2228;
+}
+#docHome::after {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:url(aurora.svg) 72% 52%/114% 136% no-repeat;
+  opacity:.52;filter:hue-rotate(-88deg);pointer-events:none;
+}
+#imageHome .plan-copy,#docHome .plan-copy {padding:18px 17px 15px;flex:1;min-width:0}
+#imageHome h2,#docHome h2 {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:21px}
+#imageHome p,#docHome p {width:auto;max-width:none;margin:5px 0 14px;color:#e3dcff;font-size:13.5px}
+#docHome p {color:#d8fff2}
+.flux-pill,.doc-pill {
+  font-size:10px;font-weight:720;letter-spacing:.55px;
   padding:2px 8px;border-radius:999px;
-  background:#ffffff1f;border:1px solid #d5bfff52;color:#f4ecff;
+  background:#ffffff1f;border:1px solid #ffffff3b;color:#f7f4ff;
 }
+.doc-pill {background:#1dd8a224;border-color:#6cf0ca5c;color:#c9fff0}
 .flux-counter {
-  font-size:11px;font-weight:680;letter-spacing:.15px;
-  padding:2px 9px;border-radius:999px;
+  font-size:10.5px;font-weight:700;letter-spacing:.15px;
+  padding:2px 8px;border-radius:999px;
   background:#22d3aa26;border:1px solid #6ef0d266;color:#b8fff0;
   font-variant-numeric:tabular-nums;
 }
 .flux-counter.agotado {
   background:#fa4c5d2b;border-color:#ff8fa066;color:#ffd4da;
 }
-#imageHome .start-buttons {flex:none;gap:8px}
 #startImage {background:#f0d8ff;color:#210d42;box-shadow:0 3px 18px #18063845}
 #startImage:hover {background:#ffffff}
-#startImage svg {width:17px;height:17px}
+#startImage svg,#startDoc svg {width:17px;height:17px}
 #demoImage {color:#f3ebff}
 #demoImage:hover {background:#ffffff18;color:#ffffff}
+#startDoc {background:#aef7e1;color:#072b28;box-shadow:0 3px 18px #04211e40}
+#startDoc:hover {background:#d6fff2}
+#quickExcel {color:#dbfff4}
+#quickExcel:hover {background:#ffffff18;color:#ffffff}
+.general #atajos {flex-wrap:wrap;justify-content:center;gap:6px 14px}
 @media(max-width:780px){
   .general h1 {margin:6px auto 6px}
   .general #subtitle {margin:0 auto 14px;font-size:13px}
-  #imageHome {flex-direction:column;align-items:flex-start;padding:14px 16px;gap:11px}
-  #imageHome h2 {font-size:19px}
-  #imageHome p {font-size:13px}
+  #imageHome .plan-copy,#docHome .plan-copy {padding:14px 16px}
+  #imageHome h2,#docHome h2 {font-size:19px}
+  #imageHome p,#docHome p {font-size:13px;margin:4px 0 11px}
 }
 @media(max-height:760px) and (max-width:620px){
   .general #subtitle {margin-bottom:10px}

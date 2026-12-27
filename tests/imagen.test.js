@@ -297,3 +297,24 @@ test('Saludos dinámicos por franja horaria y rotación sin repetir', () => {
     }
   }
 });
+
+test('Detección automática de archivos PDF/Word/Excel, plantillas diarias e indicaciones humanas', async () => {
+  const { indicaciones } = await import('../lib/conversar.js');
+  const { plantillas, plantillasExtra, atajosDiarios, componer } = await import('../assets/plantillas.js');
+
+  // Validar que las 3 plantillas originales siguen intactas y las nuevas funcionan
+  assert.equal(plantillas.length, 3);
+  assert.equal(plantillasExtra.length, 3);
+  assert.deepEqual(Object.keys(atajosDiarios).sort(), ['estudio', 'negocio', 'trabajo']);
+  for (const g of plantillasExtra) {
+    assert.ok(componer(g, g.ejemplo, g.opciones[0]).includes(g.ejemplo));
+  }
+
+  // Indicaciones humanas y creación nativa de archivos (sin filtrar PDF a modo responder)
+  const docInst = indicaciones({ rol: 'general', history: [{ role: 'user', text: 'Créame un PDF de cotización' }] }, 'Créame un PDF de cotización').join(' ');
+  assert.match(docInst, /NUNCA digas que no puedes crear archivos/);
+  assert.match(docInst, /muletillas artificiales/);
+
+  const respInst = indicaciones({ rol: 'general', modo: 'responder', history: [{ role: 'user', text: '{}' }] }, 'Haz un PDF').join(' ');
+  assert.doesNotMatch(respInst, /PDF/);
+});

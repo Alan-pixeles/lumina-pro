@@ -2,7 +2,7 @@ import {ejemploRespuesta,separarRespuestas,reducirCaptura} from './respuestas.js
 import {guardarAvance,limpiarAvance,planLocal,conAvance,notaEjemplo,planEjemplo,separarPlan,ultimoPendiente} from './tareas.js';
 import {vozValida,tonos} from './voz.js';
 import { detenerLectura } from "./lectura.js";
-import { plantillas, componer } from './plantillas.js';
+import { plantillas, plantillasExtra, atajosDiarios, componer } from './plantillas.js';
 import {dictar} from './dictado.js';
 import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta, mostrarPlan, mostrarRespuestas } from './ui.js';
 import { preferencias, elegirVoz } from './recuerdos.js';
@@ -14,6 +14,7 @@ import {vencePronto,plazo} from './negocio.js';
 import { LITE, modeloActual, planes as niveles, fechaLocal } from './planes.js';
 import { siguienteSaludo } from './bienvenida.js';
 import { abrirEstudioImagen, describirCuotaImagen, mostrarEjemplosEstilos, mostrarTarjetaImagen, pintarCargandoImagen, registrarImagenEnSesion } from './imagen.js';
+import { abrirEstudioArchivos, detectarFormatoArchivo } from './archivos.js';
 
 const finPiloto=Number(document.querySelector('meta[name="lumina-piloto"]')?.content);
 if(finPiloto){
@@ -251,13 +252,15 @@ $('demoPlan').onclick=()=>{
   panel.append(muestra,boton('Crear mi plan',iniciarPlan,'ListChecks','primary'));
 };
 
-let usarGuias=true;
-function elegirInicio(guias){
-  usarGuias=guias;
+let modoInicio='guias';
+const botonesInicio={guias:'guias',estudio:'catEstudio',trabajo:'catTrabajo',negocio:'catNegocio',rapidas:'rapidas'};
+function elegirInicio(modo){
+  modoInicio=modo;
   pintarInicio();
 }
-$('guias').onclick=()=>elegirInicio(true);
-$('rapidas').onclick=()=>elegirInicio(false);
+for(const [clave,id] of Object.entries(botonesInicio)) {
+  $(id).onclick=()=>elegirInicio(clave);
+}
 
 function prepararMensaje(texto,revisar=false){
   if(texto.length>prompt.maxLength)return toast('El mensaje es demasiado largo. Acorta el texto antes de continuar.');
@@ -299,24 +302,25 @@ function abrirGuia(guia){
   panel.append(campo(guia.campo,tema),pie,campo(guia.opcion,opcion),campo('Detalles opcionales',detalle),revisar);
 }
 
-let saludoActual={inicio:'¿Qué tienes ',enfasis:'en mente?',subtitulo:'Pregunta, genera imágenes con IA FLUX, organiza tus notas o responde mensajes.'};
+let saludoActual={inicio:'¿Qué tienes ',enfasis:'en mente?',subtitulo:'Pregunta, crea archivos PDF/Word/Excel o genera imágenes con IA.'};
 function rotarSaludo(){
   saludoActual=siguienteSaludo({recurrente:lista().length>0||!!pago()});
   pintarInicio();
 }
 function pintarInicio(){
   const [,,,inicio,fin,ideas]=roles[rol];
-  const guiado=rol==='general' && usarGuias;
-  $('welcome').classList.toggle('general',rol==='general');
-  $('toolsHome').hidden=rol!=='general';
-  $('planHome').hidden=rol!=='general';
-  if(rol!=='general' && organizando)organizar(false);
-  $('atajos').hidden=rol!=='general';
+  const esGeneral=rol==='general';
+  $('welcome').classList.toggle('general',esGeneral);
+  $('toolsHome').hidden=!esGeneral;
+  $('planHome').hidden=!esGeneral;
+  if(!esGeneral && organizando)organizar(false);
+  $('atajos').hidden=!esGeneral;
   $('subtitle').hidden=false;
   $('subtitle').textContent=saludoActual.subtitulo;
-  $('guias').setAttribute('aria-pressed',String(usarGuias));
-  $('rapidas').setAttribute('aria-pressed',String(!usarGuias));
-  if(rol==='general'){
+  for(const [clave,id] of Object.entries(botonesInicio)) {
+    $(id).setAttribute('aria-pressed',String(modoInicio===clave));
+  }
+  if(esGeneral){
     $('title').replaceChildren(saludoActual.inicio,el('em',saludoActual.enfasis));
   }else{
     $('title').replaceChildren(inicio+' ',el('em',fin));
@@ -330,8 +334,17 @@ function pintarInicio(){
     iq.append(icono(icon));arrow.classList.add('arrow');
     b.append(iq,arrow,el('strong',titulo),el('span',desc));destino.append(b);
   }
-  if(guiado) {
-    for(const guia of plantillas)tarjeta(guia.icono,guia.titulo,guia.descripcion,()=>abrirGuia(guia));
+  if(esGeneral && modoInicio==='guias') {
+    for(const guia of [...plantillas,...plantillasExtra])tarjeta(guia.icono,guia.titulo,guia.descripcion,()=>abrirGuia(guia));
+  }else if(esGeneral && atajosDiarios[modoInicio]) {
+    for(const [icon,titulo,desc,texto,rolSugerido] of atajosDiarios[modoInicio]){
+      tarjeta(icon,titulo,desc,()=>{
+        if(rolSugerido && Object.hasOwn(roles,rolSugerido) && rol!==rolSugerido){
+          rol=rolSugerido;guardar('lumina_selected_role',rol);selectores();
+        }
+        prepararMensaje(texto);
+      });
+    }
   }else{
     for(const [icon,titulo,desc,texto] of ideas){
       tarjeta(icon,titulo,desc,()=>{
@@ -864,7 +877,18 @@ function mostrarRespuesta(content,chat,indice){
   const opciones=m.respuestas && separarRespuestas(m.texto);
   if(opciones)return mostrarRespuestas(content,opciones);
   const plan=m.plan && planLocal(m.texto,chat.id,indice);
-  respuesta(content,m.texto||'',plan,p=>guardarAvance(chat.id,indice,p));
+  const previa=chat.mensajes[indice-1]?.role==='user'?chat.mensajes[indice-1].texto:'';
+  const formatoArchivo=!plan?detectarFormatoArchivo(previa,m.texto||''):null;
+  const esUltima=indice===chat.mensajes.length-1;
+  respuesta(content,m.texto||'',plan,p=>guardarAvance(chat.id,indice,p),{
+    formatoArchivo,
+    onSeguir:esUltima?(textoSeguir=>{
+      if(peticion||leyendo)return;
+      prompt.value=textoSeguir;
+      ajustar();
+      enviar();
+    }):null
+  });
 }
 function mostrarChat(chat) {
   if (peticion) return toast('Espera a que termine la respuesta.');
@@ -974,7 +998,7 @@ function ocupado(v) {
   $('send').setAttribute('aria-label',v?'Detener respuesta':'Enviar mensaje');
   prompt.readOnly=v && respondiendo;
   for(const b of $('intentions').children)b.disabled=v;
-  for(const id of ['startReply','closeReply','received','demoReply','attach','removeFile','startPlan','removePlan','resumePlan','startImage','demoImage','genImage','role','model','new','newMobile','dictate','web','editTopic','clearTopic'])$(id).disabled=v;
+  for(const id of ['startReply','closeReply','received','demoReply','attach','removeFile','startPlan','removePlan','resumePlan','startImage','demoImage','genImage','startDoc','quickExcel','role','model','new','newMobile','dictate','web','editTopic','clearTopic'])$(id).disabled=v;
   messages.setAttribute('aria-busy',String(v));
   ajustar();
 }
@@ -1150,6 +1174,23 @@ $('demoImage').onclick = () => {
   if (peticion || leyendo) return;
   mostrarEjemplosEstilos((ej) => abrirGeneradorImagen(ej));
 };
+function abrirCreadorDocumento(formatoInicial = 'pdf') {
+  if (peticion || leyendo) return toast('Espera a que termine la consulta actual.');
+  if (pausa) return toast('Revisa la pausa de tu perfil o pase.');
+  abrirEstudioArchivos({
+    valorInicial: prompt.value.trim(),
+    formatoInicial,
+    alCrear: (instruccion) => {
+      organizar(false);
+      modoWeb(false);
+      prompt.value = instruccion;
+      ajustar();
+      enviar();
+    },
+  });
+}
+$('startDoc').onclick = () => abrirCreadorDocumento('pdf');
+$('quickExcel').onclick = () => abrirCreadorDocumento('xlsx');
 
 async function enviar() {
   const texto=prompt.value.trim();

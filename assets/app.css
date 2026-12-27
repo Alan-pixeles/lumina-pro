@@ -618,3 +618,55 @@ article .answer-tools .draft {color:var(--mint)}
   #role {max-width:calc(100% - 210px)}
 }
 
+/* Tarjeta nativa de archivo listo para descargar (PDF / Word / Excel) */
+.doc-card {margin-top:16px;border-radius:18px;border:1px solid var(--edge);background:linear-gradient(130deg,color-mix(in srgb,var(--doc-c,var(--accent)) 10%,var(--card)),var(--card));overflow:hidden;box-shadow:var(--shadow)}
+.doc-card.doc-pdf {--doc-c:#ff6b7a}
+.doc-card.doc-docx {--doc-c:#60a5fa}
+.doc-card.doc-xlsx {--doc-c:#34d399}
+:root[data-theme="light"] .doc-card.doc-pdf {--doc-c:#d92d4b}
+:root[data-theme="light"] .doc-card.doc-docx {--doc-c:#1d64d8}
+:root[data-theme="light"] .doc-card.doc-xlsx {--doc-c:#058a62}
+.doc-card-top {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;padding:14px 15px}
+.doc-card-icon {width:46px;height:46px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:color-mix(in srgb,var(--doc-c) 16%,var(--bg));border:1px solid color-mix(in srgb,var(--doc-c) 45%,transparent);color:var(--doc-c);flex:none}
+.doc-card-icon svg {width:18px;height:18px}
+.doc-card-icon span {font-size:9px;font-weight:800;letter-spacing:.5px;line-height:1}
+.doc-card-meta {display:grid;gap:2px;min-width:0}
+.doc-card-meta strong {font-size:14.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-card-meta small {font-size:12px;color:var(--sub);line-height:1.35}
+.doc-card-dl {flex:none;min-height:40px;padding:9px 14px;font-size:13.5px;border-radius:12px}
+.doc-card-dl svg {width:16px;height:16px}
+.doc-card-extras {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 15px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 42%,transparent)}
+.doc-card-hint {font-size:11.5px;color:var(--dim);margin-right:2px}
+.doc-alt-btn {font-size:12px;padding:5px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--sub);gap:5px}
+.doc-alt-btn svg {width:13px;height:13px}
+.doc-alt-btn:hover {border-color:var(--accent);color:var(--text);background:var(--hover)}
+
+/* Selector de formato en el estudio "Crear archivo" */
+.doc-format-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.doc-format-btn {flex-direction:column;align-items:flex-start;gap:7px;padding:11px;border:1.5px solid var(--edge);border-radius:14px;background:var(--card);text-align:left}
+.doc-format-btn.pdf {--color:#ff6b7a}
+.doc-format-btn.docx {--color:#60a5fa}
+.doc-format-btn.xlsx {--color:#34d399}
+.doc-format-btn .art {display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--color);background:color-mix(in srgb,var(--color) 14%,transparent)}
+.doc-format-btn span {display:grid;gap:2px}
+.doc-format-btn b {font-size:13px;color:var(--text)}
+.doc-format-btn small {font-size:11px;color:var(--sub);font-weight:430;line-height:1.25}
+.doc-format-btn[aria-pressed=true] {border-color:var(--color);background:color-mix(in srgb,var(--color) 11%,var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--color) 24%,transparent)}
+
+/* Sugerencias rápidas de seguimiento en 1 toque */
+.followups {display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.followup-chip {font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--sub);gap:6px}
+.followup-chip svg {width:14px;height:14px;color:var(--accent)}
+.followup-chip:hover {border-color:var(--accent);color:var(--text);background:var(--tint)}
+
+/* Pulido visual general para lanzamiento */
+.brand img {filter:drop-shadow(0 0 12px #7285ff66)}
+#toolsHome>section {transition:transform .2s ease,box-shadow .22s ease,border-color .2s ease}
+#toolsHome>section:hover {transform:translateY(-2px);box-shadow:0 20px 50px #06092038}
+@media(max-width:620px){
+  .doc-card-top {grid-template-columns:auto minmax(0,1fr);gap:10px}
+  .doc-card-dl {grid-column:1 / -1;width:100%}
+  .doc-format-grid {grid-template-columns:1fr}
+  .doc-format-btn {flex-direction:row;align-items:center}
+}
+
