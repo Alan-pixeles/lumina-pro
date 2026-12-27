@@ -164,7 +164,7 @@ test('El ahorro automático se activa al 75 % y protege trabajos extensos',async
   },{antes:()=>tope});
   assert(r.optimizada);assert.equal((await informe(db,inicio+60001)).actividad.at(-1).optimizadas,1);
   for(const s of ['Genera una tabla','Explica el caso','Crea un PDF','Excel de ventas']){
-    assert.equal(salidaBajoPresion({...mensaje(s),ahorro:true},'mensual'),4000);
+    assert.equal(salidaBajoPresion({...mensaje(s),ahorro:true},'mensual'),8192);
   }
 });
 

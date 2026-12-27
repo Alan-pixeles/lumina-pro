@@ -318,3 +318,25 @@ test('Detección automática de archivos PDF/Word/Excel, plantillas diarias e in
   const respInst = indicaciones({ rol: 'general', modo: 'responder', history: [{ role: 'user', text: '{}' }] }, 'Haz un PDF').join(' ');
   assert.doesNotMatch(respInst, /PDF/);
 });
+
+test('Lenguajes de código (logos/extensiones) y presupuesto completo para código', async () => {
+  const { infoLenguaje } = await import('../assets/codigo.js');
+  const { salidaAdaptada } = await import('../lib/contexto.js');
+
+  assert.equal(infoLenguaje('html').nombre, 'HTML5');
+  assert.equal(infoLenguaje('py').nombre, 'Python');
+  assert.equal(infoLenguaje('js').ext, 'js');
+  assert.equal(infoLenguaje('c++').nombre, 'C++');
+  assert.equal(infoLenguaje('sql').modo, 'sql');
+  // Cualquier lenguaje nuevo o raro recibe etiqueta, color y extensión automática
+  const raro = infoLenguaje('zig');
+  assert.equal(raro.nombre, 'ZIG');
+  assert.equal(raro.ext, 'zig');
+  assert.ok(raro.color.startsWith('#'));
+
+  // Peticiones de código siempre reciben el presupuesto completo del plan
+  const reqCode = { rol: 'general', history: [{ role: 'user', text: 'Hazme una página html con animación css' }] };
+  assert.equal(salidaAdaptada(reqCode, 'gratis'), 2400);
+  assert.equal(salidaAdaptada(reqCode, 'semanal'), 4096);
+  assert.equal(salidaAdaptada(reqCode, 'mensual'), 8192);
+});

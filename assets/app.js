@@ -1257,7 +1257,7 @@ async function enviar() {
     if(sugerencia) {
       item.append(boton('Revisar y guardar en memoria',()=>personalizar(sugerencia),'Brain','save-note'));
     }
-    if(data.truncada)item.append(boton('Continuar',()=>{prompt.value='Continúa desde donde terminaste.';ajustar();prompt.focus();},'ArrowUpRight'));
+    if(data.truncada)item.append(boton('Continuar desde aquí',()=>{if(peticion||leyendo)return;prompt.value='Continúa exactamente desde donde te quedaste sin repetir lo anterior.';ajustar();enviar();},'ArrowUpRight','primary'));
     if(seguir)scroll.scrollTop=scroll.scrollHeight;
   } catch (err) {
     content.className='answer';

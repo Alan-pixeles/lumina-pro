@@ -2,6 +2,7 @@ import {tonosRespuesta} from './respuestas.js';
 import {textoPlan} from './tareas.js';
 import { escuchar, detenerLectura } from "./lectura.js";
 import { crearTarjetaArchivo } from './archivos.js';
+import { infoLenguaje, crearLogoLenguaje, renderizarCodigoColoreado, descargarArchivoCodigo } from './codigo.js';
 window.addEventListener("pagehide",detenerLectura);
 export const $ = id => document.getElementById(id);
 export function el(tag,text,clase) {
@@ -88,12 +89,23 @@ function probar(codigo,lenguaje) {
 }
 
 function bloque(parent,codigo,lenguaje,soloVista) {
-  const box=el('div','','block'), bar=el('div','','actions'), pre=el('pre');
-  bar.append(el('strong',lenguaje||'código'),el('span','','spacer'),boton('Copiar',()=>copiar(codigo),'Copy'));
+  const info=infoLenguaje(lenguaje,codigo);
+  const box=el('div','','block'), bar=el('div','','actions'), pre=el('pre'), codeEl=el('code');
+  const numLineas=renderizarCodigoColoreado(codeEl,codigo,info);
+  const langBox=el('div','','code-lang');
+  const dots=el('span','','code-dots');
+  dots.setAttribute('aria-hidden','true');
+  dots.append(el('i'),el('i'),el('i'));
+  langBox.append(dots,crearLogoLenguaje(info),el('strong',info.nombre),el('span',numLineas+(numLineas===1?' línea':' líneas'),'code-lines-pill'));
+  bar.append(langBox,el('span','','spacer'));
   if (['html','htm','js','javascript','svg'].includes(lenguaje)||/^\s*<(!doctype html|html)/i.test(codigo)) {
-    bar.append(boton('Probar',()=>probar(codigo,lenguaje),'Play'));
+    bar.append(boton('Probar',()=>probar(codigo,lenguaje),'Play','code-run-btn'));
   }
-  pre.append(el('code',codigo));
+  bar.append(
+    boton('Copiar',()=>copiar(codigo),'Copy'),
+    boton('.'+info.ext,()=>descargarArchivoCodigo(codigo,info),'Download')
+  );
+  pre.append(codeEl);
   if(!soloVista)box.append(bar);
   box.append(pre);
   parent.append(box);
