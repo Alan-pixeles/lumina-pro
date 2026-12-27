@@ -1,37 +1,32 @@
 // api/imagen.js
 // Generación de imágenes con IA mediante Cloudflare Workers AI (FLUX.1 [schnell]).
-// Costo $0 en capa gratuita de Cloudflare (10,000 Neurons/día sin tarjeta).
+// Integrado nativamente con las sesiones, cuentas, pases y seguridad de Lumina Pro 4.8.
 // Control estricto de cuotas en servidor (Firestore):
-// - Gratis (sin pase): 1 imagen de prueba total por cliente (y máx. 2 por red cada 7 días)
+// - Gratis (sin pase): 1 imagen de prueba total por instalación/sesión (y máx. 2 por red cada 7 días)
 // - Pase Semanal: 5 imágenes por día
 // - Pase Mensual VIP: 10 imágenes por día
 
-import { validarClaveDetalle } from '../lib/licencias.js';
-import {
-  aplicarCabecerasSeguridad,
-  convertirAMilisegundos,
-  esClientIdValido,
-  esDeviceIdValido,
-  huellaDeRed,
-  leerBody,
-  obtenerDb,
-  tokenAdminValido,
-} from '../lib/servidor.js';
+import { LITE, fechaLocal } from '../assets/planes.js';
+import { sesionCuenta } from '../lib/cuentas.js';
+import { Problema, bodyOf, database, fallo } from '../lib/db.js';
+import { administrador, coincide } from '../lib/gestion.js';
+import { verificar } from '../lib/pases.js';
+import { proteger } from '../lib/piloto.js';
+import { idSesion, red } from '../lib/saldo.js';
 
-const MODELO_FLUX = '@cf/black-forest-labs/flux-1-schnell';
-const ZONA = 'America/El_Salvador';
+export const MODELO_FLUX = '@cf/black-forest-labs/flux-1-schnell';
 const TIMEOUT_CLOUDFLARE = 35000;
 const TIMEOUT_TRADUCCION = 5000;
 const MAX_PROMPT_CHARS = 800;
 
-const LIMITE_GRATIS_CLIENTE = 1;
-const LIMITE_GRATIS_RED_SEMANA = 2;
+export const LIMITE_GRATIS_CLIENTE = 1;
+export const LIMITE_GRATIS_RED_SEMANA = 2;
 const VENTANA_SEMANA_MS = 7 * 86400000;
-const LIMITES_DIARIOS_PASE = { semanal: 5, mensual: 10 };
+export const LIMITES_DIARIOS_PASE = { semanal: 5, mensual: 10 };
 const VENTANA_MINUTO_MS = 60000;
 const MAX_POR_MINUTO = 3;
 
-const ESTILOS = {
+export const ESTILOS = {
   libre: '',
   realista: 'photorealistic, ultra detailed, natural lighting, sharp focus, 8k photography',
   cine: 'cinematic film still, dramatic lighting, rich colors, depth of field, movie scene',
@@ -40,44 +35,37 @@ const ESTILOS = {
   logo: 'minimalist modern vector logo design, clean geometric shapes, centered composition, flat background, high contrast',
 };
 
-function fechaHoy() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: ZONA,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
+const ms = (v) => Number(v?.toMillis?.() ?? v) || 0;
 
-function obtenerCredencialesCloudflare() {
-  const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
-  const apiToken = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
+function obtenerCredencialesCloudflare(env = process.env) {
+  const accountId = String(env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+  const apiToken = String(env.CLOUDFLARE_API_TOKEN || '').trim();
   return { accountId, apiToken };
 }
 
-function obtenerPrimeraClaveGemini() {
-  return (process.env.GEMINI_API_KEY || '')
+function obtenerPrimeraClaveGemini(env = process.env) {
+  return (env.GEMINI_API_KEY || '')
     .split(',')
     .map((k) => k.trim())
     .filter(Boolean)[0] || '';
 }
 
-async function fetchConTimeout(url, opciones, ms) {
+async function fetchConTimeout(solicitar, url, opciones, limiteMs) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
+  const timer = setTimeout(() => controller.abort(), limiteMs);
   try {
-    return await fetch(url, { ...opciones, signal: controller.signal });
+    return await solicitar(url, { ...opciones, signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
 }
 
 // Traduce/enriquece brevemente el prompt del usuario al inglés para mejores resultados en FLUX.
-// Si Gemini no responde en 5s o no hay clave, usa el prompt original sin fallar.
-async function mejorarPromptParaFlux(promptUsuario, estiloKey) {
+// Envía la clave por cabecera x-goog-api-key (nunca en la URL) y respalda al instante si falla.
+export async function mejorarPromptParaFlux(promptUsuario, estiloKey, solicitar = fetch, env = process.env) {
   const sufijoEstilo = ESTILOS[estiloKey] || '';
   const respaldo = sufijoEstilo ? `${promptUsuario}, ${sufijoEstilo}` : promptUsuario;
-  const geminiKey = obtenerPrimeraClaveGemini();
+  const geminiKey = obtenerPrimeraClaveGemini(env);
   if (!geminiKey) return respaldo;
 
   try {
@@ -88,10 +76,14 @@ async function mejorarPromptParaFlux(promptUsuario, estiloKey) {
       : `Description: ${promptUsuario}`;
 
     const r = await fetchConTimeout(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${geminiKey}`,
+      solicitar,
+      `https://generativelanguage.googleapis.com/v1beta/models/${LITE}:generateContent`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': geminiKey,
+        },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: instruccion }] },
           contents: [{ role: 'user', parts: [{ text: textoEntrada }] }],
@@ -115,77 +107,61 @@ async function mejorarPromptParaFlux(promptUsuario, estiloKey) {
   }
 }
 
-// Valida si el pase es válido en Firestore. Devuelve { ok, tipo, claveCanonica } o { ok: false, status, codigo, error }.
-async function validarPaseImagen(db, deviceId, clave) {
-  const invalido = {
-    ok: false,
-    status: 403,
-    codigo: 'pase_invalido',
-    error: 'Clave incorrecta para este dispositivo. Vuelve a activar tu clave.',
-  };
-
-  let detalle = null;
-  try {
-    detalle = validarClaveDetalle(deviceId, clave);
-  } catch {
-    detalle = null;
+// Resuelve sesión verificada (cuenta o invitado), comprueba pausa y valida pase si aplica.
+export async function resolverContextoImagen(db, req, body, ahora = Date.now()) {
+  const deviceId = String(body.deviceId || '').trim();
+  if (!/^\d{4}$/.test(deviceId)) {
+    throw new Problema(401, 'Actualiza la sesión e inténtalo de nuevo.', 'sesion');
   }
-  if (!detalle) return invalido;
-
-  const snap = await db.collection('licencias_activadas').doc(detalle.claveCanonica).get();
-  if (!snap.exists) {
-    return {
-      ok: false,
-      status: 403,
-      codigo: 'pase_invalido',
-      error: 'Tu pase no está activado en el servidor. Vuelve a escribir tu clave en Planes.',
-    };
+  const s = await sesionCuenta(db, req);
+  const saldoId = s?.saldoId || idSesion(req);
+  if (!saldoId) {
+    throw new Problema(401, 'Vuelve a abrir Lumina para actualizar tu sesión.', 'sesion');
   }
-  const datos = snap.data() || {};
-  if (datos.revocada === true) {
-    return {
-      ok: false,
-      status: 403,
-      codigo: 'pase_invalido',
-      error: 'Tu pase fue revocado. Contacta a soporte si necesitas ayuda.',
-    };
+  const datosSaldo = s
+    ? s.datosSaldo
+    : (await db.collection('saldos_v4').doc(saldoId).get()).data();
+  if (!datosSaldo || datosSaldo.deviceId !== deviceId || (datosSaldo.propietario || null) !== (s?.propietario || null)) {
+    throw new Problema(401, 'Vuelve a abrir Lumina para actualizar tu sesión.', 'sesion');
   }
-  if (datos.deviceId && String(datos.deviceId) !== deviceId) return invalido;
-
-  const expiraEn = convertirAMilisegundos(datos.expiraEn);
-  if (!expiraEn || Date.now() >= expiraEn) {
-    return {
-      ok: false,
-      status: 403,
-      codigo: 'pase_vencido',
-      error: 'Tu pase venció. Adquiere uno nuevo para seguir generando imágenes.',
-    };
+  if (datosSaldo.pausa43) {
+    throw new Problema(403, 'Las consultas de este perfil están en pausa. Contacta con soporte.', 'perfil_pausado');
   }
 
-  return { ok: true, tipo: detalle.tipo, claveCanonica: detalle.claveCanonica };
+  const clave = s ? datosSaldo.claveCuenta : (typeof body.clave === 'string' ? body.clave.trim() : '');
+  let plan = null;
+  if (clave) {
+    plan = await verificar(db, deviceId, clave, ahora).catch((err) => {
+      if (s && err.codigo === 'pase_vencido' && !body.conPase) return null;
+      throw err;
+    });
+  }
+  if (s && body.conPase && !plan) {
+    throw new Problema(409, 'Actualiza tu pase antes de continuar.', 'sesion');
+  }
+
+  const huella = red(req);
+  const clienteKey = datosSaldo.marca44 ? `m_${datosSaldo.marca44}` : `s_${saldoId}`;
+  return { deviceId, saldoId, clienteKey, huella, plan };
 }
 
 // Consulta cuántas imágenes le quedan al usuario sin consumir ninguna.
-async function consultarEstadoImagenes(db, { deviceId, clientId, clave, huella }) {
-  const hoy = fechaHoy();
+export async function consultarEstadoImagenes(db, { clienteKey, huella, plan }, ahora = Date.now()) {
+  const hoy = fechaLocal(ahora);
 
-  if (clave) {
-    const pase = await validarPaseImagen(db, deviceId, clave);
-    if (!pase.ok) return pase;
-    const limite = LIMITES_DIARIOS_PASE[pase.tipo] || 5;
-    const cuotaRef = db.collection('img_cuotas_pase').doc(`${pase.claveCanonica}_${hoy}`);
-    const snap = await cuotaRef.get();
+  if (plan) {
+    const limite = LIMITES_DIARIOS_PASE[plan.tipo] || 5;
+    const snap = await db.collection('img_cuotas_pase').doc(`${plan.clave}_${hoy}`).get();
     const usadas = snap.exists ? Number(snap.data()?.usadas || 0) : 0;
     return {
       ok: true,
       imagenesRestantes: Math.max(0, limite - usadas),
       limite,
       periodo: 'hoy',
-      plan: pase.tipo,
+      plan: plan.tipo,
     };
   }
 
-  const clienteKey = esClientIdValido(clientId) ? `c_${clientId}` : `d_${deviceId}`;
   const [clienteSnap, redSnap] = await Promise.all([
     db.collection('img_cuotas_gratis_clientes').doc(clienteKey).get(),
     db.collection('img_cuotas_gratis_redes').doc(huella).get(),
@@ -193,36 +169,32 @@ async function consultarEstadoImagenes(db, { deviceId, clientId, clave, huella }
 
   const usadasCliente = clienteSnap.exists ? Number(clienteSnap.data()?.usadas || 0) : 0;
   const datosRed = redSnap.exists ? redSnap.data() || {} : {};
-  const inicioRed = convertirAMilisegundos(datosRed.semInicio);
-  const enSemana = inicioRed && Date.now() - inicioRed < VENTANA_SEMANA_MS;
+  const inicioRed = ms(datosRed.semInicio);
+  const enSemana = inicioRed && ahora - inicioRed < VENTANA_SEMANA_MS;
   const usadasRed = enSemana ? Number(datosRed.semConteo || 0) : 0;
-
-  const restantesCliente = Math.max(0, LIMITE_GRATIS_CLIENTE - usadasCliente);
-  const restantesRed = Math.max(0, LIMITE_GRATIS_RED_SEMANA - usadasRed);
 
   return {
     ok: true,
-    imagenesRestantes: Math.min(restantesCliente, restantesRed),
+    imagenesRestantes: Math.min(
+      Math.max(0, LIMITE_GRATIS_CLIENTE - usadasCliente),
+      Math.max(0, LIMITE_GRATIS_RED_SEMANA - usadasRed)
+    ),
     limite: LIMITE_GRATIS_CLIENTE,
     periodo: 'prueba',
     plan: 'gratis',
   };
 }
 
-// Reserva 1 imagen en Firestore antes de llamar a Cloudflare.
-async function reservarCuotaImagen(db, { deviceId, clientId, clave, huella }) {
-  const hoy = fechaHoy();
-  const ahora = Date.now();
+// Reserva 1 imagen en Firestore de forma transaccional antes de llamar a Cloudflare.
+export async function reservarCuotaImagen(db, { deviceId, clienteKey, huella, plan }, ahora = Date.now()) {
+  const hoy = fechaLocal(ahora);
 
-  if (clave) {
-    const pase = await validarPaseImagen(db, deviceId, clave);
-    if (!pase.ok) return pase;
-
-    const limite = LIMITES_DIARIOS_PASE[pase.tipo] || 5;
-    const docId = `${pase.claveCanonica}_${hoy}`;
+  if (plan) {
+    const limite = LIMITES_DIARIOS_PASE[plan.tipo] || 5;
+    const docId = `${plan.clave}_${hoy}`;
     const cuotaRef = db.collection('img_cuotas_pase').doc(docId);
 
-    return await db.runTransaction(async (t) => {
+    return db.runTransaction(async (t) => {
       const snap = await t.get(cuotaRef);
       const datos = snap.exists ? snap.data() || {} : {};
       const usadas = Number(datos.usadas || 0);
@@ -235,11 +207,11 @@ async function reservarCuotaImagen(db, { deviceId, clientId, clave, huella }) {
           imagenesRestantes: 0,
           limite,
           periodo: 'hoy',
-          error: `Alcanzaste tu límite diario de ${limite} imágenes. Se renueva mañana.`,
+          error: `Alcanzaste tu límite diario de ${limite} imágenes. Se renueva a medianoche en El Salvador.`,
         };
       }
 
-      const inicioMin = convertirAMilisegundos(datos.minInicio);
+      const inicioMin = ms(datos.minInicio);
       const enMinuto = inicioMin && ahora - inicioMin < VENTANA_MINUTO_MS;
       const conteoMin = enMinuto ? Number(datos.minConteo || 0) : 0;
       if (conteoMin >= MAX_POR_MINUTO) {
@@ -258,7 +230,7 @@ async function reservarCuotaImagen(db, { deviceId, clientId, clave, huella }) {
       t.set(
         cuotaRef,
         {
-          clave: pase.claveCanonica,
+          clave: plan.clave,
           deviceId,
           fecha: hoy,
           usadas: nuevasUsadas,
@@ -280,12 +252,11 @@ async function reservarCuotaImagen(db, { deviceId, clientId, clave, huella }) {
     });
   }
 
-  // Usuario sin pase: 1 imagen gratis de prueba total
-  const clienteKey = esClientIdValido(clientId) ? `c_${clientId}` : `d_${deviceId}`;
+  // Usuario sin pase: 1 imagen gratis de prueba total + tope de red semanal
   const clienteRef = db.collection('img_cuotas_gratis_clientes').doc(clienteKey);
   const redRef = db.collection('img_cuotas_gratis_redes').doc(huella);
 
-  return await db.runTransaction(async (t) => {
+  return db.runTransaction(async (t) => {
     const [clienteSnap, redSnap] = await Promise.all([t.get(clienteRef), t.get(redRef)]);
     const datosCliente = clienteSnap.exists ? clienteSnap.data() || {} : {};
     const datosRed = redSnap.exists ? redSnap.data() || {} : {};
@@ -303,7 +274,7 @@ async function reservarCuotaImagen(db, { deviceId, clientId, clave, huella }) {
       };
     }
 
-    const inicioRed = convertirAMilisegundos(datosRed.semInicio);
+    const inicioRed = ms(datosRed.semInicio);
     const enSemana = inicioRed && ahora - inicioRed < VENTANA_SEMANA_MS;
     const usadasRed = enSemana ? Number(datosRed.semConteo || 0) : 0;
     if (usadasRed >= LIMITE_GRATIS_RED_SEMANA) {
@@ -319,23 +290,10 @@ async function reservarCuotaImagen(db, { deviceId, clientId, clave, huella }) {
     }
 
     const nuevasUsadas = usadasCliente + 1;
-    t.set(
-      clienteRef,
-      {
-        deviceId,
-        clientId: esClientIdValido(clientId) ? clientId : null,
-        usadas: nuevasUsadas,
-        actualizadoEn: ahora,
-      },
-      { merge: true }
-    );
+    t.set(clienteRef, { deviceId, usadas: nuevasUsadas, actualizadoEn: ahora }, { merge: true });
     t.set(
       redRef,
-      {
-        semInicio: enSemana ? inicioRed : ahora,
-        semConteo: usadasRed + 1,
-        actualizadoEn: ahora,
-      },
+      { semInicio: enSemana ? inicioRed : ahora, semConteo: usadasRed + 1, actualizadoEn: ahora },
       { merge: true }
     );
 
@@ -351,8 +309,8 @@ async function reservarCuotaImagen(db, { deviceId, clientId, clave, huella }) {
   });
 }
 
-// Devuelve la cuota de imagen si Cloudflare falla.
-async function devolverCuotaImagen(db, reserva) {
+// Devuelve la cuota de imagen si Cloudflare falla o expira el tiempo de espera.
+export async function devolverCuotaImagen(db, reserva) {
   if (!reserva) return;
   try {
     if (reserva.modo === 'pase' && reserva.docId) {
@@ -380,191 +338,160 @@ async function devolverCuotaImagen(db, reserva) {
       });
     }
   } catch (err) {
-    console.error('Error devolviendo cuota de imagen:', err);
+    console.error('Error devolviendo cuota de imagen:', err.name);
   }
 }
 
-export default async function handler(req, res) {
-  aplicarCabecerasSeguridad(res);
+export function crearHandler({ obtenerDb = database, solicitar = fetch, reloj = Date.now, env = process.env } = {}) {
+  return async function handler(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store, no-transform');
 
-  // Diagnóstico protegido para el administrador
-  if (req.method === 'GET') {
-    try {
-      if (!tokenAdminValido(req.headers['x-admin-token'])) {
+    // Diagnóstico protegido para el administrador (acepta ADMIN_TOKEN o LUMINA_ADMIN_TOKEN)
+    if (req.method === 'GET') {
+      const autorizado =
+        coincide(req.headers['x-admin-token'], env.ADMIN_TOKEN) ||
+        administrador(req.headers['x-lumina-admin'], env);
+      if (!autorizado) {
         return res.status(401).json({ ok: false, error: 'No autorizado.' });
       }
-    } catch (err) {
-      console.error('Error ADMIN_TOKEN en imagen:', err);
-      return res.status(500).json({ ok: false, error: 'Servicio no disponible.' });
-    }
-    const { accountId, apiToken } = obtenerCredencialesCloudflare();
-    return res.status(200).json({
-      ok: true,
-      configurado: Boolean(accountId && apiToken),
-      modelo: MODELO_FLUX,
-      limites: {
-        gratis: LIMITE_GRATIS_CLIENTE,
-        semanalDiario: LIMITES_DIARIOS_PASE.semanal,
-        mensualDiario: LIMITES_DIARIOS_PASE.mensual,
-      },
-    });
-  }
-
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'GET, POST');
-    return res.status(405).json({ ok: false, error: 'Método no permitido.' });
-  }
-
-  const body = leerBody(req);
-  if (!body) {
-    return res.status(400).json({ ok: false, error: 'Solicitud JSON inválida.' });
-  }
-
-  const deviceId = String(body.deviceId || '').trim();
-  const clientId = String(body.clientId || '').trim();
-  const clave = body.clave ? String(body.clave).trim() : null;
-
-  if (!esDeviceIdValido(deviceId)) {
-    return res.status(400).json({ ok: false, error: 'Identificador de dispositivo inválido.' });
-  }
-
-  let db;
-  let huella;
-  try {
-    db = obtenerDb();
-    huella = huellaDeRed(req);
-  } catch (err) {
-    console.error('Error iniciando servicios en imagen:', err);
-    return res.status(503).json({ ok: false, error: 'Servicio no disponible en este momento.' });
-  }
-
-  // Acción ligera para mostrar al usuario cuántas imágenes le quedan
-  if (body.accion === 'estado') {
-    try {
-      const estado = await consultarEstadoImagenes(db, { deviceId, clientId, clave, huella });
-      if (!estado.ok) {
-        return res.status(estado.status).json({
-          ok: false,
-          error: estado.error,
-          codigo: estado.codigo,
-        });
-      }
-      return res.status(200).json(estado);
-    } catch (err) {
-      console.error('Error consultando estado de imágenes:', err);
-      return res.status(503).json({ ok: false, error: 'No se pudo consultar tu cuota de imágenes.' });
-    }
-  }
-
-  const promptUsuario = String(body.prompt || '').trim();
-  if (promptUsuario.length < 3) {
-    return res.status(400).json({ ok: false, error: 'Describe la imagen que quieres crear (mínimo 3 caracteres).' });
-  }
-  if (promptUsuario.length > MAX_PROMPT_CHARS) {
-    return res.status(400).json({ ok: false, error: 'La descripción es demasiado larga (máximo 800 caracteres).' });
-  }
-
-  const { accountId, apiToken } = obtenerCredencialesCloudflare();
-  if (!accountId || !apiToken) {
-    return res.status(503).json({
-      ok: false,
-      error: 'El generador de imágenes aún no está configurado en el servidor (CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN).',
-    });
-  }
-
-  const estilo = Object.prototype.hasOwnProperty.call(ESTILOS, body.estilo) ? body.estilo : 'libre';
-
-  // 1. Reservar cuota en Firestore antes de generar
-  let reserva;
-  try {
-    reserva = await reservarCuotaImagen(db, { deviceId, clientId, clave, huella });
-  } catch (err) {
-    console.error('Error reservando cuota de imagen:', err);
-    return res.status(503).json({ ok: false, error: 'No se pudo verificar tu cuota de imágenes.' });
-  }
-
-  if (!reserva.ok) {
-    return res.status(reserva.status).json({
-      ok: false,
-      error: reserva.error,
-      codigo: reserva.codigo,
-      imagenesRestantes: reserva.imagenesRestantes,
-      limite: reserva.limite,
-      periodo: reserva.periodo,
-    });
-  }
-
-  // 2. Mejorar prompt al inglés (opcional, con respaldo instantáneo) y llamar a Cloudflare FLUX
-  try {
-    const promptFinal = await mejorarPromptParaFlux(promptUsuario, estilo);
-    const seed = Math.floor(Math.random() * 2147483647);
-
-    const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${MODELO_FLUX}`;
-    const r = await fetchConTimeout(
-      url,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiToken}`,
-          'Content-Type': 'application/json',
+      const { accountId, apiToken } = obtenerCredencialesCloudflare(env);
+      return res.status(200).json({
+        ok: true,
+        configurado: Boolean(accountId && apiToken),
+        modelo: MODELO_FLUX,
+        limites: {
+          gratis: LIMITE_GRATIS_CLIENTE,
+          semanalDiario: LIMITES_DIARIOS_PASE.semanal,
+          mensualDiario: LIMITES_DIARIOS_PASE.mensual,
         },
-        body: JSON.stringify({
-          prompt: promptFinal,
-          steps: 4,
-          seed,
-        }),
-      },
-      TIMEOUT_CLOUDFLARE
-    );
+      });
+    }
 
-    const data = await r.json().catch(() => ({}));
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'GET, POST');
+      return res.status(405).json({ ok: false, error: 'Método no permitido.' });
+    }
 
-    if (!r.ok || data.success === false) {
-      await devolverCuotaImagen(db, reserva);
-      const cfMsg = data?.errors?.[0]?.message || '';
-      if (r.status === 429 || /limit|quota|neuron|exceeded/i.test(cfMsg)) {
-        return res.status(429).json({
+    let db;
+    let reserva = null;
+    try {
+      if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin') {
+        throw new Problema(403, 'Abre Lumina en su propia pestaña.');
+      }
+      const body = bodyOf(req);
+      db = await obtenerDb();
+      const ahora = reloj();
+      const contexto = await resolverContextoImagen(db, req, body, ahora);
+
+      // Consulta ligera de estado de cuota
+      if (body.accion === 'estado') {
+        const estado = await consultarEstadoImagenes(db, contexto, ahora);
+        return res.status(200).json(estado);
+      }
+
+      const promptUsuario = String(body.prompt || '').trim();
+      if (promptUsuario.length < 3) {
+        throw new Problema(400, 'Describe la imagen que quieres crear (mínimo 3 caracteres).');
+      }
+      if (promptUsuario.length > MAX_PROMPT_CHARS) {
+        throw new Problema(400, 'La descripción es demasiado larga (máximo 800 caracteres).');
+      }
+
+      const { accountId, apiToken } = obtenerCredencialesCloudflare(env);
+      if (!accountId || !apiToken) {
+        throw new Problema(
+          503,
+          'El generador de imágenes aún no está configurado en el servidor.'
+        );
+      }
+
+      const estilo = Object.hasOwn(ESTILOS, body.estilo) ? body.estilo : 'libre';
+
+      // 1. Reservar cuota en Firestore antes de llamar a Cloudflare
+      const resCuota = await reservarCuotaImagen(db, contexto, ahora);
+      if (!resCuota.ok) {
+        return res.status(resCuota.status).json({
           ok: false,
-          error: 'Se alcanzó la capacidad gratuita diaria de generación de imágenes. Intenta de nuevo mañana.',
+          error: resCuota.error,
+          codigo: resCuota.codigo,
+          imagenesRestantes: resCuota.imagenesRestantes,
+          limite: resCuota.limite,
+          periodo: resCuota.periodo,
         });
       }
-      if (r.status === 401 || r.status === 403) {
+      reserva = resCuota;
+
+      // 2. Optimizar prompt al inglés y llamar a Cloudflare FLUX.1 [schnell]
+      const promptFinal = await mejorarPromptParaFlux(promptUsuario, estilo, solicitar, env);
+      const seed = Math.floor(Math.random() * 2147483647);
+      const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${MODELO_FLUX}`;
+
+      const r = await fetchConTimeout(
+        solicitar,
+        url,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${apiToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ prompt: promptFinal, steps: 4, seed }),
+        },
+        TIMEOUT_CLOUDFLARE
+      );
+
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || data.success === false) {
+        await devolverCuotaImagen(db, reserva);
+        reserva = null;
+        const cfMsg = data?.errors?.[0]?.message || '';
+        if (r.status === 429 || /limit|quota|neuron|exceeded/i.test(cfMsg)) {
+          throw new Problema(
+            429,
+            'Se alcanzó la capacidad gratuita diaria de generación de imágenes. Intenta de nuevo mañana.',
+            'capacidad'
+          );
+        }
+        if (r.status === 401 || r.status === 403) {
+          throw new Problema(
+            502,
+            'Error de autenticación con el servicio de imágenes. Revisa las credenciales de Cloudflare.'
+          );
+        }
+        throw new Problema(
+          502,
+          'No se pudo generar la imagen en este momento. Intenta con otra descripción.'
+        );
+      }
+
+      const base64 = data?.result?.image;
+      if (typeof base64 !== 'string' || !base64.trim()) {
+        await devolverCuotaImagen(db, reserva);
+        reserva = null;
+        throw new Problema(502, 'El motor de imágenes no devolvió contenido. Intenta de nuevo.');
+      }
+
+      const salida = {
+        ok: true,
+        imageUrl: `data:image/jpeg;base64,${base64}`,
+        estilo,
+        imagenesRestantes: reserva.imagenesRestantes,
+        limite: reserva.limite,
+        periodo: reserva.periodo,
+      };
+      reserva = null;
+      return res.status(200).json(salida);
+    } catch (err) {
+      if (reserva && db) await devolverCuotaImagen(db, reserva);
+      if (err?.name === 'AbortError') {
         return res.status(502).json({
           ok: false,
-          error: 'Error de autenticación con el servicio de imágenes. Verifica las credenciales de Cloudflare.',
+          error: 'La generación de imagen tardó demasiado. Conservas tu cuota, intenta de nuevo.',
         });
       }
-      return res.status(502).json({
-        ok: false,
-        error: 'No se pudo generar la imagen en este momento. Intenta con otra descripción.',
-      });
+      return fallo(res, err);
     }
-
-    const base64 = data?.result?.image;
-    if (typeof base64 !== 'string' || !base64.trim()) {
-      await devolverCuotaImagen(db, reserva);
-      return res.status(502).json({
-        ok: false,
-        error: 'El motor de imágenes no devolvió contenido. Intenta de nuevo.',
-      });
-    }
-
-    return res.status(200).json({
-      ok: true,
-      imageUrl: `data:image/jpeg;base64,${base64}`,
-      estilo,
-      imagenesRestantes: reserva.imagenesRestantes,
-      limite: reserva.limite,
-      periodo: reserva.periodo,
-    });
-  } catch (err) {
-    await devolverCuotaImagen(db, reserva);
-    const esTimeout = err && err.name === 'AbortError';
-    return res.status(502).json({
-      ok: false,
-      error: esTimeout
-        ? 'La generación de imagen tardó demasiado. Intenta de nuevo.'
-        : 'Error de conexión con el servicio de imágenes.',
-    });
-  }
+  };
 }
+
+export default proteger(crearHandler());

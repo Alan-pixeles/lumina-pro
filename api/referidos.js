@@ -1,153 +1,45 @@
-import {
-  CREDITOS_INICIALES,
-  CREDITOS_POR_REFERIDO,
-  MAX_REFERIDOS,
-  aplicarCabecerasSeguridad,
-  esClientIdValido,
-  esDeviceIdValido,
-  huellaDeRed,
-  leerBody,
-  obtenerDb,
-  obtenerFieldValue,
-} from '../lib/servidor.js';
+import { proteger } from '../lib/piloto.js';
+import { bodyOf, database, fallo, Problema } from '../lib/db.js';
+import { indexar } from '../lib/gestion.js';
+import { contadorPase, usoDiario, resumen } from '../lib/uso.js';
+import { fechaLocal } from '../assets/planes.js';
+import { verificar } from '../lib/pases.js';
+import { sesionCuenta } from '../lib/cuentas.js';
+import { NOMBRES } from '../lib/licencias.js';
+import { sincronizar, estado as resumenSaldo } from '../lib/saldo.js';
 
-export default async function handler(req, res) {
-  aplicarCabecerasSeguridad(res);
-
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    return res.status(405).json({ error: 'Método no permitido' });
-  }
-
-  const body = leerBody(req);
-  if (!body) {
-    return res.status(400).json({ error: 'JSON inválido' });
-  }
-
-  const { action, miId, refId, clientId } = body;
-  const miIdTexto = String(miId || '').trim();
-  const clientIdTexto = String(clientId || '').trim();
-  const tieneClientId = esClientIdValido(clientIdTexto);
-
-  if (!esDeviceIdValido(miIdTexto)) {
-    return res.status(400).json({ error: 'ID inválido' });
-  }
-
+async function handler(req, res) {
+  res.setHeader('Cache-Control', 'private, no-store');
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
   try {
-    const db = obtenerDb();
-    const FieldValue = obtenerFieldValue();
-    const huella = huellaDeRed(req);
-
-    const dispRef = db.collection('ref_dispositivos').doc(miIdTexto);
-    const dispData = { huella, actualizadoEn: FieldValue.serverTimestamp() };
-    if (tieneClientId) {
-      // Solo enlaza clientId si aún no tenía dueño (evita secuestrar el deviceId de otro usuario)
-      await db.runTransaction(async (t) => {
-        const snap = await t.get(dispRef);
-        const previo = snap.exists ? snap.data() || {} : {};
-        if (!previo.clientId) {
-          dispData.clientId = clientIdTexto;
-        }
-        t.set(dispRef, dispData, { merge: true });
-      });
-    } else {
-      await dispRef.set(dispData, { merge: true });
+    if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site']!=='same-origin') {
+      throw new Problema(403,'Abre Lumina en su propia pestaña.');
     }
-
-    if (action === 'sincronizar') {
-      const contRef = db.collection('ref_contadores').doc(miIdTexto);
-      const clienteKey = tieneClientId ? `c_${clientIdTexto}` : `d_${miIdTexto}`;
-      const cuotaRef = db.collection('cuotas_gratis_clientes').doc(clienteKey);
-
-      const resultado = await db.runTransaction(async (t) => {
-        const [snap, cuotaSnap, dispSnap] = await Promise.all([
-          t.get(contRef),
-          t.get(cuotaRef),
-          t.get(dispRef),
-        ]);
-
-        const datos = snap.exists ? snap.data() || {} : {};
-        const datosDisp = dispSnap.exists ? dispSnap.data() || {} : {};
-        const esPropietario = !datosDisp.clientId || !tieneClientId || datosDisp.clientId === clientIdTexto;
-
-        const total = esPropietario ? Math.min(datos.total || 0, MAX_REFERIDOS) : 0;
-        const reclamados = esPropietario ? datos.reclamados || 0 : 0;
-        const nuevos = Math.max(total - reclamados, 0);
-
-        if (esPropietario && nuevos > 0) {
-          t.set(contRef, { reclamados: reclamados + nuevos }, { merge: true });
-        }
-
-        const usados = cuotaSnap.exists ? Number(cuotaSnap.data()?.usados || 0) : 0;
-        const limite = CREDITOS_INICIALES + total * CREDITOS_POR_REFERIDO;
-        const creditosRestantes = Math.max(0, limite - usados);
-
-        return { total, nuevos, creditosRestantes };
-      });
-
-      return res.status(200).json(resultado);
-    }
-
-    if (action === 'registrar') {
-      const idInvitacion = String(refId || '').trim();
-
-      if (!esDeviceIdValido(idInvitacion)) {
-        return res.status(400).json({ error: 'ID de invitación inválido' });
+    const body = bodyOf(req);
+    if (body.action !== 'sincronizar') throw new Problema(400, 'El regalo se registra con la primera respuesta.');
+    const db = await database();
+    const s = await sesionCuenta(db,req,body.inicio===true);
+    const registrado = s ? s.datosSaldo : null;
+    const estado = s ? resumenSaldo(registrado, Date.now()) : await sincronizar(db, req, res, body);
+    if (s) estado.referencia=await indexar(db,s.saldoId,registrado);
+    if (s) estado.cuenta = { id:s.id, nombre:s.nombre,privada:!!s.privada,
+      puedeAsociar:!!s.privada && !registrado.googleVinculado && process.env.LUMINA_GOOGLE_HABILITADO==='1' };
+    const clave = s ? registrado.claveCuenta : body.clave;
+    if (clave) {
+      try {
+        const { tipo, expiraEn } = await verificar(db, estado.deviceId, clave);
+        if (s) estado.plan = { tipo, expiraEn, nombre:NOMBRES[tipo] };
+        const doc = await contadorPase(db, estado.deviceId, tipo).get();
+        estado.uso = resumen(usoDiario(doc.data()?.uso41, fechaLocal(Date.now())), tipo);
+      } catch (error) {
+        if (error.codigo==='pase_pausado') return res.status(200).json({...estado,pasePausado:true});
+        if (!['pase_invalido', 'pase_vencido'].includes(error.codigo)) throw error;
+        estado.paseInvalido = true;
+        if(error.codigo==='pase_vencido')estado.paseVencido=true;
       }
-      if (idInvitacion === miIdTexto) {
-        return res.status(200).json({ ok: false, motivo: 'autorreferido' });
-      }
-
-      const regKey = tieneClientId ? `c_${clientIdTexto}` : miIdTexto;
-
-      const resultado = await db.runTransaction(async (t) => {
-        const regRef = db.collection('ref_registros').doc(regKey);
-        const regLegacyRef = db.collection('ref_registros').doc(miIdTexto);
-        const invitorRef = db.collection('ref_dispositivos').doc(idInvitacion);
-        const contRef = db.collection('ref_contadores').doc(idInvitacion);
-        const redRef = db.collection('ref_redes').doc(huella);
-
-        // Todas las lecturas van antes de las escrituras.
-        const [regSnap, regLegacySnap, invitorSnap, contSnap, redSnap] = await Promise.all([
-          t.get(regRef),
-          regKey === miIdTexto ? Promise.resolve(null) : t.get(regLegacyRef),
-          t.get(invitorRef),
-          t.get(contRef),
-          t.get(redRef),
-        ]);
-
-        if (regSnap.exists || (regLegacySnap && regLegacySnap.exists)) {
-          return { ok: false, motivo: 'ya_registrado' };
-        }
-        if (!invitorSnap.exists) return { ok: false, motivo: 'referidor_desconocido' };
-        if (invitorSnap.data().huella === huella) return { ok: false, motivo: 'misma_red' };
-        if (redSnap.exists) return { ok: false, motivo: 'red_usada' };
-
-        const total = contSnap.exists ? contSnap.data().total || 0 : 0;
-        if (total >= MAX_REFERIDOS) return { ok: false, motivo: 'maximo' };
-
-        t.set(regRef, {
-          referidoPor: idInvitacion,
-          deviceId: miIdTexto,
-          clientId: tieneClientId ? clientIdTexto : null,
-          creadoEn: FieldValue.serverTimestamp(),
-        });
-        t.set(redRef, {
-          deviceId: miIdTexto,
-          clientId: tieneClientId ? clientIdTexto : null,
-          creadoEn: FieldValue.serverTimestamp(),
-        });
-        t.set(contRef, { total: total + 1 }, { merge: true });
-
-        return { ok: true };
-      });
-
-      return res.status(200).json(resultado);
     }
-
-    return res.status(400).json({ error: 'Acción inválida' });
-  } catch (e) {
-    console.error('referidos error:', e);
-    return res.status(500).json({ error: 'Servicio de referidos no disponible' });
-  }
+    return res.status(200).json(estado);
+  } catch (err) { return fallo(res, err); }
 }
+
+export default proteger(handler);

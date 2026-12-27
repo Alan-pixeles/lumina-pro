@@ -1,25 +1,45 @@
+import { proteger } from '../lib/piloto.js';
 // api/crm.js
 // Registro de ventas del vendedor (Lumina Pro CRM).
 // Solo responde con la cabecera x-admin-token (ADMIN_TOKEN).
-// Acciones (POST, body JSON): registrar | consultar | eliminar | revocar
+// Acciones (POST, body JSON): registrar | consultar | eliminar
 
-import { DURACION_DIAS, NOMBRES, claveDe } from '../lib/licencias.js';
-import {
-  aplicarCabecerasSeguridad,
-  esDeviceIdValido,
-  leerBody,
-  obtenerDb,
-  tokenAdminValido,
-} from '../lib/servidor.js';
+import crypto from 'node:crypto';
+import { database as obtenerDb } from '../lib/db.js';
+import { DURACION_DIAS, NOMBRES } from '../lib/licencias.js';
+import { emitir } from '../lib/pases.js';
 
 // Precios fijados en el servidor: el panel no puede cambiarlos
 const PRECIOS = { semanal: 1.0, mensual: 2.5 };
 const METODOS = ['PayPal', 'Binance USDT', 'Tarjeta', 'Transferencia', 'Efectivo'];
 const COLECCION = 'crm_ventas';
-const COLECCION_LICENCIAS = 'licencias_activadas';
 const LIMITE_CONSULTA = 500;
+const ID_DISPOSITIVO = /^\d{4}$/;
 const ID_DOCUMENTO = /^[A-Za-z0-9_-]{1,100}$/;
-const CLAVE_FORMATO = /^LP(7|30)-[A-Z0-9-]{8,16}$/;
+
+function tokenValido(recibido) {
+  const esperado = process.env.ADMIN_TOKEN || '';
+  if (esperado.length < 24) {
+    throw new Error('ADMIN_TOKEN no configurado o demasiado corto');
+  }
+  if (typeof recibido !== 'string') return false;
+  const a = Buffer.from(recibido);
+  const b = Buffer.from(esperado);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function leerBody(req) {
+  let body = req.body;
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch (e) {
+      return null;
+    }
+  }
+  return body && typeof body === 'object' ? body : {};
+}
 
 async function registrarVenta(db, body, res) {
   const deviceId = String(body.deviceId || '').trim();
@@ -27,8 +47,8 @@ async function registrarVenta(db, body, res) {
   const tipo = String(body.tipo || '');
   const metodo = String(body.metodo || '');
 
-  if (!esDeviceIdValido(deviceId)) {
-    return res.status(400).json({ ok: false, error: 'El ID debe tener entre 4 y 8 dígitos.' });
+  if (!ID_DISPOSITIVO.test(deviceId)) {
+    return res.status(400).json({ ok: false, error: 'El ID debe tener 4 dígitos.' });
   }
   if (!Object.prototype.hasOwnProperty.call(PRECIOS, tipo)) {
     return res.status(400).json({ ok: false, error: 'Plan inválido.' });
@@ -37,10 +57,7 @@ async function registrarVenta(db, body, res) {
     return res.status(400).json({ ok: false, error: 'Método de pago inválido.' });
   }
 
-  // Genera una clave v2 única (renovable incluso para el mismo dispositivo y plan)
-  const clave = claveDe(tipo, deviceId);
   const venta = {
-    clave,
     deviceId,
     cliente,
     tipo,
@@ -53,8 +70,8 @@ async function registrarVenta(db, body, res) {
     expiraEn: null,
   };
 
-  const ref = await db.collection(COLECCION).add(venta);
-  return res.status(200).json({ ok: true, venta: { id: ref.id, ...venta } });
+  const registrada = await emitir(db, deviceId, tipo, venta);
+  return res.status(200).json({ ok: true, venta: registrada });
 }
 
 async function consultarVentas(db, res) {
@@ -81,22 +98,13 @@ async function eliminarVenta(db, body, res) {
   return res.status(200).json({ ok: true });
 }
 
-async function revocarLicencia(db, body, res) {
-  const clave = String(body.clave || '').trim().toUpperCase();
-  if (!CLAVE_FORMATO.test(clave)) {
-    return res.status(400).json({ ok: false, error: 'Formato de clave inválido.' });
-  }
-  await db
-    .collection(COLECCION_LICENCIAS)
-    .doc(clave)
-    .set({ clave, revocada: true, revocadaEn: Date.now() }, { merge: true });
-  return res.status(200).json({ ok: true, clave, revocada: true });
-}
-
-export default async function handler(req, res) {
+async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
   // Cabeceras CORS: permiten que el panel llame a la API desde el celular.
   // Sin el token, la API no responde nada útil.
-  aplicarCabecerasSeguridad(res, { corsAdmin: true, metodos: 'POST, OPTIONS' });
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-token');
 
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
@@ -107,7 +115,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    if (!tokenAdminValido(req.headers['x-admin-token'])) {
+    if (!tokenValido(req.headers['x-admin-token'])) {
       return res.status(401).json({ ok: false, error: 'No autorizado' });
     }
 
@@ -116,7 +124,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ ok: false, error: 'Solicitud inválida' });
     }
 
-    const db = obtenerDb();
+    const db = await obtenerDb();
 
     switch (body.accion) {
       case 'registrar':
@@ -125,13 +133,13 @@ export default async function handler(req, res) {
         return await consultarVentas(db, res);
       case 'eliminar':
         return await eliminarVenta(db, body, res);
-      case 'revocar':
-        return await revocarLicencia(db, body, res);
       default:
         return res.status(400).json({ ok: false, error: 'Acción inválida' });
     }
   } catch (err) {
-    console.error('crm error:', err);
+    console.error('crm', err.name);
     return res.status(500).json({ ok: false, error: 'Servicio de ventas no disponible' });
   }
 }
+
+export default proteger(handler,true);

@@ -1,0 +1,19 @@
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;color:#f6f7ff;text-align:center;background:radial-gradient(ellipse at 50% 32%,#191e3e,transparent 68%),#090c14;font:16px/1.5 system-ui,sans-serif}
+main {width:min(100%,510px);min-height:100vh;min-height:100dvh;margin:auto;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:20px;padding:clamp(18px,5vh,56px) 16px}
+.marca {display:flex;gap:9px;align-items:center;letter-spacing:-.6px;font-weight:730;font-size:20px}
+.marca b {font-size:11px;letter-spacing:.3px;border-radius:7px;padding:2px 7px;background:#202743;color:#bbc8ff}
+section {width:100%;padding:12px clamp(18px,6vw,40px) 32px;background:linear-gradient(145deg,#191f36,#111522);border:1px solid #323952;border-radius:26px;box-shadow:0 22px 70px #0004}
+.luz {display:grid;place-items:center;height:120px;background:url(aurora.svg) center/auto 100% no-repeat}
+.luz img {filter:drop-shadow(0 0 20px #829cffa0)}
+.estado {display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.1px;color:#b7c5ff;margin:4px auto 0}
+.estado::before {content:'';width:7px;height:7px;border-radius:50%;background:#72e2c6;box-shadow:0 0 12px #40d3ab80}
+main[data-modo="completo"] .estado::before, main[data-modo="fin"] .estado::before {background:#ffcf7f;box-shadow:none}
+h1 {font-size:clamp(25px,5vw,34px);font-weight:700;letter-spacing:-1px;line-height:1.18;margin:16px 0;text-wrap:balance}
+#detalle {margin:0 auto;color:#bac3d8;font-size:15px;line-height:1.6;text-wrap:pretty}
+button {display:block;border:1px solid #9287ff;padding:15px 14px;width:100%;margin:24px 0 0;border-radius:15px;font:650 16px system-ui;color:white;cursor:pointer;background:linear-gradient(110deg,#4c68ed,#7651ec);box-shadow:0 7px 26px #5d6eff24}
+button:focus-visible {outline:3px solid #b7c5ff;outline-offset:4px}
+button:disabled {opacity:.65}
+small,footer {display:block;color:#9daac3;font-size:12.5px;line-height:1.6}
+small {margin-top:16px}
