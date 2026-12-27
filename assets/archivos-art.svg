@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 190" fill="none">
+ <defs>
+  <radialGradient id="dglow" cx=".56" cy=".54" r=".55"><stop stop-color="#34d399" stop-opacity=".72"/><stop offset="1" stop-color="#0f766e" stop-opacity="0"/></radialGradient>
+  <linearGradient id="dpdf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9aa8"/><stop offset=".55" stop-color="#fb5a70"/><stop offset="1" stop-color="#be185d"/></linearGradient>
+  <linearGradient id="ddoc" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#ffffff"/><stop offset=".52" stop-color="#e4fff7"/><stop offset="1" stop-color="#a5f3fc"/></linearGradient>
+  <linearGradient id="dflap" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#6ee7b7"/></linearGradient>
+  <linearGradient id="ddl" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#9dffda"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0284c7"/></linearGradient>
+  <path id="dglint" d="M0-16Q1-2 12 0Q1 2 0 16Q-1 2-12 0Q-1-2 0-16Z"/>
+ </defs>
+ <ellipse cx="134" cy="100" rx="112" ry="86" fill="url(#dglow)"/>
+ <circle cx="128" cy="96" r="82" stroke="#99f6e4" stroke-opacity=".26" stroke-dasharray="2 7"/>
+ <g transform="translate(52 34) rotate(-13)">
+  <rect y="5" width="106" height="126" rx="20" fill="#881337" opacity=".55"/>
+  <rect width="106" height="126" rx="20" fill="url(#dpdf)" stroke="#fecdd3" stroke-width="1.8"/>
+  <rect x="18" y="24" width="44" height="18" rx="6" fill="#ffffff" fill-opacity=".28"/>
+  <path d="M18 58H86M18 76H74M18 94H58" stroke="#fff1f2" stroke-opacity=".75" stroke-width="6.5" stroke-linecap="round"/>
+ </g>
+ <g transform="translate(88 20) rotate(9)">
+  <path d="M0 24Q0 4 20 4H78L110 36V116Q110 136 90 136H20Q0 136 0 116Z" fill="#1b6e78" opacity=".58"/>
+  <path d="M0 20Q0 0 20 0H78L110 32V112Q110 132 90 132H20Q0 132 0 112Z" fill="url(#ddoc)" stroke="#ffffff" stroke-width="1.8"/>
+  <path d="M78 0V16Q78 32 94 32H110" fill="url(#dflap)"/>
+  <path d="M18 28H56" stroke="#0d9488" stroke-width="7" stroke-linecap="round"/>
+  <path d="M18 48H90M18 65H78" stroke="#5ea8b8" stroke-width="6" stroke-linecap="round"/>
+  <rect x="18" y="81" width="74" height="33" rx="8" fill="#10b981" fill-opacity=".18" stroke="#10b981" stroke-opacity=".55" stroke-width="2"/>
+  <path d="M18 97H92M43 81V114M68 81V114" stroke="#10b981" stroke-opacity=".55" stroke-width="2"/>
+ </g>
+ <circle cx="188" cy="144" r="30" fill="#083344" opacity=".48"/>
+ <circle cx="188" cy="140" r="28" fill="url(#ddl)" stroke="#ccfbf1" stroke-width="2"/>
+ <path d="M188 126V148M178 140L188 150L198 140M176 155H200" stroke="#083344" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+ <use href="#dglint" x="45" y="42" fill="#e0fff6"/>
+ <use href="#dglint" transform="translate(218 66) scale(.85)" fill="#99f6e4"/>
+ <use href="#dglint" transform="translate(50 148) scale(.5)" fill="#fde68a"/>
+ <circle cx="208" cy="27" r="3" fill="#ffffff"/>
+ <circle cx="33" cy="108" r="2.6" fill="#a7f3d0"/>
+</svg>
