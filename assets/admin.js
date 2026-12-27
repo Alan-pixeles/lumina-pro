@@ -438,8 +438,12 @@ async function actualizar(token, silencioso = false) {
     $('token').value = '';
     $('gate').hidden = true;
     $('dashboard').hidden = $('logout').hidden = $('liveToggle').hidden = false;
-  } catch {
-    if (!control.signal.aborted && !silencioso) $('error').textContent = 'No se pudo actualizar el panel. Revisa tu conexión.';
+  } catch (err) {
+    if (!control.signal.aborted && !silencioso) {
+      $('error').textContent = err?.name === 'TypeError' || err?.name === 'AbortError'
+        ? 'No se pudo conectar con el servidor. Revisa tu conexión.'
+        : 'Error al cargar el panel: ' + (err?.message || 'intenta recargar la página.');
+    }
   } finally {
     pendiente = null;
     enviar.disabled = $('refresh').disabled = false;
@@ -456,6 +460,13 @@ function salir() {
   $('error').textContent = '';
 }
 
+$('toggleToken').onclick = () => {
+  const input = $('token');
+  const visible = input.type === 'text';
+  input.type = visible ? 'password' : 'text';
+  $('toggleToken').textContent = visible ? 'Mostrar' : 'Ocultar';
+  $('toggleToken').setAttribute('aria-pressed', String(!visible));
+};
 $('login').onsubmit = e => { e.preventDefault(); actualizar($('token').value.trim()); };
 $('refresh').onclick = async () => { await actualizar(clave); if (clave && (vista === 'sales' || vista === 'people')) mostrar(vista); };
 $('logout').onclick = salir;

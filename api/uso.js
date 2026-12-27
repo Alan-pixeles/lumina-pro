@@ -14,7 +14,14 @@ async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error:'Método no permitido.' });
   const gestion=administrador(req.headers['x-lumina-stats']);
   if (!gestion && !autorizado(req.headers['x-lumina-stats'])) {
-    return res.status(401).json({ error:'Verifica la clave de acceso al panel.' });
+    const adminEnv=(process.env.LUMINA_ADMIN_TOKEN||'').trim() || (process.env.ADMIN_TOKEN||'').trim();
+    const statsEnv=(process.env.LUMINA_STATS_TOKEN||'').trim();
+    const mensaje = !adminEnv && !statsEnv
+      ? 'Falta configurar LUMINA_ADMIN_TOKEN en Vercel para este entorno (y hacer Redeploy).'
+      : (adminEnv.length < 24 && statsEnv.length < 24)
+        ? 'Tu LUMINA_ADMIN_TOKEN en Vercel tiene menos de 24 caracteres. Usa una clave de al menos 24 caracteres.'
+        : 'Clave incorrecta. Verifica que coincida con LUMINA_ADMIN_TOKEN en Producción (Vercel).';
+    return res.status(401).json({ error: mensaje });
   }
   try {
     const db=await database();
