@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { memoria } from './dobles.js';
+import { extraerGeo, registrarGeo, informeGeo } from '../lib/geo.js';
+import { gestionar } from '../lib/gestion.js';
+import { activar, verificar } from '../lib/pases.js';
+
+process.env.LICENCIA_SECRET = process.env.LICENCIA_SECRET || randomUUID();
+process.env.IP_SECRET = process.env.IP_SECRET || randomUUID();
+
+test('Geo en tiempo real extrae país/ciudad de Vercel, mide en línea y separa imágenes y heartbeats', async () => {
+  const db = memoria();
+  const t0 = Date.now();
+
+  assert.deepEqual(
+    extraerGeo({ headers: { 'x-vercel-ip-country': 'sv', 'x-vercel-ip-city': 'San%20Salvador' } }),
+    { pais: 'SV', ciudad: 'San Salvador', region: '' }
+  );
+  assert.deepEqual(extraerGeo({ headers: {} }), { pais: 'XX', ciudad: '', region: '' });
+
+  await registrarGeo(db, { headers: { 'x-vercel-ip-country': 'SV', 'x-vercel-ip-city': 'San%20Salvador' } }, 'ses_sv_1', { accion: 'visita', ahora: t0 });
+  await registrarGeo(db, { headers: { 'x-vercel-ip-country': 'MX', 'x-vercel-ip-city': 'Monterrey' } }, 'ses_mx_1', { accion: 'visita', ahora: t0 + 1000 });
+  // Heartbeat actualiza presencia sin inflar visitas ni recientes
+  await registrarGeo(db, { headers: { 'x-vercel-ip-country': 'SV', 'x-vercel-ip-city': 'San%20Salvador' } }, 'ses_sv_1', { accion: 'activo', heartbeat: true, ahora: t0 + 2000 });
+  // Evento de imagen incrementa imagenesHoy sin inflar visitas
+  await registrarGeo(db, { headers: { 'x-vercel-ip-country': 'SV', 'x-vercel-ip-city': 'San%20Salvador' } }, 'ses_sv_1', { accion: 'imagen', ahora: t0 + 3000 });
+
+  const rep = await informeGeo(db, t0 + 4000);
+  assert.equal(rep.enLinea, 2);
+  assert.equal(rep.totalPaises, 2);
+  assert.equal(rep.visitasGeoHoy, 2);
+  assert.equal(rep.visitasGeoTotal, 2);
+  assert.equal(rep.imagenesHoy, 1);
+  assert.equal(rep.recientes.length, 3);
+  assert.equal(rep.recientes[0].accion, 'imagen');
+  assert.equal(rep.recientes[0].ciudad, 'San Salvador');
+
+  // Tras 6 minutos sin actividad, enLinea vuelve a 0 pero el histórico se conserva
+  const despues = await informeGeo(db, t0 + 6 * 60 * 1000);
+  assert.equal(despues.enLinea, 0);
+  assert.equal(despues.totalPaises, 2);
+  assert.equal(despues.visitasGeoTotal, 2);
+});
+
+test('Eliminar una clave desde el panel admin revoca pases sin activar y pases ya activos', async () => {
+  const db = memoria();
+
+  // Caso 1: clave sin activar eliminada -> nunca puede activarse
+  const sinActivar = await gestionar(db, {
+    accion: 'registrar',
+    operacion: randomUUID(),
+    deviceId: '4512',
+    cliente: 'Cliente Prueba 1',
+    tipo: 'semanal',
+    metodo: 'Efectivo',
+  });
+  await gestionar(db, { accion: 'eliminar', id: sinActivar.venta.id });
+  const lista1 = await gestionar(db, { accion: 'ventas' });
+  assert.equal(lista1.ventas.length, 0);
+  await assert.rejects(activar(db, '4512', sinActivar.clave), { codigo: 'pase_pausado' });
+
+  // Caso 2: clave ya activa eliminada -> deja de verificar inmediatamente y sale de ventas
+  const activa = await gestionar(db, {
+    accion: 'registrar',
+    operacion: randomUUID(),
+    deviceId: '7788',
+    cliente: 'Cliente Prueba 2',
+    tipo: 'mensual',
+    metodo: 'Transferencia',
+  });
+  await activar(db, '7788', activa.clave);
+  assert.equal((await verificar(db, '7788', activa.clave)).tipo, 'mensual');
+  await gestionar(db, { accion: 'eliminar', id: activa.venta.id });
+  const lista2 = await gestionar(db, { accion: 'ventas' });
+  assert.equal(lista2.ventas.length, 0);
+  await assert.rejects(verificar(db, '7788', activa.clave), { codigo: 'pase_invalido' });
+});

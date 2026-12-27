@@ -1,0 +1,17 @@
+{
+  "id": "/admin.html",
+  "name": "Lumina Pro · Admin",
+  "short_name": "Lumina Admin",
+  "lang": "es-SV",
+  "start_url": "/admin.html",
+  "scope": "/",
+  "theme_color": "#090c14",
+  "background_color": "#090c14",
+  "display": "standalone",
+  "orientation": "any",
+  "description": "Centro de control en tiempo real de Lumina Pro: países en vivo, claves, ventas, usuarios y consumo de IA.",
+  "icons": [
+    {"src":"/assets/admin-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/assets/admin-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

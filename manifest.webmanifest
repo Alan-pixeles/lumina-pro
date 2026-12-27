@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "Lumina Pro",
+  "name": "Lumina Pro · Asistente IA",
   "short_name": "Lumina Pro",
   "lang": "es-SV",
   "start_url": "/",
@@ -8,9 +8,10 @@
   "theme_color": "#090c14",
   "background_color": "#090c14",
   "display": "standalone",
-  "description": "Tus conversaciones y asistentes especializados en español.",
+  "orientation": "any",
+  "description": "Tu asistente de IA diario para estudio, trabajo y negocio: PDF, Word, Excel, imágenes FLUX y código profesional.",
   "icons": [
-    {"src":"/assets/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/assets/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
     {"src":"/assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
   ]
 }

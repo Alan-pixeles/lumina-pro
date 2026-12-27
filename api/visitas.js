@@ -1,8 +1,9 @@
 import { proteger } from '../lib/piloto.js';
-import { database as obtenerDb } from '../lib/db.js';
+import { database as obtenerDb, bodyOf } from '../lib/db.js';
 import { sesionCuenta } from '../lib/cuentas.js';
-import { coincide } from '../lib/gestion.js';
+import { administrador, coincide } from '../lib/gestion.js';
 import { idSesion } from '../lib/saldo.js';
+import { registrarGeo, informeGeo } from '../lib/geo.js';
 
 const ZONA = 'America/El_Salvador';
 
@@ -21,7 +22,7 @@ async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-token');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-token, x-lumina-admin');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
 
@@ -39,49 +40,62 @@ async function handler(req, res) {
 }
 
 async function registrarVisita(req, res, db) {
-  const s = await sesionCuenta(db,req);
+  const s = await sesionCuenta(db, req);
   const deviceId = s?.saldoId || idSesion(req);
   if (!deviceId || !(await db.collection('saldos_v4').doc(deviceId).get()).exists) {
     return res.status(401).json({ error: 'Sesión requerida' });
   }
-  const fecha = fechaDias(0);
-  const diaRef = db.collection('visitas_diarias').doc(fecha);
-  const visitanteRef = deviceId
-    ? db.collection('visitas_visitantes').doc(`${fecha}_${deviceId}`)
-    : null;
 
-  await db.runTransaction(async (t) => {
-    let esNuevo = false;
+  let body = {};
+  try { body = bodyOf(req); } catch { body = {}; }
+  const heartbeat = body?.heartbeat === true;
+  const accion = typeof body?.accion === 'string' ? body.accion : 'visita';
 
-    if (visitanteRef) {
-      const snap = await t.get(visitanteRef);
-      esNuevo = !snap.exists;
-      if (esNuevo) {
-        t.set(visitanteRef, { fecha, deviceId, creadoEn: Date.now() });
+  if (!heartbeat) {
+    const fecha = fechaDias(0);
+    const diaRef = db.collection('visitas_diarias').doc(fecha);
+    const visitanteRef = deviceId
+      ? db.collection('visitas_visitantes').doc(`${fecha}_${deviceId}`)
+      : null;
+
+    await db.runTransaction(async (t) => {
+      let esNuevo = false;
+
+      if (visitanteRef) {
+        const snap = await t.get(visitanteRef);
+        esNuevo = !snap.exists;
+        if (esNuevo) {
+          t.set(visitanteRef, { fecha, deviceId, creadoEn: Date.now() });
+        }
       }
-    }
 
-    t.set(
-      diaRef,
-      {
-        fecha,
-        visitas: db.increment(1),
-        unicos: db.increment(esNuevo ? 1 : 0),
-      },
-      { merge: true }
-    );
-  });
+      t.set(
+        diaRef,
+        {
+          fecha,
+          visitas: db.increment(1),
+          unicos: db.increment(esNuevo ? 1 : 0),
+        },
+        { merge: true }
+      );
+    });
+  }
+
+  await registrarGeo(db, req, deviceId, { accion, heartbeat }).catch(() => {});
 
   return res.status(200).json({ ok: true });
 }
 
 async function resumenVisitas(req, res, db) {
-  const token = req.headers['x-admin-token'];
-  if (!coincide(token, process.env.ADMIN_TOKEN)) {
+  const token = req.headers['x-admin-token'] || req.headers['x-lumina-admin'];
+  if (!coincide(token, process.env.ADMIN_TOKEN) && !administrador(token)) {
     return res.status(401).json({ error: 'No autorizado' });
   }
 
-  const snap = await db.collection('visitas_diarias').get();
+  const [snap, geo] = await Promise.all([
+    db.collection('visitas_diarias').get(),
+    informeGeo(db).catch(() => null),
+  ]);
   const mapa = {};
   let total = { visitas: 0, unicos: 0 };
 
@@ -114,6 +128,7 @@ async function resumenVisitas(req, res, db) {
     mes: sumar(serie),
     total,
     dias: serie,
+    geo,
   });
 }
 
