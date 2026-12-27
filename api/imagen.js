@@ -422,8 +422,8 @@ export function crearHandler({ obtenerDb = database, solicitar = fetch, reloj = 
       reserva = resCuota;
 
       // 2. Optimizar prompt al inglés y llamar a Cloudflare FLUX.1 [schnell]
+      // El esquema REST de @cf/black-forest-labs/flux-1-schnell solo admite { prompt, steps }.
       const promptFinal = await mejorarPromptParaFlux(promptUsuario, estilo, solicitar, env);
-      const seed = Math.floor(Math.random() * 2147483647);
       const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${MODELO_FLUX}`;
 
       const r = await fetchConTimeout(
@@ -435,37 +435,53 @@ export function crearHandler({ obtenerDb = database, solicitar = fetch, reloj = 
             Authorization: `Bearer ${apiToken}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ prompt: promptFinal, steps: 4, seed }),
+          body: JSON.stringify({ prompt: promptFinal, steps: 4 }),
         },
         TIMEOUT_CLOUDFLARE
       );
 
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok || data.success === false) {
-        await devolverCuotaImagen(db, reserva);
-        reserva = null;
-        const cfMsg = data?.errors?.[0]?.message || '';
-        if (r.status === 429 || /limit|quota|neuron|exceeded/i.test(cfMsg)) {
-          throw new Problema(
-            429,
-            'Se alcanzó la capacidad gratuita diaria de generación de imágenes. Intenta de nuevo mañana.',
-            'capacidad'
-          );
-        }
-        if (r.status === 401 || r.status === 403) {
+      const tipoContenido = String(r.headers?.get?.('content-type') || '').toLowerCase();
+      let base64 = '';
+      let mime = 'image/jpeg';
+
+      if (r.ok && tipoContenido.startsWith('image/')) {
+        mime = tipoContenido.split(';')[0].trim() || 'image/jpeg';
+        base64 = Buffer.from(await r.arrayBuffer()).toString('base64');
+      } else {
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || data.success === false) {
+          await devolverCuotaImagen(db, reserva);
+          reserva = null;
+          const cfErr = data?.errors?.[0] || {};
+          const cfMsg = String(cfErr.message || '');
+          const cfCode = cfErr.code ? ` [${cfErr.code}]` : '';
+          if (env.VERCEL_ENV === 'preview') {
+            console.warn('Lumina imagen_cf', r.status, cfErr.code || '', cfMsg.slice(0, 120));
+          }
+          if (r.status === 429 || /limit|quota|neuron|exceeded/i.test(cfMsg)) {
+            throw new Problema(
+              429,
+              'Se alcanzó la capacidad gratuita diaria de generación de imágenes. Intenta de nuevo mañana.',
+              'capacidad'
+            );
+          }
+          if (r.status === 401 || r.status === 403) {
+            throw new Problema(
+              502,
+              'Error de autenticación con el servicio de imágenes. Revisa las credenciales de Cloudflare.'
+            );
+          }
+          const detallePreview =
+            env.VERCEL_ENV === 'preview' ? ` (Cloudflare HTTP ${r.status}${cfCode})` : '';
           throw new Problema(
             502,
-            'Error de autenticación con el servicio de imágenes. Revisa las credenciales de Cloudflare.'
+            `No se pudo generar la imagen en este momento. Intenta con otra descripción.${detallePreview}`
           );
         }
-        throw new Problema(
-          502,
-          'No se pudo generar la imagen en este momento. Intenta con otra descripción.'
-        );
+        base64 = typeof data?.result?.image === 'string' ? data.result.image : '';
       }
 
-      const base64 = data?.result?.image;
-      if (typeof base64 !== 'string' || !base64.trim()) {
+      if (!base64.trim()) {
         await devolverCuotaImagen(db, reserva);
         reserva = null;
         throw new Problema(502, 'El motor de imágenes no devolvió contenido. Intenta de nuevo.');
@@ -473,7 +489,7 @@ export function crearHandler({ obtenerDb = database, solicitar = fetch, reloj = 
 
       const salida = {
         ok: true,
-        imageUrl: `data:image/jpeg;base64,${base64}`,
+        imageUrl: `data:${mime};base64,${base64}`,
         estilo,
         imagenesRestantes: reserva.imagenesRestantes,
         limite: reserva.limite,
