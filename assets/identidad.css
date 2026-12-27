@@ -248,6 +248,15 @@
   padding:2px 8px;border-radius:999px;
   background:#ffffff1f;border:1px solid #d5bfff52;color:#f4ecff;
 }
+.flux-counter {
+  font-size:11px;font-weight:680;letter-spacing:.15px;
+  padding:2px 9px;border-radius:999px;
+  background:#22d3aa26;border:1px solid #6ef0d266;color:#b8fff0;
+  font-variant-numeric:tabular-nums;
+}
+.flux-counter.agotado {
+  background:#fa4c5d2b;border-color:#ff8fa066;color:#ffd4da;
+}
 #imageHome .start-buttons {flex:none;gap:8px}
 #startImage {background:#f0d8ff;color:#210d42;box-shadow:0 3px 18px #18063845}
 #startImage:hover {background:#ffffff}
