@@ -7,7 +7,7 @@ import {dictar} from './dictado.js';
 import { $, el, icono, boton, abrir, modal, panel, toast, copiar, respuesta, mostrarPlan, mostrarRespuestas } from './ui.js';
 import { preferencias, elegirVoz } from './recuerdos.js';
 import { opcionesValidas, recordar, sugerir, largoRecuerdo, maxRecuerdos } from './memoria.js';
-import { entrar, miCuenta, instalarApp, contacto } from './cuenta.js';
+import { entrar, miCuenta, instalarApp, activarInstalacion, esAppInstalada, contacto } from './cuenta.js';
 import { modelos, proximosModelos, roles, contexto, recibir } from './conversacion.js';
 
 import {vencePronto,plazo} from './negocio.js';
@@ -586,7 +586,7 @@ function sincronizar() {
       saldo=datos.saldo;enlace=datos.enlace;invitaciones=datos.total;
       actualizar();$('notice').hidden=!pausa;
       if(pausa)$('noticeText').textContent=datos.pausado?'Consultas en pausa. Contacta con soporte.':'Pase en pausa. Contacta con soporte.';
-      if(!visita){visita=true;post('visitas',{}).catch(()=>{});}
+      if(!visita){visita=true;post('visitas',{accion:'visita'}).catch(()=>{});}
       refrescarCuotaImagen();
       return true;
     }catch(err){
@@ -601,6 +601,11 @@ function sincronizar() {
   })();
   return sesion;
 }
+$('installBtn').hidden=esAppInstalada();
+$('installBtn').onclick=()=>{menu(false);activarInstalacion();};
+setInterval(()=>{
+  if(!document.hidden && visita && !iniciando) post('visitas',{heartbeat:true,accion:'activo'}).catch(()=>{});
+},180000);
 $('retrySync').onclick=sincronizar;
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden && !peticion && !guardando && !modal.open){if(!cuenta&&!iniciando)plan=json(PLAN,null);actualizar();sincronizar();historial();}

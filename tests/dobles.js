@@ -30,9 +30,13 @@ export function memoria() {
         get(ref) { assert.equal(writes.size, 0); return ref.get(); },
         update(ref,v) { assert(datos.has(ref.path)); writes.set(ref.path,{...datos.get(ref.path),...v}); },
         create(ref,v) { assert(!datos.has(ref.path)); writes.set(ref.path,v); },
-        set(ref,v,opts) { writes.set(ref.path,opts?.merge ? {...datos.get(ref.path),...v} : v); }
+        set(ref,v,opts) { writes.set(ref.path,opts?.merge ? {...datos.get(ref.path),...v} : v); },
+        delete(ref) { writes.set(ref.path, null); }
       });
-      for (const [k,v] of writes) datos.set(k,v);
+      for (const [k,v] of writes) {
+        if (v === null) datos.delete(k);
+        else datos.set(k,v);
+      }
       return result;
     });
     cola = run.catch(()=>{});

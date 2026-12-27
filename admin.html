@@ -6,88 +6,258 @@
   <meta name="theme-color" content="#090c14">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Panel de control · Lumina Pro 4.8</title>
-  <link rel="icon" href="/assets/lumina.svg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Lumina Admin">
+  <title>Centro de Control · Lumina Pro Admin</title>
+  <link rel="manifest" href="/admin-manifest.webmanifest">
+  <link rel="icon" href="/assets/admin-icon.svg">
+  <link rel="apple-touch-icon" href="/assets/admin-icon-192.png">
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/admin.css">
   <script type="module" src="/assets/admin.js"></script>
 </head>
 <body>
   <main>
-    <nav>
-      <a href="/" aria-label="Volver a Lumina"><img src="/assets/lumina.svg" width="34" alt="">Lumina Pro <small>4.8</small></a>
-      <button id="logout" hidden>Salir</button>
+    <nav class="topbar">
+      <a href="/" class="admin-brand" aria-label="Volver a Lumina Pro">
+        <img src="/assets/admin-icon.svg" width="36" height="36" alt="">
+        <span><b>Lumina Pro</b><small>ADMIN</small></span>
+      </a>
+      <div class="nav-actions">
+        <button id="liveToggle" class="live-pill" hidden aria-pressed="true" title="Actualización automática en vivo cada 20 s">
+          <i class="live-dot" aria-hidden="true"></i><span id="liveLabel">En vivo</span>
+        </button>
+        <button id="installAdmin" class="nav-btn install-pill" title="Instalar Lumina Admin como aplicación">
+          <svg aria-hidden="true"><use href="/assets/icons.svg#Smartphone"></use></svg><span>Instalar app</span>
+        </button>
+        <button id="themeAdmin" class="nav-btn icon-only" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+          <svg aria-hidden="true"><use href="/assets/icons.svg#Sun"></use></svg>
+        </button>
+        <button id="logout" class="nav-btn" hidden>Salir</button>
+      </div>
     </nav>
+
     <section id="gate">
-      <img src="/assets/lumina.svg" width="62" alt="">
-      <div class="caption">Administración</div>
-      <h1>Panel de control</h1>
-      <p>Revisa el consumo de IA, los pases y la actividad de tus usuarios.</p>
+      <img src="/assets/admin-icon.svg" width="68" height="68" alt="Lumina Admin">
+      <div class="caption">Centro de control privado</div>
+      <h1>Lumina Pro Admin</h1>
+      <p>Control total de usuarios en tiempo real, países del mundo, generación y eliminación de claves, ventas y consumo de IA.</p>
       <form id="login">
         <label for="token">Clave de acceso</label>
-        <input id="token" type="password" required autocomplete="off" placeholder="Pega tu clave de acceso">
-        <button class="primary">Abrir panel</button>
+        <input id="token" type="password" required autocomplete="off" placeholder="Pega tu clave de administración">
+        <button class="primary">Entrar al centro de control</button>
       </form>
-      <small>La clave de estadísticas permite consultar el consumo. Para gestionar ventas y usuarios necesitas la clave de administración.</small>
+      <small>La clave de estadísticas abre el modo solo lectura. La clave de administración activa ventas, claves, usuarios y control total.</small>
     </section>
+
     <p id="error" class="error" role="alert"></p>
+
     <section id="dashboard" hidden>
-      <div class="heading"><div><div class="caption" id="scope"></div><h1 id="pageTitle">Consumo de IA</h1></div>
-        <button id="refresh"><svg aria-hidden="true"><use href="/assets/icons.svg#RefreshCw"></use></svg>Actualizar</button>
+      <div class="heading dash-head">
+        <div>
+          <div class="caption" id="scope"></div>
+          <h1 id="pageTitle">Centro de control</h1>
+          <p id="stamp" role="status"></p>
+        </div>
+        <div class="head-actions">
+          <button id="quickSell" class="primary" hidden>
+            <svg aria-hidden="true"><use href="/assets/icons.svg#Plus"></use></svg>Generar clave
+          </button>
+          <button id="refresh">
+            <svg aria-hidden="true"><use href="/assets/icons.svg#RefreshCw"></use></svg>Actualizar
+          </button>
+        </div>
       </div>
-      <p id="stamp" role="status"></p>
-      <div id="sections" hidden aria-label="Secciones">
-        <button data-view="overview" aria-pressed="true"><svg aria-hidden="true"><use href="/assets/icons.svg#ChartNoAxesCombined"></use></svg>Consumo</button>
-        <button data-view="sales" aria-pressed="false"><svg aria-hidden="true"><use href="/assets/icons.svg#Coins"></use></svg>Ventas</button>
+
+      <div id="sections" hidden aria-label="Secciones del panel">
+        <button data-view="overview" aria-pressed="true"><svg aria-hidden="true"><use href="/assets/icons.svg#ChartNoAxesCombined"></use></svg>Resumen</button>
+        <button data-view="world" aria-pressed="false"><svg aria-hidden="true"><use href="/assets/icons.svg#Globe"></use></svg>Países en vivo</button>
+        <button data-view="sales" aria-pressed="false"><svg aria-hidden="true"><use href="/assets/icons.svg#Crown"></use></svg>Claves y Ventas</button>
         <button data-view="people" aria-pressed="false"><svg aria-hidden="true"><use href="/assets/icons.svg#ShieldCheck"></use></svg>Usuarios</button>
       </div>
+
       <div id="alerts" role="status"></div>
+
+      <!-- SECCIÓN 1: RESUMEN EJECUTIVO Y CONSUMO -->
       <div id="overview">
-      <div class="tiles">
-        <section><h2>Consultas hoy</h2><strong id="count"></strong><small id="failed"></small></section>
-        <section><h2>Tokens hoy</h2><strong id="tokens"></strong><small id="input"></small></section>
-        <section class="capacity"><h2>Solicitudes hoy</h2><strong id="attempts"></strong><progress id="budget" aria-label="Solicitudes usadas"></progress></section>
-      </div>
-      <section class="notes audience">
-        <div><h2>Usuarios activos hoy</h2><strong id="active"></strong></div>
-        <div><h2>Nuevos hoy</h2><strong id="first"></strong></div>
-        <div><h2>Variación frente a ayer</h2><strong id="growth"></strong></div>
-        <small id="audienceNote"></small>
-        <small id="pilotCount" hidden></small>
-      </section>
-      <section class="notes" id="product" hidden>
-        <div class="heading"><h2>Qué usan más</h2><b id="productCount"></b></div>
-        <div id="breakdown"></div>
-        <small id="period48"></small>
-        <div id="returning"><strong id="retained"></strong><span>Perfiles que recibieron respuestas ayer y hoy</span></div>
-      </section>
-      <div class="split">
-        <section><div class="heading"><h2>Últimos 7 días</h2>
-          <div class="switch"><button id="byCount" aria-pressed="true">Consultas</button><button id="byTokens" aria-pressed="false">Tokens</button><button id="byActive" aria-pressed="false">Activos</button></div>
+        <div class="tiles kpi-grid">
+          <section class="kpi-live">
+            <h2><i class="live-dot small" aria-hidden="true"></i>En línea ahora</h2>
+            <strong id="onlineNow">0</strong>
+            <small id="onlineMeta">Últimos 5 minutos en tiempo real</small>
+          </section>
+          <section class="kpi-world">
+            <h2>Países alcanzados</h2>
+            <strong id="worldCount">0</strong>
+            <small id="worldMeta">Tráfico global registrado</small>
+          </section>
+          <section class="kpi-chat">
+            <h2>Consultas hoy</h2>
+            <strong id="count">0</strong>
+            <small id="failed">0 sin completar</small>
+          </section>
+          <section class="kpi-img">
+            <h2>Imágenes FLUX hoy</h2>
+            <strong id="imagesToday">0</strong>
+            <small id="imagesMeta">Generaciones IA completadas</small>
+          </section>
+          <section class="kpi-tok">
+            <h2>Tokens hoy</h2>
+            <strong id="tokens">0</strong>
+            <small id="input">0 de entrada</small>
+          </section>
+          <section class="capacity">
+            <h2>Solicitudes hoy</h2>
+            <strong id="attempts">0</strong>
+            <progress id="budget" aria-label="Solicitudes usadas"></progress>
+          </section>
         </div>
-        <div id="chart" aria-label="Actividad diaria"></div>
-        <small id="legend"></small></section>
-        <section><h2>Consultas por plan</h2><small>Hoy · respuestas completadas</small><div id="plansToday"></div></section>
+
+        <!-- RESUMEN MUNDIAL EN VIVO -->
+        <section class="notes geo-panel">
+          <div class="heading">
+            <div>
+              <h2>Países conectados en tiempo real</h2>
+              <small id="geoSubtitle">Detectado automáticamente por ubicación de red · sin almacenar IPs</small>
+            </div>
+            <div class="geo-actions">
+              <div class="switch">
+                <button id="geoTodayBtn" aria-pressed="true">Hoy</button>
+                <button id="geoTotalBtn" aria-pressed="false">Histórico</button>
+              </div>
+              <button id="openWorld" class="subtle-btn">Ver mapa y feed <svg aria-hidden="true"><use href="/assets/icons.svg#ArrowUpRight"></use></svg></button>
+            </div>
+          </div>
+          <div class="geo-grid">
+            <div>
+              <div class="sub-caption">Top países usando Lumina Pro</div>
+              <div id="geoBars" class="geo-bars"></div>
+            </div>
+            <div>
+              <div class="sub-caption">Actividad en vivo</div>
+              <div id="geoFeed" class="geo-feed"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="notes audience">
+          <div><h2>Usuarios activos hoy</h2><strong id="active">0</strong></div>
+          <div><h2>Nuevos hoy</h2><strong id="first">0</strong></div>
+          <div><h2>Variación frente a ayer</h2><strong id="growth">—</strong></div>
+          <small id="audienceNote"></small>
+          <small id="pilotCount" hidden></small>
+        </section>
+
+        <section class="notes" id="product" hidden>
+          <div class="heading"><h2>Qué funciones usan más</h2><b id="productCount"></b></div>
+          <div id="breakdown"></div>
+          <small id="period48"></small>
+          <div id="returning"><strong id="retained">0</strong><span>Perfiles que regresaron entre ayer y hoy</span></div>
+        </section>
+
+        <div class="split">
+          <section>
+            <div class="heading">
+              <h2>Últimos 7 días</h2>
+              <div class="switch">
+                <button id="byCount" aria-pressed="true">Consultas</button>
+                <button id="byTokens" aria-pressed="false">Tokens</button>
+                <button id="byActive" aria-pressed="false">Activos</button>
+              </div>
+            </div>
+            <div id="chart" aria-label="Actividad diaria"></div>
+            <small id="legend"></small>
+          </section>
+          <section>
+            <h2>Consultas por plan</h2>
+            <small>Hoy · respuestas completadas</small>
+            <div id="plansToday"></div>
+          </section>
+        </div>
+
+        <section class="notes">
+          <h2>Salud y solicitudes por modelo</h2>
+          <small>Topes internos por día · reinicio a medianoche del Pacífico</small>
+          <div id="engines"></div>
+        </section>
+
+        <section class="notes">
+          <h2>Protección de cuota y capacidad</h2>
+          <p id="limits"></p>
+          <p id="smart"></p>
+          <p>El contador incluye respaldos y mediciones de archivos. Consulta tu cuota real en <a href="https://aistudio.google.com/rate-limit" rel="noopener noreferrer" target="_blank">Google AI Studio</a>.</p>
+          <p id="minute"></p>
+          <button id="openSales" hidden>Estimar cuántos pases puedo vender <svg aria-hidden="true"><use href="/assets/icons.svg#ArrowUpRight"></use></svg></button>
+          <p id="estimate"></p>
+        </section>
       </div>
-      <section class="notes"><h2>Solicitudes por modelo</h2>
-        <small>Topes internos por día · reinicio a medianoche del Pacífico</small>
-        <div id="engines"></div>
+
+      <!-- SECCIÓN 2: PAÍSES Y TRÁFICO MUNDIAL EN TIEMPO REAL -->
+      <section id="world" hidden>
+        <div class="tiles world-kpis">
+          <section class="kpi-live">
+            <h2><i class="live-dot small" aria-hidden="true"></i>Conectados ahora</h2>
+            <strong id="worldOnline">0</strong>
+            <small>Activos en los últimos 5 minutos</small>
+          </section>
+          <section class="kpi-world">
+            <h2>Países hoy</h2>
+            <strong id="worldCountriesToday">0</strong>
+            <small id="worldVisitsToday">0 visitas hoy</small>
+          </section>
+          <section class="kpi-tok">
+            <h2>Alcance mundial total</h2>
+            <strong id="worldCountriesTotal">0</strong>
+            <small id="worldVisitsTotal">0 visitas registradas</small>
+          </section>
+        </div>
+
+        <div class="split world-split">
+          <section class="notes">
+            <div class="heading">
+              <h2>Ranking mundial por país</h2>
+              <div class="geo-actions">
+                <div class="switch">
+                  <button id="worldModeToday" aria-pressed="true">Hoy</button>
+                  <button id="worldModeAll" aria-pressed="false">Total</button>
+                </div>
+                <button id="exportGeoCsv" class="subtle-btn">
+                  <svg aria-hidden="true"><use href="/assets/icons.svg#Download"></use></svg>CSV
+                </button>
+              </div>
+            </div>
+            <div class="filters">
+              <input type="search" id="findCountry" placeholder="Filtrar país (ej. El Salvador, México, España…)" aria-label="Filtrar países">
+            </div>
+            <div id="worldTable" class="geo-bars"></div>
+          </section>
+
+          <section class="notes">
+            <div class="heading">
+              <h2>Pulso en tiempo real</h2>
+              <span class="live-tag"><i class="live-dot small" aria-hidden="true"></i>En vivo</span>
+            </div>
+            <small>Últimos 24 accesos e interacciones globales (ciudad y país).</small>
+            <div id="worldFeed" class="geo-feed tall"></div>
+          </section>
+        </div>
       </section>
-      <section class="notes"><h2>Protección de cuota</h2><p id="limits"></p>
-        <p id="smart"></p>
-        <p>El contador incluye los respaldos y las mediciones de archivos. Los límites son internos de Lumina. Consulta tu cuota real en <a href="https://aistudio.google.com/rate-limit" rel="noopener noreferrer" target="_blank">Google AI Studio</a>.</p>
-        <p id="minute"></p>
-        <button id="openSales" hidden>Estimar cuántos pases puedo vender <svg aria-hidden="true"><use href="/assets/icons.svg#ArrowUpRight"></use></svg></button>
-        <p id="estimate"></p>
-      </section>
-      </div>
+
+      <!-- SECCIÓN 3: CLAVES, PASES Y FINANZAS -->
       <section id="sales" hidden>
         <div class="heading sale-head">
-          <h2>Ganancia estimada</h2>
-          <button id="expenses" disabled>Editar gastos</button>
+          <h2>Ganancia estimada y finanzas</h2>
+          <div class="head-actions">
+            <button id="exportSalesCsv" class="subtle-btn" disabled>
+              <svg aria-hidden="true"><use href="/assets/icons.svg#Download"></use></svg>Exportar CSV
+            </button>
+            <button id="expenses" disabled>Editar gastos</button>
+          </div>
         </div>
         <div id="numbers" aria-live="polite"></div>
         <small id="partial"></small>
+
         <section class="notes" id="forecast" hidden>
           <div class="heading"><h2>Capacidad diaria</h2><span id="left"></span></div>
           <div id="projection"></div>
@@ -96,37 +266,56 @@
             <label for="freeDaily">Consultas gratuitas previstas por día</label>
             <div class="filters"><input id="freeDaily" type="number" min="0" max="100000" step="1" inputmode="numeric"><button id="resetFree">Usar promedio</button></div>
             <p id="method"></p>
-            <p>Incluye los pases vigentes y sin activar del registro de ventas. No cuenta claves emitidas fuera del panel o CRM. Las cuotas por modelo, minuto y otros usos del proyecto pueden reducir la capacidad. <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener noreferrer">Revisar en AI Studio</a></p>
+            <p>Incluye los pases vigentes y sin activar del registro de ventas. Las cuotas por modelo, minuto y otros usos del proyecto pueden reducir la capacidad. <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener noreferrer">Revisar en AI Studio</a></p>
           </details>
         </section>
+
         <div class="notes">
-          <div class="heading"><h2>Ventas y pases</h2><button class="primary" id="sell" disabled>+ Nueva venta</button></div>
+          <div class="heading">
+            <h2>Control total de claves y pases</h2>
+            <button class="primary" id="sell" disabled>+ Generar clave / Venta</button>
+          </div>
           <div id="passSummary"></div>
           <div class="filters">
-            <input type="search" id="findSale" placeholder="Nombre o ID" aria-label="Buscar ventas">
-            <select id="status" aria-label="Estado del pase"><option value="">Todos</option><option>Activo</option><option>Por vencer</option><option>Sin activar</option><option>En pausa</option><option>Vencido</option></select>
+            <input type="search" id="findSale" placeholder="Buscar por nombre, ID o método…" aria-label="Buscar ventas">
+            <select id="status" aria-label="Estado del pase">
+              <option value="">Todos</option>
+              <option>Activo</option>
+              <option>Por vencer</option>
+              <option>Sin activar</option>
+              <option>En pausa</option>
+              <option>Vencido</option>
+            </select>
           </div>
           <small id="saleInfo"></small>
           <div id="records"></div>
-          <button id="more" hidden>Ver más ventas</button>
+          <button id="more" hidden>Ver más claves</button>
         </div>
       </section>
+
+      <!-- SECCIÓN 4: USUARIOS Y CRÉDITOS -->
       <section class="notes" id="people" hidden>
-        <h2>Usuarios y créditos</h2>
-        <p>Busca por ID y comprueba la referencia que aparece en «Ver planes» antes de hacer un cambio.</p>
+        <h2>Usuarios, créditos y accesos</h2>
+        <p>Busca por ID de 4 cifras y comprueba la referencia de «Ver planes» antes de añadir créditos o pausar una cuenta.</p>
         <form id="findUser" class="filters">
           <input id="device" inputmode="numeric" placeholder="ID de 4 cifras" pattern="[0-9]{4}" maxlength="4" aria-label="ID de dispositivo">
-          <button class="primary">Buscar</button><button type="button" id="allUsers">Limpiar</button>
+          <button class="primary">Buscar</button>
+          <button type="button" id="allUsers">Limpiar</button>
         </form>
         <small id="userInfo"></small>
         <div id="users"></div>
         <div class="heading"><button id="back" hidden>Anterior</button><button id="next" hidden>Siguiente</button></div>
       </section>
+
       <p id="noticeAdmin" role="status"></p>
     </section>
   </main>
+
   <dialog id="action" aria-labelledby="actionTitle">
-    <div class="dialog-head"><h2 id="actionTitle"></h2><button class="icon" id="cancel" aria-label="Cerrar"><svg aria-hidden="true"><use href="/assets/icons.svg#X"></use></svg></button></div>
+    <div class="dialog-head">
+      <h2 id="actionTitle"></h2>
+      <button class="icon" id="cancel" aria-label="Cerrar"><svg aria-hidden="true"><use href="/assets/icons.svg#X"></use></svg></button>
+    </div>
     <div id="panel"></div>
     <p id="actionError" role="alert" class="error"></p>
   </dialog>

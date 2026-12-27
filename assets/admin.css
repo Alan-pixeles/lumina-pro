@@ -197,3 +197,87 @@ progress::-moz-progress-bar {background:var(--color,var(--accent))}
 #breakdown b {text-align:right;font-variant-numeric:tabular-nums}
 #returning {display:flex;align-items:center;gap:12px;margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
 #returning strong {font-size:24px;color:var(--mint)}
+
+/* Centro de Control Pro · Tiempo real, países, instalación app y gestión total */
+main {max-width:1120px}
+.topbar {gap:10px;flex-wrap:wrap;height:auto;min-height:74px;padding:12px 0}
+.admin-brand {display:inline-flex;align-items:center;gap:10px}
+.admin-brand span {display:inline-flex;align-items:center;gap:8px}
+.admin-brand small {background:linear-gradient(120deg,#f6c45328,#7c8cff28);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--gold);font-weight:750;letter-spacing:.7px;font-size:10.5px;padding:3px 8px;border-radius:7px}
+.nav-actions,.head-actions,.geo-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav-btn,.subtle-btn {background:var(--card);border:1px solid var(--edge);color:var(--text);font-size:13px;padding:8px 12px;min-height:38px;gap:6px;border-radius:12px}
+.nav-btn:hover,.subtle-btn:hover {background:var(--hover);border-color:var(--accent)}
+.nav-btn svg,.subtle-btn svg,#quickSell svg {width:15px;height:15px;flex:none}
+.nav-btn.icon-only {padding:8px;width:38px;justify-content:center}
+.install-pill {background:linear-gradient(120deg,color-mix(in srgb,var(--mint) 16%,var(--card)),var(--card));border-color:color-mix(in srgb,var(--mint) 40%,var(--edge));color:var(--mint);font-weight:620}
+.install-pill:hover {border-color:var(--mint);color:var(--text)}
+.live-pill {display:inline-flex;align-items:center;gap:7px;padding:7px 12px;min-height:36px;border-radius:999px;font-size:12.5px;font-weight:650;background:#1ed49b16;border:1px solid #1ed49b4d;color:var(--mint)}
+.live-pill[aria-pressed=false] {background:var(--card);border-color:var(--edge);color:var(--sub)}
+.live-pill[aria-pressed=false] .live-dot {background:var(--dim);animation:none;box-shadow:none}
+.live-dot {display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 #2fcf9890;animation:livePulse 1.8s ease-out infinite;flex:none}
+.live-dot.small {width:7px;height:7px;margin-right:6px;vertical-align:1px}
+@keyframes livePulse {0%{box-shadow:0 0 0 0 #2fcf9888}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.dash-head {align-items:flex-end;gap:14px}
+#stamp {font-size:12.5px;color:var(--dim);margin-top:2px}
+#quickSell {min-height:40px;padding:8px 15px;font-size:13.5px;gap:6px;border-radius:12px}
+
+/* KPI Grid ejecutivo de 6 tarjetas */
+.kpi-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kpi-grid section {position:relative;overflow:hidden;border-color:var(--edge)}
+.kpi-grid section.kpi-live {background:radial-gradient(ellipse at 92% 0%,#2fcf9824,transparent 62%),var(--card);border-color:color-mix(in srgb,var(--mint) 36%,var(--edge))}
+.kpi-grid section.kpi-live strong {color:var(--mint)}
+.kpi-grid section.kpi-world {background:radial-gradient(ellipse at 92% 0%,#38bdf824,transparent 62%),var(--card)}
+.kpi-grid section.kpi-world strong {color:var(--blue)}
+.kpi-grid section.kpi-chat {background:radial-gradient(ellipse at 92% 0%,#6371cd22,transparent 62%),var(--card)}
+.kpi-grid section.kpi-chat strong {color:var(--text)}
+.kpi-grid section.kpi-img {background:radial-gradient(ellipse at 92% 0%,#a78bfa26,transparent 62%),var(--card)}
+.kpi-grid section.kpi-img strong {color:var(--violet)}
+.kpi-grid section.kpi-tok {background:radial-gradient(ellipse at 92% 0%,#f6c4531c,transparent 62%),var(--card)}
+.kpi-grid section.kpi-tok strong {color:var(--gold)}
+
+/* Panel mundial de países y pulso en vivo */
+.geo-panel {margin-bottom:14px;background:radial-gradient(ellipse at 12% 0%,#38bdf814,transparent 55%),var(--card);border-color:var(--edge)}
+.geo-panel .heading {flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.geo-grid {display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+.sub-caption {font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+.geo-bars {display:grid;gap:12px}
+.geo-row {display:grid;gap:6px}
+.geo-row-head {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px}
+.geo-name {display:inline-flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.geo-name b {font-weight:620;color:var(--text)}
+.geo-flag {font-style:normal;font-size:18px;line-height:1;flex:none}
+.geo-online-badge {font-style:normal;font-size:11px;font-weight:650;padding:2px 8px;border-radius:999px;background:#2fcf981f;color:var(--mint);border:1px solid #2fcf9845}
+.geo-val {font-size:12.5px;font-weight:620;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.geo-row progress {height:6px;--color:var(--blue)}
+.geo-feed {display:grid;gap:8px;max-height:290px;overflow:auto;padding-right:2px}
+.geo-feed.tall {max-height:520px;margin-top:12px}
+.feed-row {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 11px;border-radius:13px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 50%,var(--card))}
+.feed-info {display:grid;gap:2px;min-width:0}
+.feed-info strong {font-size:13px;font-weight:620;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed-info small {font-size:11.5px;color:var(--sub)}
+.feed-row time {font-size:11px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.live-tag {display:inline-flex;align-items:center;font-size:12px;font-weight:650;color:var(--mint);background:#2fcf9818;padding:4px 10px;border-radius:999px}
+.world-kpis {grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.world-split {grid-template-columns:1.2fr 1fr;margin-top:14px}
+.geo-bars .empty,.geo-feed .empty {padding:16px 6px;font-size:13px;color:var(--sub);text-align:center}
+
+/* Controles avanzados de claves y WhatsApp */
+.controls .danger-btn {color:var(--danger)!important;background:#fa4c5d14;border:1px solid #fa4c5d30}
+.controls .danger-btn:hover {background:#fa4c5d28;color:var(--danger)!important}
+#panel .wa-btn {background:#1ea85322;border:1px solid #25d36666;color:#25d366;font-weight:650}
+#panel .wa-btn:hover {background:#25d36636;color:var(--text)}
+#passSummary .active-filter {background:var(--tint);color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+
+@media(max-width:860px){
+  .geo-grid,.world-split {grid-template-columns:1fr}
+  .kpi-grid,.world-kpis {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .install-pill span {display:none}
+  .install-pill {padding:8px;width:38px;justify-content:center}
+  .dash-head {align-items:flex-start}
+  .kpi-grid,.world-kpis {grid-template-columns:1fr 1fr;gap:10px}
+  .kpi-grid .capacity {grid-column:1/-1}
+  #sections {overflow-x:auto}
+}
+

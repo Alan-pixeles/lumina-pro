@@ -13,6 +13,7 @@ import { administrador, coincide } from '../lib/gestion.js';
 import { verificar } from '../lib/pases.js';
 import { proteger } from '../lib/piloto.js';
 import { idSesion, red } from '../lib/saldo.js';
+import { registrarGeo } from '../lib/geo.js';
 
 export const MODELO_FLUX = '@cf/black-forest-labs/flux-1-schnell';
 const TIMEOUT_CLOUDFLARE = 35000;
@@ -487,6 +488,7 @@ export function crearHandler({ obtenerDb = database, solicitar = fetch, reloj = 
         throw new Problema(502, 'El motor de imágenes no devolvió contenido. Intenta de nuevo.');
       }
 
+      await registrarGeo(db, req, contexto.saldoId, { accion: 'imagen', ahora }).catch(() => {});
       const salida = {
         ok: true,
         imageUrl: `data:${mime};base64,${base64}`,

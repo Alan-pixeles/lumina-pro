@@ -8,22 +8,30 @@ if(soloPiloto) {
   // En esta edición el chat se entrega únicamente tras comprobar la cookie.
   await copyFile('piloto.html','dist/index.html');
   await rm('dist/admin.html',{force:true});
+  await rm('dist/admin-manifest.webmanifest',{force:true});
   await rm('dist/assets/admin.js',{force:true});
   await rm('dist/assets/gestion.js',{force:true});
   await rm('dist/assets/metricas.js',{force:true});
 } else {
   await copyFile('index.html', 'dist/index.html');
   await copyFile('admin.html', 'dist/admin.html');
+  await copyFile('admin-manifest.webmanifest', 'dist/admin-manifest.webmanifest');
 }
 await copyFile('manifest.webmanifest','dist/manifest.webmanifest');
+await copyFile('sw.js','dist/sw.js');
 
-// Iconos para el inicio de Android, con espacio para las máscaras del sistema.
+// Iconos para el inicio de Android/iOS (Lumina Pro y Lumina Admin), con espacio para las máscaras del sistema.
 const { createRequire } = await import('node:module');
 const sharp = createRequire(import.meta.url)('sharp');
 for (const lado of [192,512]) {
   const icono = await sharp('assets/lumina.svg',{density:600}).resize(Math.floor(lado*0.79)).png().toBuffer();
   await sharp({create:{width:lado,height:lado,channels:3,background:'#090c14'}})
     .composite([{input:icono,gravity:'center'}]).png().toFile('dist/assets/icon-'+lado+'.png');
+  if (!soloPiloto) {
+    const adminIcono = await sharp('assets/admin-icon.svg',{density:600}).resize(Math.floor(lado*0.84)).png().toBuffer();
+    await sharp({create:{width:lado,height:lado,channels:3,background:'#090c14'}})
+      .composite([{input:adminIcono,gravity:'center'}]).png().toFile('dist/assets/admin-icon-'+lado+'.png');
+  }
 }
 
 // Solo publicar el contacto expresamente elegido para este entorno.

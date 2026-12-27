@@ -233,17 +233,48 @@ export function miCuenta({cuenta,post,refrescar,recargar,datos,pendiente,estado}
 }
 
 let instalar;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;});
-window.addEventListener('appinstalled',()=>{instalar=null;toast('Lumina Pro instalada');});
+export const esAppInstalada = () =>
+  matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  instalar = e;
+  const b = $('installBtn');
+  if (b && !esAppInstalada()) b.hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+  instalar = null;
+  const b = $('installBtn');
+  if (b) b.hidden = true;
+  toast('Lumina Pro instalada como aplicación');
+});
+
+export async function activarInstalacion() {
+  if (esAppInstalada()) {
+    toast('Ya estás usando Lumina Pro como aplicación.');
+    return;
+  }
+  if (instalar) {
+    const evento = instalar;
+    instalar = null;
+    await evento.prompt();
+    return;
+  }
+  const esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  abrir('Instalar Lumina Pro como app');
+  panel.append(
+    el('p', esIOS
+      ? 'En Safari toca el botón Compartir (cuadro con flecha hacia arriba) y selecciona «Añadir a pantalla de inicio».'
+      : 'En Chrome (Android o PC), toca el menú de tres puntos (⋮) y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Se instalará en tu celular como una app nativa sin ocupar espacio extra.'),
+    el('small', 'Tendrás su propio icono de Lumina Pro en pantalla completa y acceso instantáneo.'),
+    boton('Entendido', () => modal.close(), 'Check', 'primary')
+  );
+}
+
 export function instalarApp() {
-  if(matchMedia('(display-mode: standalone)').matches) return el('small','Ya estás usando Lumina como aplicación.');
-  return boton('Instalar Lumina Pro',async()=>{
-    if(instalar) {
-      const evento=instalar;instalar=null;
-      await evento.prompt();return;
-    }
-    abrir('Instalar en Android');
-    panel.append(el('p','Abre Lumina en Chrome, toca el menú de tres puntos y elige «Añadir a pantalla de inicio». Luego selecciona «Instalar» o «Crear acceso directo».'),
-      el('small','Necesitas conexión para conversar y sincronizar tus datos.'),boton('Entendido',()=>modal.close(),'Check','primary'));
-  },'Smartphone');
+  if (esAppInstalada()) return el('small', 'Ya estás usando Lumina como aplicación.');
+  return boton('Instalar Lumina Pro', activarInstalacion, 'Smartphone');
 }
