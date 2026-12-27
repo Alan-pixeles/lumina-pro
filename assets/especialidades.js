@@ -152,7 +152,7 @@ export const tarjetasEspecialidad = {
     ],
   },
   salud: {
-    subtitulo: 'Orientación informativa en salud y bienestar. No reemplaza a un médico: en una emergencia llama al 911.',
+    subtitulo: 'Orientación informativa en salud y bienestar. No reemplaza a un médico: en una emergencia llama al número de emergencias de tu país.',
     tarjetas: [
       {
         tema: 'role-teal',
