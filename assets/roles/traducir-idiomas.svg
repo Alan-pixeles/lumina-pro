@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 190" fill="none">
+ <defs>
+  <radialGradient id="lg" cx=".55" cy=".52" r=".55"><stop stop-color="#2dd4bf" stop-opacity=".75"/><stop offset="1" stop-color="#0f766e" stop-opacity="0"/></radialGradient>
+  <linearGradient id="lback" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+  <linearGradient id="lfront" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#ecfeff"/><stop offset="1" stop-color="#99f6e4"/></linearGradient>
+  <linearGradient id="lbadge" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#a5f3fc"/><stop offset="1" stop-color="#14b8a6"/></linearGradient>
+  <path id="lglint" d="M0-15Q1-2 11 0Q1 2 0 15Q-1 2-11 0Q-1-2 0-15Z"/>
+ </defs>
+ <ellipse cx="134" cy="100" rx="112" ry="86" fill="url(#lg)"/>
+ <circle cx="128" cy="96" r="82" stroke="#99f6e4" stroke-opacity=".28" stroke-dasharray="2 7"/>
+ <g transform="translate(46 28) rotate(-10)">
+  <rect y="6" width="106" height="94" rx="20" fill="#1e3a8a" opacity=".55"/>
+  <rect width="106" height="94" rx="20" fill="url(#lback)" stroke="#bae6fd" stroke-width="1.8"/>
+  <text x="53" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="30" fill="#ffffff">ES</text>
+ </g>
+ <g transform="translate(96 64) rotate(8)">
+  <rect y="6" width="108" height="94" rx="20" fill="#115e59" opacity=".48"/>
+  <rect width="108" height="94" rx="20" fill="url(#lfront)" stroke="#ffffff" stroke-width="2"/>
+  <text x="54" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="30" fill="#0f766e">EN</text>
+ </g>
+ <circle cx="192" cy="48" r="24" fill="url(#lbadge)" stroke="#ecfeff" stroke-width="2"/>
+ <path d="M180 44H203M197 38L203 44L197 50M204 54H181M187 48L181 54L187 60" stroke="#083344" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+ <use href="#lglint" x="48" y="142" fill="#ccfbf1"/>
+ <use href="#lglint" transform="translate(220 128) scale(.75)" fill="#bae6fd"/>
+</svg>
