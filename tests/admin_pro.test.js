@@ -87,3 +87,26 @@ test('administrador tolera espacios accidentales en Vercel y respalda con ADMIN_
   assert.equal(administrador('corta', { LUMINA_ADMIN_TOKEN: 'corta' }), false);
 });
 
+
+test('reiniciar borra registros del panel y conserva cuentas de usuario', async () => {
+  const db = memoria();
+  const { gestionar } = await import('../lib/gestion.js');
+  await db.runTransaction(async t => {
+    t.set(db.collection('crm_ventas').doc('v1'), { cliente: 'Prueba', clave: 'LP7-TEST-1234', creadoEn: 1 });
+    t.set(db.collection('visitas_diarias').doc('2026-12-27'), { uso41: { consultas: 5 } });
+    t.set(db.collection('geo_v4').doc('online_1'), { pais: 'SV', vistoEn: 1 });
+    t.set(db.collection('altas_v4').doc('trafico41'), { lista: [] });
+    t.set(db.collection('saldos_v4').doc('gastos44_2026-12'), { monto: 5 });
+    t.set(db.collection('saldos_v4').doc('usuario_real'), { creditos: 5 });
+  });
+  await assert.rejects(() => gestionar(db, { accion: 'reiniciar', confirmar: 'NO' }), { status: 400 });
+  const res = await gestionar(db, { accion: 'reiniciar', confirmar: 'REINICIAR' });
+  assert.equal(res.reiniciado, true);
+  assert.equal(res.borrados, 5);
+  assert.equal((await db.collection('crm_ventas').doc('v1').get()).exists, false);
+  assert.equal((await db.collection('visitas_diarias').doc('2026-12-27').get()).exists, false);
+  assert.equal((await db.collection('geo_v4').doc('online_1').get()).exists, false);
+  assert.equal((await db.collection('altas_v4').doc('trafico41').get()).exists, false);
+  assert.equal((await db.collection('saldos_v4').doc('gastos44_2026-12').get()).exists, false);
+  assert.equal((await db.collection('saldos_v4').doc('usuario_real').get()).exists, true);
+});

@@ -285,3 +285,6 @@ main {max-width:1120px}
 .clave-login button {min-height:46px;flex:none}
 
 
+
+.danger-btn {border-color:color-mix(in srgb,#ef4444 45%,var(--line));color:#f87171}
+.danger-btn:hover {background:#ef44441f;border-color:#ef4444;color:#fecaca}
