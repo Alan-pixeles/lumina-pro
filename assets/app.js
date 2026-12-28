@@ -24,7 +24,7 @@ if(finPiloto){
   setTimeout(revisar,Math.max(0,finPiloto-Date.now()+100));
   document.addEventListener('visibilitychange',revisar);
 }
-const phone='50366793318';
+const phone='50370666258';
 const H='lumina_historial_v1', PLAN='lumina_plan_activo_v1', DEVICE='lumina_device_id_v1';
 const REF='lumina_ref_pendiente_v2', LEGACY='lumina_trial_credits_v5';
 const leer=(k,fallback='')=>{try{return localStorage.getItem(k)??fallback;}catch{return fallback;}};
