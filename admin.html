@@ -307,6 +307,9 @@
           <input id="device" inputmode="numeric" placeholder="ID de 4 cifras" pattern="[0-9]{4}" maxlength="4" aria-label="ID de dispositivo">
           <button class="primary">Buscar</button>
           <button type="button" id="allUsers">Limpiar</button>
+          <button type="button" id="clearUsers" class="danger-btn" title="Vaciar la lista de usuarios sin tocar las claves generadas">
+            <svg aria-hidden="true"><use href="/assets/icons.svg#Trash2"></use></svg>Vaciar lista
+          </button>
         </form>
         <small id="userInfo"></small>
         <div id="users"></div>
