@@ -8,7 +8,7 @@ export function memoria() {
   const snapshot = ref => ({ ref, id:ref.id, exists:datos.has(ref.path), data:()=>datos.get(ref.path) });
   function collection(nombre) {
     function doc(id = randomUUID()) {
-      const ref = { path:nombre+'/'+id, id, get:async()=>snapshot(ref) };
+      const ref = { path:nombre+'/'+id, id, get:async()=>snapshot(ref), delete:async()=>{ datos.delete(ref.path); } };
       return ref;
     }
     const orderBy=(campo,dir)=>({limit:n=>({get:async()=>({
@@ -16,7 +16,11 @@ export function memoria() {
         .sort(([,a],[,b])=>(a[campo]-b[campo])*(dir==='desc'?-1:1))
         .slice(0,n).map(([k])=>snapshot(doc(k.slice(nombre.length+1))))
     })})});
-    return { doc, orderBy, where: (campo, op, valor) => ({
+    const getAll = async (n) => {
+      const list = [...datos].filter(([k])=>k.startsWith(nombre+'/')).map(([k])=>snapshot(doc(k.slice(nombre.length+1))));
+      return { docs: n ? list.slice(0, n) : list };
+    };
+    return { doc, get: () => getAll(), limit: n => ({ get: () => getAll(n) }), orderBy, where: (campo, op, valor) => ({
       limit: n => ({ get: async () => ({
         docs:[...datos].filter(([k,v])=>k.startsWith(nombre+'/') && v[campo] === valor)
           .slice(0,n).map(([k])=>snapshot(doc(k.split('/')[1])))

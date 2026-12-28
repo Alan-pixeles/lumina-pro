@@ -361,7 +361,7 @@ function pintar() {
     const soloAdmin = btn.dataset.view === 'sales' || btn.dataset.view === 'people';
     btn.hidden = soloAdmin && !datos.gestion;
   }
-  $('openSales').hidden = $('quickSell').hidden = !datos.gestion;
+  $('openSales').hidden = $('quickSell').hidden = $('resetPanel').hidden = !datos.gestion;
   if (datos.gestion) actualizarConsumo(datos);
   $('scope').textContent = (datos.pruebas ? 'Vista previa · ' : 'Producción · ') + (datos.gestion ? 'Control total' : 'Solo lectura');
   $('minute').textContent = datos.minuto
@@ -476,6 +476,26 @@ $('quickSell').onclick = async () => {
   if (!datos?.gestion) return;
   mostrar('sales');
   abrirNuevaVenta();
+};
+$('resetPanel').onclick = async () => {
+  if (!datos?.gestion) return;
+  const respuesta = window.prompt(
+    'Esto borrará todas las claves/ventas, visitas, países en vivo, métricas de uso y gastos de API para empezar desde cero (las cuentas de usuario no se borran).\n\nEscribe REINICIAR en mayúsculas para confirmar:'
+  );
+  if (respuesta !== 'REINICIAR') return;
+  const btn = $('resetPanel');
+  btn.disabled = true;
+  try {
+    const res = await accionGestion({ accion: 'reiniciar', confirmar: 'REINICIAR' });
+    limpiar();
+    await actualizar(clave);
+    mostrar('overview', false);
+    $('stamp').textContent = `Panel reiniciado desde cero (${res.borrados || 0} registros eliminados).`;
+  } catch (e) {
+    $('error').textContent = e.message || 'No se pudo reiniciar el panel.';
+  } finally {
+    btn.disabled = false;
+  }
 };
 $('geoTodayBtn').onclick = $('worldModeToday').onclick = () => { modoGeo = 'hoy'; pintarGeo(); };
 $('geoTotalBtn').onclick = $('worldModeAll').onclick = () => { modoGeo = 'total'; pintarGeo(); };
