@@ -281,5 +281,23 @@ $('findSale').oninput=$('status').onchange=()=>{maximo=12;pintarVentas();};
 $('more').onclick=()=>{maximo+=12;pintarVentas();};
 $('findUser').onsubmit=e=>{e.preventDefault();indice=0;filtro=$('device').value;cargar('people');};
 $('allUsers').onclick=()=>{$('device').value='';$('findUser').requestSubmit();};
+if($('clearUsers')) $('clearUsers').onclick=async()=>{
+  const resp=window.prompt(
+    'Esto vaciará la lista de usuarios visibles en tu panel para empezar a ver usuarios reales desde cero.\n\nLas claves generadas y ventas NO se tocarán.\n\nEscribe LIMPIAR en mayúsculas para confirmar:'
+  );
+  if(resp!=='LIMPIAR') return;
+  const btn=$('clearUsers');
+  btn.disabled=true;
+  try {
+    const res=await pedir({accion:'limpiar_usuarios',confirmar:'LIMPIAR'});
+    $('device').value='';filtro='';indice=0;
+    await cargar('people');
+    $('noticeAdmin').textContent=`Lista de usuarios vaciada (${res.borrados||0} índices limpiados). Las claves generadas siguen intactas.`;
+  } catch(e) {
+    $('noticeAdmin').textContent=e.message||'No se pudo vaciar la lista de usuarios.';
+  } finally {
+    btn.disabled=false;
+  }
+};
 $('back').onclick=()=>{indice=Math.max(0,indice-1);cargar('people');};
 $('next').onclick=()=>{indice++;cargar('people');};

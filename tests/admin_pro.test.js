@@ -110,3 +110,22 @@ test('reiniciar borra registros del panel y conserva cuentas de usuario', async 
   assert.equal((await db.collection('saldos_v4').doc('gastos44_2026-12').get()).exists, false);
   assert.equal((await db.collection('saldos_v4').doc('usuario_real').get()).exists, true);
 });
+
+test('limpiar_usuarios vacia la vista de usuarios sin tocar claves ni ventas', async () => {
+  const db = memoria();
+  const { gestionar, usuarios } = await import('../lib/gestion.js');
+  await db.runTransaction(async t => {
+    t.set(db.collection('saldos_v4').doc('recientes43'), { ids: ['u1'] });
+    t.set(db.collection('saldos_v4').doc('directorio43_1234'), { posiciones: { ABCDEF123456: 'u1' } });
+    t.set(db.collection('crm_ventas').doc('v_keep'), { cliente: 'Cliente Real', clave: 'LP30-KEEP-9999', creadoEn: 1 });
+    t.set(db.collection('emisiones_v4').doc('LP30-KEEP-9999'), { tipo: 'mensual' });
+  });
+  await assert.rejects(() => gestionar(db, { accion: 'limpiar_usuarios', confirmar: 'NO' }), { status: 400 });
+  const res = await gestionar(db, { accion: 'limpiar_usuarios', confirmar: 'LIMPIAR' });
+  assert.equal(res.limpiados, true);
+  assert.equal(res.borrados, 2);
+  const lista = await usuarios(db, { deviceId: '', pagina: 0 });
+  assert.equal(lista.usuarios.length, 0);
+  assert.equal((await db.collection('crm_ventas').doc('v_keep').get()).exists, true);
+  assert.equal((await db.collection('emisiones_v4').doc('LP30-KEEP-9999').get()).exists, true);
+});
