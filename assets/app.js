@@ -785,6 +785,31 @@ function planes() {
   }
   panel.append(grid);
 
+  const pagos=el('section','','pay-methods');
+  pagos.setAttribute('aria-label','Métodos de pago disponibles');
+  const pagosHead=el('div','','pay-methods-head');
+  const pagosTitulo=el('strong','Métodos de pago disponibles');
+  pagosTitulo.prepend(icono('ShieldCheck'));
+  pagosHead.append(pagosTitulo,el('span','Activación rápida por WhatsApp'));
+  const pagosLista=el('div','','pay-methods-list');
+  for(const [nombre,detalle] of [
+    ['Banco Agrícola','El Salvador'],
+    ['PayPal','Pagos internacionales'],
+    ['Binance','Pagos internacionales']
+  ]) {
+    const chip=el('div','','pay-chip');
+    chip.append(el('b',nombre),el('small',detalle));
+    pagosLista.append(chip);
+  }
+  const pagosPie=el('div','','pay-methods-foot');
+  const btnOtro=boton('Consultar por WhatsApp',()=>{
+    const msg='Hola Lumina Pro, no cuento con esos métodos de pago y quiero consultar otra opción para comprar una clave de acceso.';
+    window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
+  },'MessageCircle','pay-wa-btn');
+  pagosPie.append(el('span','¿No tienes ninguno de estos métodos? Consúltanos por WhatsApp.'),btnOtro);
+  pagos.append(pagosHead,pagosLista,pagosPie);
+  panel.append(pagos);
+
   const cajaActivar=el('div','','activate-box');
   const campo=el('input');
   campo.type='password';campo.autocomplete='off';campo.maxLength=90;campo.spellcheck=false;
