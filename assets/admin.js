@@ -132,7 +132,7 @@ $('liveToggle').onclick = () => {
   if (enVivo && clave) actualizar(clave, true);
 };
 
-iniciar(async body => {
+async function accionGestion(body) {
   if (!revisarTiempo() || !clave || !datos?.gestion) throw new Error('Acceso restringido.');
   const ep = generacion;
   let r, d;
@@ -143,7 +143,7 @@ iniciar(async body => {
       body: JSON.stringify(body),
       redirect: 'error',
       cache: 'no-store',
-      signal: AbortSignal.timeout(18000)
+      signal: AbortSignal.timeout(25000)
     });
     d = await r.json();
   } catch { throw new Error('No se confirmó la operación. Comprueba tu conexión y vuelve a intentarlo.'); }
@@ -153,7 +153,8 @@ iniciar(async body => {
     throw new Error(d.error || 'No se pudo completar la operación.');
   }
   return d;
-});
+}
+iniciar(accionGestion);
 
 const titulos = {
   overview: 'Centro de control',
